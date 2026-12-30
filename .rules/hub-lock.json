@@ -3,14 +3,14 @@
   "resolvedOrder": [
     "ferro-hub"
   ],
-  "pulledAt": "2026-12-30T19:14:23.580Z",
+  "pulledAt": "2026-12-30T19:59:30.880Z",
   "hubs": {
     "ferro-hub": {
       "direct": true,
       "via": [],
       "parents": [],
       "remote": "github:Helms-AI/ferro-rulebook-hub",
-      "commit": "f8d435bdda96a3435332398e9a298b43ac14d25e",
+      "commit": "1fc791e68ee9b0a869f9f30fa11492e180f5b46f",
       "packs": [
         "app",
         "base",
@@ -55,6 +55,14 @@
       "kind": "rule",
       "sha256": "8068dcf5628447d87786940f7e3cb604f56dc938f2268a2e61531caa957077d1",
       "locked": true,
+      "viaHubs": []
+    },
+    "hub/ferro-hub/global/northstar-project-management.md": {
+      "hub": "ferro-hub",
+      "source": "rules/global/northstar-project-management.md",
+      "kind": "rule",
+      "sha256": "e4091e910837eb8a41a812435df0a2755d1a90b05bc44643c8929de825f81ad6",
+      "locked": false,
       "viaHubs": []
     },
     "hub/ferro-hub/global/pure-ferro-patterns.md": {

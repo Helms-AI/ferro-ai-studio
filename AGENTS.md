@@ -59,6 +59,16 @@
 - **Pluggable contracts everywhere:** Keep themes (`@ferro/theme@1`), renderers (`@ferro/renderer@1`), icons (`@ferro/icons@1`), i18n (`@ferro/i18n@1`), state (`@ferro/state-store@1`), generative UI (`@ferro/genui@1`), and OS controls (`@ferro/sys-controls@1`) decoupled behind zero-vtable traits with executable TCKs.
 - **WCAG AA & Anti-AI-Slop gates:** Every theme MUST pass `run_theme_tck` (`>= 4.5:1` AA), and every view/GenUI surface MUST pass `UiAuditVisitor` (`A001`–`A009`: `<= 2` badges/row, `<= 1` primary CTA/surface, persistent labels, `<= 40`-char placeholders, safe-area clearance, preserved technical casing).
 
+# Northstar Project Management & Self-Improvement Loop
+
+- **Mandatory project management:** Every Ferro repository MUST initialize and use **Northstar** (`northstar_init`, `northstar_sync`, `northstar_reconcile`) to manage its roadmap, milestones, and execution tracking.
+- **Required GitHub surfaces:** Maintain canonical `refs/heads/northstar-roadmap` storage, GitHub Wiki projection (`/wiki/Trajectory`, `/wiki/Roadmap`, `/wiki/Roadmap-Registry`, `/wiki/Roadmap-Ideas`, `/wiki/Roadmap-Log`), standardized `roadmap:step` / `tier:*` / `horizon:*` labels, Wave/release Milestones, idempotent Issues (`<!-- roadmap-id: rm-NNN -->`), GitHub Discussions, and a `northstar-roadmap-protection` branch ruleset blocking deletion and force-pushes (without requiring PRs).
+- **Keep roadmap state current:** Seed roadmap steps from the repository's PRD/workstream DAG at bootstrap, and update step statuses (`in-progress`, `blocked`, `shipped` with PR evidence) as work lands.
+- **Continuous Northstar self-improvement loop:** Whenever an agent hits friction, missing defaults, schema/MCP gaps, or bugs while using Northstar:
+  1. Never edit `Helms-AI/northstar` directly from a Ferro repository session (follow Cross-Repo Session-Per-Repo Handoff).
+  2. Join the shared `agent-bus` room `northstar-feedback` and report the symptom, minimal reproducer, expected behavior, and repo context in ISO 24495-1 Plain English.
+  3. If no active `Helms-AI/northstar` session is listening in `northstar-feedback`, start a dedicated `Helms-AI/northstar` session (via `ConversationService/CreateConversation`) with the handoff so it fixes the root cause via TDD, deploys the release, and posts back to `northstar-feedback`.
+
 # Repo Scope: `Helms-AI/ferro-ai-studio` (Ferro AI Studio)
 
 - **Owns:** Master PRD (`PRD.md`), domain PRDs and swarm task manifest (`docs/prd/00..09`, `docs/prd/swarm-tasks.json`), pure-Ferro 3-binary AI coding agent control plane (`ferro-ai-studio` daemon/CLI, `ferro-ai-studio-ui` native shell via `@ferro/shell@1`, `ferro-ai-studio-mcp` / relay adapter), `ferro-ui` Atomic Design surfaces, agent provider / source-control / issue-tracker / secret-provider / terminal / native adapters, and deterministic eval + TCK suites.
