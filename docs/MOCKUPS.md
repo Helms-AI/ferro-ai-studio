@@ -9,6 +9,7 @@ Three dense, hairline-grid, hardware-grade master decks unifying **100% of `t3co
 | **01** | [`screen-01-thread-deck.png`](../mockups/v2/screen-01-thread-deck.png) | `⌥⌘1` | **Thread Deck** — what one agent is doing and what it needs from you | `TurnLedger`, `ContextPressureRibbon`, `ApprovalQueueDock`, `ArtifactStage` (w/ pixel rulers & RFC 6455 byte inspector), `CommandBlockGutter`, `ChordLegendRail` |
 | **02** | [`screen-02-review-deck.png`](../mockups/v2/screen-02-review-deck.png) | `⌥⌘2` | **Review Deck** — whether the change is right and what proves it | `HunkReviewStream`, `ReviewGuideRail`, `CheckpointScrubber` (time-axis rewind), `ChordLegendRail` |
 | **03** | [`screen-03-fleet-deck.png`](../mockups/v2/screen-03-fleet-deck.png) | `⌥⌘3` | **Fleet Deck** — every agent, every blocker, every cost | `WorktreeLaneGraph`, `AgentLaneDeck` (9-lane multitrack w/ delegation connectors & playhead), `QuotaBurnGauge`, `ApprovalQueueDock`, `ChordLegendRail` |
+| **04** | [`screen-04-systems-deck.png`](../mockups/v2/screen-04-systems-deck.png) | `⌥⌘4` | **Systems & Evals Deck** *(Nano Banana-only style-transfer test using Decks 01–03 as guidelines)* | 8-suite eval matrix w/ sparklines, 50/50 `WIRE TRACE` + JSON-RPC `ENVELOPE`, `plugger.lock` supply-chain checks, perf budgets, static gates, voice & relay *(minor glyph glitch `⇧$€R` on CTA)* |
 
 ---
 
