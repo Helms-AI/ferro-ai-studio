@@ -918,3 +918,25 @@ WORKTREES: "4be9f13", "b318d02".
 - **`screen-02-review-deck.png`** (`s2-v2`): Applied `#f1f5f9` `#142` title color, gray `head a41c9e2` playhead label, `agents 9`, `9 / 12 hunks` exact 12-cell progress strip, Hunk 5 crimson rail with no checkmark, removed duplicate Check row 4, coral cross on failing check, scrubber timestamps `13:41..14:21`, and corrected Timeline rows.
 - **`screen-03-fleet-deck.png`** (`s3-v2`): Applied borderless title-bar status cells, `#1c212e` + crimson-underlined `Fleet` tab, lane state glyphs (`◆ wait`, half-disc `run`, `○ queue`, `● pass`), all 8 real `TOOL CALLS` rows, proportional USAGE gauge fills (`61%`, `38%`, `44%`), and crisp EXIT GATE table (selected over v3 to preserve cleaner LANES & RELAY typography).
 
+---
+
+## Round 3 — Screens 04–10 Extension (Single-Pass Fable 5.2 Blueprints)
+
+Following the 3 refined master decks (`01`–`03`), Claude Fable 5.2 (`--effort max`, same session `98c2a398-8bbd-4dd4-84c3-8e32fb23bb78`) authored standalone single-pass blueprints for the remaining 7 surfaces — including a full replacement of the earlier Nano Banana-only `screen-04-systems-deck.png` draft. Each blueprint was rendered **exactly once** in Nano Banana (`image-generator`) with roomier 28–40px row rhythm to eliminate sub-10px raster drift.
+
+| # | File | Surface | Renderer / Theme | Notable Design & Verification Details |
+| :-: | :--- | :--- | :--- | :--- |
+| **04** | `mockups/v2/screen-04-systems-deck.png` | Systems & Evals (`⌥⌘4`) | Desktop · `ferro` | Replaces Nano Banana-only draft; adds `SERVERS`, live `WIRE TRACE`, `PROVIDERS`, 8-suite `EVAL SUITES`, `RUN HISTORY`, `PERF BUDGETS`, `plugger.lock` SHA-256 digests, `STATIC GATES`, `UI AUDIT` (`A001`–`G004`), and `VOICE & RELAY`. |
+| **05** | `mockups/v2/screen-05-workflows-browser-lab.png` | Workflows, Issues & Browser Lab | Desktop · `ferro` | Combines `workflows/pr-review.toml` + live DAG run view, unified Linear/Jira issue triage (`FER-*` / `PLAT-*`), responsive `ArtifactStage` preview (`1280`/`768`/`390`), and dual iOS/Android device streams. |
+| **06** | `mockups/v2/screen-06-settings-command-palette.png` | Settings: Access & Relay + Palette | Desktop · `ferro` | 24-section Settings sidebar, floating `mod+k` command palette (`relay`), 4-scope Relay configuration matrix with truthful `On · Protected` lock on E2E encryption, QR pairing, authorized devices, voice input meter, and relay status. *(Minor single-pass raster typo: scope column 1 header `Zocge-mbp` vs `forge-mbp`.)* |
+| **07** | `mockups/v2/screen-07-welcome-onboarding.png` | Welcome & Onboarding | Desktop · `ferro` | Concept A2 hero mark & 4-step setup checklist, `@ferro/harness-discovery@1` driver probe table, clonefile project setup, optional phone QR pairing, paired-phone capability bounds, and environments. |
+| **08** | `mockups/v2/screen-08-tui-ansi-deck.png` | TUI ANSI Deck (`--tui`) | 24-bit ANSI · `ferro` | Faithful terminal parity with Thread Deck: `F>_` header, threads/environments/fleet rail, typed turn ledger, inline diff hunk (`WsParse.Fail(WsError.TooLarge)`), gate prompt, context bar, and `ChordLegendRail`. |
+| **09** | `mockups/v2/screen-09-mobile-companion.png` | Mobile Companion Sheet | iOS SwiftUI + Android Compose · `ferro` | Flat 3-phone product sheet with registration crosshairs: iOS Inbox (`2 gates / 5 run` Dynamic Island), iOS Thread (`Approve once` + live voice bar), Android Review (12-cell hunk bar, `Accept`/`Comment` only, `zsh · wp-04-impl`). *(Minor single-pass raster glyphs: `14:18:54` on Phone 1, `failad` on Phone 3 summary.)* |
+| **10** | `mockups/v2/screen-10-thread-deck-ferro-light.png` | Thread Deck (`ferro-light`) | Desktop · `ferro-light` | Full daylight parity of Screen 01 (`#f8fafc` canvas, `#ffffff` surfaces, `#0f172a` ink, `#b91c1c` crimson accent) with crisp RFC 6455 byte inspector and exact terminal test output. |
+
+### Fable Round 3 Implementation Notes (Carry Into Wave 4 `WP-*` Packets)
+1. **No leaked terminal engine names in user chrome:** Phone 3 (and desktop terminal headers) intentionally omit `libghostty-vt` and display `zsh · wp-04-impl`.
+2. **State-honest mobile review actions:** Phone 3 renders `Accept` and `Comment` only because hunk 6 is already in `deferred` state (matching Anti-AI-Slop state-honest control rules).
+3. **Cross-screen data derivation:** Hunk 5 diff delta derives as `+4 −1` (from `@@ -156,5 +218,8 @@`) and `WP-04` gate start time derives as `14:19:54` (`14:22:07 − 02:13`).
+4. **`ferro-light` AA contrast fix:** Metadata text on `#f1f5f9` fills uses `#475569` rather than `#64748b` (which drops to `4.34:1` on `#f1f5f9`, below the `4.5:1` WCAG AA floor enforced by `run_theme_tck`).
+

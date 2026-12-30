@@ -1,15 +1,25 @@
 # Ferro AI Studio — UI View Concept Mockups
 
-## V2 — Precision-Instrument Master Decks (Co-Designed with Claude Fable 5.2, `max` effort)
+## V2 — Precision-Instrument Master Decks & Complete 10-Screen Suite (Claude Fable 5.2, `max` effort)
 
-Three dense, hairline-grid, hardware-grade master decks unifying **100% of `t3code` + Claude Desktop + Codex Desktop** around **12 custom `@ferro/ui-control@1` controls** to be built into `Helms-AI/ferro-ui`. Full architecture, pure-Ferro control contracts, Round 2 critique scores, and the `Helms-AI/ferro-ui` cross-repo handoff live in [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md).
+Ten dense, hairline-grid, hardware-grade screens unifying **100% of `t3code` + Claude Desktop + Codex Desktop** around **12 custom `@ferro/ui-control@1` controls** to be built into `Helms-AI/ferro-ui`.
+- **Screens `01`–`03`**: Co-designed & refined through Fable 5.2 Round 1 + Round 2 critique.
+- **Screens `04`–`10`**: Rendered in a **single pass** from Fable 5.2 Round 3 blueprints (including a single-pass Fable 5.2 rerender replacing the earlier Nano Banana-only `04` draft).
 
-| Deck | File | Hotkey | Core Purpose | Key Custom `@ferro/ui-control@1` Controls |
-| :---: | :--- | :---: | :--- | :--- |
-| **01** | [`screen-01-thread-deck.png`](../mockups/v2/screen-01-thread-deck.png) | `⌥⌘1` | **Thread Deck** — what one agent is doing and what it needs from you | `TurnLedger`, `ContextPressureRibbon`, `ApprovalQueueDock`, `ArtifactStage` (w/ pixel rulers & RFC 6455 byte inspector), `CommandBlockGutter`, `ChordLegendRail` |
-| **02** | [`screen-02-review-deck.png`](../mockups/v2/screen-02-review-deck.png) | `⌥⌘2` | **Review Deck** — whether the change is right and what proves it | `HunkReviewStream`, `ReviewGuideRail`, `CheckpointScrubber` (time-axis rewind), `ChordLegendRail` |
-| **03** | [`screen-03-fleet-deck.png`](../mockups/v2/screen-03-fleet-deck.png) | `⌥⌘3` | **Fleet Deck** — every agent, every blocker, every cost | `WorktreeLaneGraph`, `AgentLaneDeck` (9-lane multitrack w/ delegation connectors & playhead), `QuotaBurnGauge`, `ApprovalQueueDock`, `ChordLegendRail` |
-| **04** | [`screen-04-systems-deck.png`](../mockups/v2/screen-04-systems-deck.png) | `⌥⌘4` | **Systems & Evals Deck** *(Nano Banana-only style-transfer test using Decks 01–03 as guidelines)* | 8-suite eval matrix w/ sparklines, 50/50 `WIRE TRACE` + JSON-RPC `ENVELOPE`, `plugger.lock` supply-chain checks, perf budgets, static gates, voice & relay *(minor glyph glitch `⇧$€R` on CTA)* |
+Full architecture, pure-Ferro control contracts, Round 2 critique scores, Round 3 extension notes, and the `Helms-AI/ferro-ui` cross-repo handoff live in [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md).
+
+| # | File | Surface / Hotkey | Pass / Theme | Core Purpose & Key Elements |
+| :---: | :--- | :--- | :---: | :--- |
+| **01** | [`screen-01-thread-deck.png`](../mockups/v2/screen-01-thread-deck.png) | **Thread Deck** (`⌥⌘1`) | R1+R2 refined · `ferro` | `TurnLedger`, `ContextPressureRibbon`, `ApprovalQueueDock`, `ArtifactStage` (pixel rulers + RFC 6455 byte inspector), `CommandBlockGutter`, `ChordLegendRail` |
+| **02** | [`screen-02-review-deck.png`](../mockups/v2/screen-02-review-deck.png) | **Review Deck** (`⌥⌘2`) | R1+R2 refined · `ferro` | `HunkReviewStream`, `ReviewGuideRail`, `CheckpointScrubber` (time-axis rewind), PR stack lineage, linked Linear/Jira issues |
+| **03** | [`screen-03-fleet-deck.png`](../mockups/v2/screen-03-fleet-deck.png) | **Fleet Deck** (`⌥⌘3`) | R1+R2 refined · `ferro` | `WorktreeLaneGraph`, 9-lane multitrack `AgentLaneDeck`, live `TOOL CALLS` ledger, `QuotaBurnGauge`, sandboxes, exit gate, E2E relay |
+| **04** | [`screen-04-systems-deck.png`](../mockups/v2/screen-04-systems-deck.png) | **Systems & Evals Deck** (`⌥⌘4`) | R3 1-pass · `ferro` | MCP servers, live `WIRE TRACE`, provider readiness, 8-suite eval matrix, run history, perf budgets, `plugger.lock` digests, static gates, `UI AUDIT`, voice & relay |
+| **05** | [`screen-05-workflows-browser-lab.png`](../mockups/v2/screen-05-workflows-browser-lab.png) | **Workflows, Issues & Browser Lab** | R3 1-pass · `ferro` | `workflows/pr-review.toml` editor + live DAG run graph, Linear/Jira issue triage, responsive `ArtifactStage` preview (`1280`/`768`/`390`), dual iOS/Android device stream |
+| **06** | [`screen-06-settings-command-palette.png`](../mockups/v2/screen-06-settings-command-palette.png) | **Settings: Access & Relay + Palette** (`mod+k`) | R3 1-pass · `ferro` | 24-section Settings rail, floating command palette (`relay`), 4-scope Relay matrix (`On · Protected` E2E lock), QR pairing, authorized devices, voice input meter, relay status *(minor scope typo `Zocge-mbp`)* |
+| **07** | [`screen-07-welcome-onboarding.png`](../mockups/v2/screen-07-welcome-onboarding.png) | **Welcome & Onboarding** (`/welcome`) | R3 1-pass · `ferro` | Concept A2 hero & 4-step checklist, `@ferro/harness-discovery@1` driver probe table, project/clonefile setup, optional phone QR pairing, capability boundaries, environments |
+| **08** | [`screen-08-tui-ansi-deck.png`](../mockups/v2/screen-08-tui-ansi-deck.png) | **TUI ANSI Deck** (`ferro-ai-studio --tui`) | R3 1-pass · 24-bit ANSI | Full terminal parity: threads/environments/fleet rail, typed turn ledger, inline colorblind-safe diff hunk, gate prompt, context bar, `ChordLegendRail` |
+| **09** | [`screen-09-mobile-companion.png`](../mockups/v2/screen-09-mobile-companion.png) | **Mobile Companion Sheet** | R3 1-pass · iOS + Android | 3-phone product sheet: iOS SwiftUI Inbox (`2 gates / 5 run` Dynamic Island), iOS Thread (`Approve once` + voice bar), Android Compose Review (`Accept`/`Comment`, `zsh · wp-04-impl`) *(minor `14:18:54` / `failad` raster glyphs)* |
+| **10** | [`screen-10-thread-deck-ferro-light.png`](../mockups/v2/screen-10-thread-deck-ferro-light.png) | **Thread Deck (`ferro-light`)** (`⌥⌘1`) | R3 1-pass · `ferro-light` | Daylight polarity parity of Screen 01 (`#f8fafc` canvas, `#ffffff` surfaces, `#0f172a` ink, `#475569` metadata on `#f1f5f9` fills, `#b91c1c` crimson accent) |
 
 ---
 
