@@ -52,7 +52,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 1
       pr: null
       milestone: "Wave 0: Bootstrap, Governance & Core Contracts"
       discussion: null
@@ -91,7 +91,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 2
       pr: null
       milestone: "Wave 0: Bootstrap, Governance & Core Contracts"
       discussion: null
@@ -129,7 +129,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 3
       pr: null
       milestone: "Wave 0: Bootstrap, Governance & Core Contracts"
       discussion: null
@@ -168,7 +168,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 4
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -205,7 +205,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 5
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -242,7 +242,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 6
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -279,7 +279,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 7
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -316,7 +316,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 8
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -353,7 +353,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 9
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -392,7 +392,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 10
       pr: null
       milestone: "Wave 1: Isolated OS Provider Shims & Persistence Foundation"
       discussion: null
@@ -430,7 +430,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 11
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -468,7 +468,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 12
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -506,7 +506,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 13
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -544,7 +544,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 14
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -582,7 +582,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 15
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -620,7 +620,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 16
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -658,7 +658,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 17
       pr: null
       milestone: "Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations"
       discussion: null
@@ -696,7 +696,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 18
       pr: null
       milestone: "Wave 3: Remote Transport, Relay, MCP Edge & Observability"
       discussion: null
@@ -735,7 +735,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 19
       pr: null
       milestone: "Wave 3: Remote Transport, Relay, MCP Edge & Observability"
       discussion: null
@@ -773,7 +773,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 20
       pr: null
       milestone: "Wave 3: Remote Transport, Relay, MCP Edge & Observability"
       discussion: null
@@ -811,7 +811,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 21
       pr: null
       milestone: "Wave 3: Remote Transport, Relay, MCP Edge & Observability"
       discussion: null
@@ -849,7 +849,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 22
       pr: null
       milestone: "Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions"
       discussion: null
@@ -886,7 +886,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 23
       pr: null
       milestone: "Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions"
       discussion: null
@@ -923,7 +923,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 24
       pr: null
       milestone: "Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions"
       discussion: null
@@ -961,7 +961,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 25
       pr: null
       milestone: "Wave 5: Evals, Full TCK Sweep, Performance Budgets & Release Readiness"
       discussion: null
@@ -1000,7 +1000,7 @@ steps:
     human_pin: false
     shipped_evidence: []
     github:
-      issue: null
+      issue: 26
       pr: null
       milestone: "Wave 5: Evals, Full TCK Sweep, Performance Budgets & Release Readiness"
       discussion: null

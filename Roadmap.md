@@ -157,6 +157,32 @@ flowchart LR
     rm_023 -.-> NS_3
     rm_025 ==> NS_4
     rm_026 -.-> NS_4
+    click rm_001 "https://github.com/Helms-AI/ferro-ai-studio/issues/1" "Open Issue #1"
+    click rm_002 "https://github.com/Helms-AI/ferro-ai-studio/issues/2" "Open Issue #2"
+    click rm_003 "https://github.com/Helms-AI/ferro-ai-studio/issues/3" "Open Issue #3"
+    click rm_004 "https://github.com/Helms-AI/ferro-ai-studio/issues/4" "Open Issue #4"
+    click rm_005 "https://github.com/Helms-AI/ferro-ai-studio/issues/5" "Open Issue #5"
+    click rm_006 "https://github.com/Helms-AI/ferro-ai-studio/issues/6" "Open Issue #6"
+    click rm_007 "https://github.com/Helms-AI/ferro-ai-studio/issues/7" "Open Issue #7"
+    click rm_008 "https://github.com/Helms-AI/ferro-ai-studio/issues/8" "Open Issue #8"
+    click rm_009 "https://github.com/Helms-AI/ferro-ai-studio/issues/9" "Open Issue #9"
+    click rm_010 "https://github.com/Helms-AI/ferro-ai-studio/issues/10" "Open Issue #10"
+    click rm_011 "https://github.com/Helms-AI/ferro-ai-studio/issues/11" "Open Issue #11"
+    click rm_012 "https://github.com/Helms-AI/ferro-ai-studio/issues/12" "Open Issue #12"
+    click rm_013 "https://github.com/Helms-AI/ferro-ai-studio/issues/13" "Open Issue #13"
+    click rm_014 "https://github.com/Helms-AI/ferro-ai-studio/issues/14" "Open Issue #14"
+    click rm_015 "https://github.com/Helms-AI/ferro-ai-studio/issues/15" "Open Issue #15"
+    click rm_016 "https://github.com/Helms-AI/ferro-ai-studio/issues/16" "Open Issue #16"
+    click rm_017 "https://github.com/Helms-AI/ferro-ai-studio/issues/17" "Open Issue #17"
+    click rm_018 "https://github.com/Helms-AI/ferro-ai-studio/issues/18" "Open Issue #18"
+    click rm_019 "https://github.com/Helms-AI/ferro-ai-studio/issues/19" "Open Issue #19"
+    click rm_020 "https://github.com/Helms-AI/ferro-ai-studio/issues/20" "Open Issue #20"
+    click rm_021 "https://github.com/Helms-AI/ferro-ai-studio/issues/21" "Open Issue #21"
+    click rm_022 "https://github.com/Helms-AI/ferro-ai-studio/issues/22" "Open Issue #22"
+    click rm_023 "https://github.com/Helms-AI/ferro-ai-studio/issues/23" "Open Issue #23"
+    click rm_024 "https://github.com/Helms-AI/ferro-ai-studio/issues/24" "Open Issue #24"
+    click rm_025 "https://github.com/Helms-AI/ferro-ai-studio/issues/25" "Open Issue #25"
+    click rm_026 "https://github.com/Helms-AI/ferro-ai-studio/issues/26" "Open Issue #26"
 ```
 
 ## Impact vs. Effort Matrix
@@ -198,9 +224,9 @@ quadrantChart
 
 | ID | Step | Tier | Status | Effort / Impact | Risk | Depends On | GitHub | Pin |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :---: |
-| `rm-001` | **[WP-00] Repo Scaffold, Rulebook Hub, GitFlow & Thin-Caller CI** | `! critical` | `◎ ready` | `M` / `High` | `Low` | — | Milestone: `Wave 0: Bootstrap, Governance & Core Contracts` | — |
-| `rm-002` | **[WP-01] Core SPI Contracts, Branded IDs, Envelope & 9-Stage Guarded Pipeline** | `! critical` | `◎ ready` | `M` / `High` | `Low` | — | Milestone: `Wave 0: Bootstrap, Governance & Core Contracts` | — |
-| `rm-003` | **[WP-02] Static Lint Policy, Governance Runner & CI Perf Harness Skeleton** | `! critical` | `◎ ready` | `M` / `High` | `Low` | — | Milestone: `Wave 0: Bootstrap, Governance & Core Contracts` | — |
+| `rm-001` | **[WP-00] Repo Scaffold, Rulebook Hub, GitFlow & Thin-Caller CI** | `! critical` | `◎ ready` | `M` / `High` | `Low` | — | [#1](https://github.com/Helms-AI/ferro-ai-studio/issues/1) · Milestone: `Wave 0: Bootstrap, Governance & Core Contracts` | — |
+| `rm-002` | **[WP-01] Core SPI Contracts, Branded IDs, Envelope & 9-Stage Guarded Pipeline** | `! critical` | `◎ ready` | `M` / `High` | `Low` | — | [#2](https://github.com/Helms-AI/ferro-ai-studio/issues/2) · Milestone: `Wave 0: Bootstrap, Governance & Core Contracts` | — |
+| `rm-003` | **[WP-02] Static Lint Policy, Governance Runner & CI Perf Harness Skeleton** | `! critical` | `◎ ready` | `M` / `High` | `Low` | — | [#3](https://github.com/Helms-AI/ferro-ai-studio/issues/3) · Milestone: `Wave 0: Bootstrap, Governance & Core Contracts` | — |
 
 <details>
 <summary><strong><code>rm-001</code> — [WP-00] Repo Scaffold, Rulebook Hub, GitFlow & Thin-Caller CI</strong> (critical · ready · consensus: <code>unanimous</code>)</summary>
@@ -271,20 +297,20 @@ Role `qa-governance-engineer` owning `src/core/qa/, tests/governance/, bench/`. 
 
 | ID | Step | Tier | Status | Effort / Impact | Risk | Depends On | GitHub | Pin |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :---: |
-| `rm-004` | **[WP-03] SQLite WAL + FTS5 Event Store Provider (@ferro/event-store@1)** | `! critical` | `◇ proposed` | `M` / `High` | `Medium` | `rm-001`, `rm-002` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-005` | **[WP-04] TLS 1.3, RFC 6455 WebSocket & Streaming Subprocess Pipes** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-006` | **[WP-05] Native OS Secret Store, Filesystem Watcher, IPC & Atomic FS** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-007` | **[WP-06] Production E2E Crypto Provider & DPoP Verifier (@ferro/e2e-crypto@1)** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-008` | **[WP-07] Terminal, PTY, libghostty-vt & FFI Safety Harness (@ferro/terminal@1)** | `! critical` | `◇ proposed` | `L` / `High` | `Medium` | `rm-001`, `rm-002` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-009` | **[WP-08] Audio/Speech Pipeline & Native Desktop Helper Bridges (@ferro/audio-speech@1)** | `! critical` | `◇ proposed` | `L` / `High` | `Medium` | `rm-001`, `rm-002` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-010` | **[WP-09] 6-Tier Compile-Time DI Wiring & Multi-Target plugger.lock Matrix** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002`, `rm-003` | Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
-| `rm-011` | **[WP-10] Control Plane Engine, 60 Commands, 27 Events & EffectWorker** | `★ north-star` | `◇ proposed` | `S` / `High` | `Medium` | `rm-004`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
-| `rm-012` | **[WP-11] Transport API Server (285 WS, 74 HTTP, 25 Raw, /mcp), Auth, RBAC & CLI** | `★ north-star` | `◇ proposed` | `M` / `High` | `Medium` | `rm-004`, `rm-005`, `rm-006`, `rm-007`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
-| `rm-013` | **[WP-12] Agent Provider Core, Event Normalization, MCP Exposure & Testing TCK** | `★ north-star` | `◇ proposed` | `M` / `High` | `Medium` | `rm-005`, `rm-006`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
-| `rm-014` | **[WP-13] All 11 Built-In Agent Drivers & 10 ACP Registry Customizations** | `★ north-star` | `◇ proposed` | `S` / `High` | `Medium` | `rm-005`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
-| `rm-015` | **[WP-14] Git Engine, Worktrees, CoW Cache, Checkpoints & Review Diffs** | `★ north-star` | `◇ proposed` | `L` / `High` | `Medium` | `rm-004`, `rm-006`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
-| `rm-016` | **[WP-15] Pull Request Service & All 9 Source Control Host Adapters** | `★ north-star` | `◇ proposed` | `L` / `High` | `Medium` | `rm-005`, `rm-006`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
-| `rm-017` | **[WP-16] Issue Trackers (Linear/Jira), Secret Resolver (1Password), Workflows & Webhooks** | `▲ very-important` | `◇ proposed` | `L` / `High` | `Medium` | `rm-004`, `rm-005`, `rm-006`, `rm-010` | Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-004` | **[WP-03] SQLite WAL + FTS5 Event Store Provider (@ferro/event-store@1)** | `! critical` | `◇ proposed` | `M` / `High` | `Medium` | `rm-001`, `rm-002` | [#4](https://github.com/Helms-AI/ferro-ai-studio/issues/4) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-005` | **[WP-04] TLS 1.3, RFC 6455 WebSocket & Streaming Subprocess Pipes** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002` | [#5](https://github.com/Helms-AI/ferro-ai-studio/issues/5) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-006` | **[WP-05] Native OS Secret Store, Filesystem Watcher, IPC & Atomic FS** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002` | [#6](https://github.com/Helms-AI/ferro-ai-studio/issues/6) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-007` | **[WP-06] Production E2E Crypto Provider & DPoP Verifier (@ferro/e2e-crypto@1)** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002` | [#7](https://github.com/Helms-AI/ferro-ai-studio/issues/7) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-008` | **[WP-07] Terminal, PTY, libghostty-vt & FFI Safety Harness (@ferro/terminal@1)** | `! critical` | `◇ proposed` | `L` / `High` | `Medium` | `rm-001`, `rm-002` | [#8](https://github.com/Helms-AI/ferro-ai-studio/issues/8) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-009` | **[WP-08] Audio/Speech Pipeline & Native Desktop Helper Bridges (@ferro/audio-speech@1)** | `! critical` | `◇ proposed` | `L` / `High` | `Medium` | `rm-001`, `rm-002` | [#9](https://github.com/Helms-AI/ferro-ai-studio/issues/9) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-010` | **[WP-09] 6-Tier Compile-Time DI Wiring & Multi-Target plugger.lock Matrix** | `! critical` | `◇ proposed` | `S` / `High` | `Medium` | `rm-001`, `rm-002`, `rm-003` | [#10](https://github.com/Helms-AI/ferro-ai-studio/issues/10) · Milestone: `Wave 1: Isolated OS Provider Shims & Persistence Foundation` | — |
+| `rm-011` | **[WP-10] Control Plane Engine, 60 Commands, 27 Events & EffectWorker** | `★ north-star` | `◇ proposed` | `S` / `High` | `Medium` | `rm-004`, `rm-010` | [#11](https://github.com/Helms-AI/ferro-ai-studio/issues/11) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-012` | **[WP-11] Transport API Server (285 WS, 74 HTTP, 25 Raw, /mcp), Auth, RBAC & CLI** | `★ north-star` | `◇ proposed` | `M` / `High` | `Medium` | `rm-004`, `rm-005`, `rm-006`, `rm-007`, `rm-010` | [#12](https://github.com/Helms-AI/ferro-ai-studio/issues/12) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-013` | **[WP-12] Agent Provider Core, Event Normalization, MCP Exposure & Testing TCK** | `★ north-star` | `◇ proposed` | `M` / `High` | `Medium` | `rm-005`, `rm-006`, `rm-010` | [#13](https://github.com/Helms-AI/ferro-ai-studio/issues/13) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-014` | **[WP-13] All 11 Built-In Agent Drivers & 10 ACP Registry Customizations** | `★ north-star` | `◇ proposed` | `S` / `High` | `Medium` | `rm-005`, `rm-010` | [#14](https://github.com/Helms-AI/ferro-ai-studio/issues/14) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-015` | **[WP-14] Git Engine, Worktrees, CoW Cache, Checkpoints & Review Diffs** | `★ north-star` | `◇ proposed` | `L` / `High` | `Medium` | `rm-004`, `rm-006`, `rm-010` | [#15](https://github.com/Helms-AI/ferro-ai-studio/issues/15) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-016` | **[WP-15] Pull Request Service & All 9 Source Control Host Adapters** | `★ north-star` | `◇ proposed` | `L` / `High` | `Medium` | `rm-005`, `rm-006`, `rm-010` | [#16](https://github.com/Helms-AI/ferro-ai-studio/issues/16) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
+| `rm-017` | **[WP-16] Issue Trackers (Linear/Jira), Secret Resolver (1Password), Workflows & Webhooks** | `▲ very-important` | `◇ proposed` | `L` / `High` | `Medium` | `rm-004`, `rm-005`, `rm-006`, `rm-010` | [#17](https://github.com/Helms-AI/ferro-ai-studio/issues/17) · Milestone: `Wave 2: Control Plane, Agent Providers, Git/SCM & Integrations` | — |
 
 <details>
 <summary><strong><code>rm-004</code> — [WP-03] SQLite WAL + FTS5 Event Store Provider (@ferro/event-store@1)</strong> (critical · proposed · consensus: <code>unanimous</code>)</summary>
@@ -581,15 +607,15 @@ Role `integrations-engineer` owning `src/core/issues/, src/core/secrets/, src/co
 
 | ID | Step | Tier | Status | Effort / Impact | Risk | Depends On | GitHub | Pin |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- | :---: |
-| `rm-018` | **[WP-17] SSH & Tailscale Remote Transport (@ferro/remote-transport@1)** | `▲ very-important` | `◇ proposed` | `M` / `High` | `Medium` | `rm-005`, `rm-006`, `rm-012` | Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
-| `rm-019` | **[WP-18] Relay Server, WASM32 Edge Worker & Supporting Infra Services** | `▲ very-important` | `◇ proposed` | `L` / `High` | `Medium` | `rm-007`, `rm-011`, `rm-012` | Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
-| `rm-020` | **[WP-19] Binary 3 MCP Adapter, Universal Plugin Manifests & Zero-Trust Security** | `▲ very-important` | `◇ proposed` | `M` / `High` | `Medium` | `rm-011`, `rm-012`, `rm-013`, `rm-017` | Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
-| `rm-021` | **[WP-20] Telemetry, Trace/Stall Monitor, Health & Diagnostics Bundle** | `▲ very-important` | `◇ proposed` | `S` / `High` | `Medium` | `rm-011`, `rm-012` | Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
-| `rm-022` | **[WP-21] Pure-Ferro MVU UI Core (47 Routes, 13 Panels, 24 Settings, 7 Themes)** | `★ north-star` | `◇ proposed` | `L` / `High` | `High` | `rm-011`, `rm-012`, `rm-013`, `rm-015`, `rm-016`, `rm-017`, `rm-021` | Milestone: `Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions` | — |
-| `rm-023` | **[WP-22] Native Desktop Hosts (macOS SwiftUI, Linux GTK4, Windows WinUI 3)** | `★ north-star` | `◇ proposed` | `S` / `High` | `High` | `rm-008`, `rm-009`, `rm-012`, `rm-018`, `rm-020` | Milestone: `Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions` | — |
-| `rm-024` | **[WP-23] Companion Native Mobile Apps (iOS SwiftUI 18+, Android Compose API 24+)** | `▲ very-important` | `◇ proposed` | `L` / `High` | `High` | `rm-008`, `rm-009`, `rm-012`, `rm-019`, `rm-020` | Milestone: `Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions` | — |
-| `rm-025` | **[WP-24] All 8 Eval Suites, Full @ferro/* TCK Matrix & E2E Regression Suite** | `▲ very-important` | `◇ proposed` | `S` / `High` | `Low` | `rm-022`, `rm-023`, `rm-024` | Milestone: `Wave 5: Evals, Full TCK Sweep, Performance Budgets & Release Readiness` | — |
-| `rm-026` | **[WP-25] Final Performance Budgets, Multi-OS Release Artifacts & Sign-Off** | `▲ very-important` | `◇ proposed` | `S` / `High` | `Low` | `rm-022`, `rm-023`, `rm-024` | Milestone: `Wave 5: Evals, Full TCK Sweep, Performance Budgets & Release Readiness` | — |
+| `rm-018` | **[WP-17] SSH & Tailscale Remote Transport (@ferro/remote-transport@1)** | `▲ very-important` | `◇ proposed` | `M` / `High` | `Medium` | `rm-005`, `rm-006`, `rm-012` | [#18](https://github.com/Helms-AI/ferro-ai-studio/issues/18) · Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
+| `rm-019` | **[WP-18] Relay Server, WASM32 Edge Worker & Supporting Infra Services** | `▲ very-important` | `◇ proposed` | `L` / `High` | `Medium` | `rm-007`, `rm-011`, `rm-012` | [#19](https://github.com/Helms-AI/ferro-ai-studio/issues/19) · Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
+| `rm-020` | **[WP-19] Binary 3 MCP Adapter, Universal Plugin Manifests & Zero-Trust Security** | `▲ very-important` | `◇ proposed` | `M` / `High` | `Medium` | `rm-011`, `rm-012`, `rm-013`, `rm-017` | [#20](https://github.com/Helms-AI/ferro-ai-studio/issues/20) · Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
+| `rm-021` | **[WP-20] Telemetry, Trace/Stall Monitor, Health & Diagnostics Bundle** | `▲ very-important` | `◇ proposed` | `S` / `High` | `Medium` | `rm-011`, `rm-012` | [#21](https://github.com/Helms-AI/ferro-ai-studio/issues/21) · Milestone: `Wave 3: Remote Transport, Relay, MCP Edge & Observability` | — |
+| `rm-022` | **[WP-21] Pure-Ferro MVU UI Core (47 Routes, 13 Panels, 24 Settings, 7 Themes)** | `★ north-star` | `◇ proposed` | `L` / `High` | `High` | `rm-011`, `rm-012`, `rm-013`, `rm-015`, `rm-016`, `rm-017`, `rm-021` | [#22](https://github.com/Helms-AI/ferro-ai-studio/issues/22) · Milestone: `Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions` | — |
+| `rm-023` | **[WP-22] Native Desktop Hosts (macOS SwiftUI, Linux GTK4, Windows WinUI 3)** | `★ north-star` | `◇ proposed` | `S` / `High` | `High` | `rm-008`, `rm-009`, `rm-012`, `rm-018`, `rm-020` | [#23](https://github.com/Helms-AI/ferro-ai-studio/issues/23) · Milestone: `Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions` | — |
+| `rm-024` | **[WP-23] Companion Native Mobile Apps (iOS SwiftUI 18+, Android Compose API 24+)** | `▲ very-important` | `◇ proposed` | `L` / `High` | `High` | `rm-008`, `rm-009`, `rm-012`, `rm-019`, `rm-020` | [#24](https://github.com/Helms-AI/ferro-ai-studio/issues/24) · Milestone: `Wave 4: Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions` | — |
+| `rm-025` | **[WP-24] All 8 Eval Suites, Full @ferro/* TCK Matrix & E2E Regression Suite** | `▲ very-important` | `◇ proposed` | `S` / `High` | `Low` | `rm-022`, `rm-023`, `rm-024` | [#25](https://github.com/Helms-AI/ferro-ai-studio/issues/25) · Milestone: `Wave 5: Evals, Full TCK Sweep, Performance Budgets & Release Readiness` | — |
+| `rm-026` | **[WP-25] Final Performance Budgets, Multi-OS Release Artifacts & Sign-Off** | `▲ very-important` | `◇ proposed` | `S` / `High` | `Low` | `rm-022`, `rm-023`, `rm-024` | [#26](https://github.com/Helms-AI/ferro-ai-studio/issues/26) · Milestone: `Wave 5: Evals, Full TCK Sweep, Performance Budgets & Release Readiness` | — |
 
 <details>
 <summary><strong><code>rm-018</code> — [WP-17] SSH & Tailscale Remote Transport (@ferro/remote-transport@1)</strong> (very-important · proposed · consensus: <code>unanimous</code>)</summary>
