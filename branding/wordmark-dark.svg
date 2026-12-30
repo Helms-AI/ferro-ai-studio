@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 72" width="400" height="72" role="img" aria-label="Ferro AI Studio wordmark (dark)">
+  <!-- Forged-steel squircle tile -->
+  <rect x="6" y="6" width="60" height="60" rx="14" fill="#131720" stroke="#3e4860" stroke-width="1.5"/>
+  <!-- Recessed machined terminal window -->
+  <rect x="14" y="14" width="44" height="44" rx="7" fill="#0b0d12" stroke="#334155" stroke-width="1"/>
+  <line x1="14" y1="22.5" x2="58" y2="22.5" stroke="#272e3f" stroke-width="1"/>
+  <circle cx="19" cy="18.25" r="1.2" fill="#64748b"/>
+  <circle cx="23.2" cy="18.25" r="1.2" fill="#64748b"/>
+  <circle cx="27.4" cy="18.25" r="1.2" fill="#64748b"/>
+  <!-- Subtle etched terminal line grooves -->
+  <line x1="19" y1="30" x2="53" y2="30" stroke="#1e293b" stroke-width="1"/>
+  <line x1="19" y1="45" x2="50" y2="45" stroke="#1e293b" stroke-width="1"/>
+  <!-- Geometric beveled F -->
+  <path d="M26 52V25.5h20.5l-2.5 4.8H31.8v5.8h10.2l-2.1 4.6h-8.1V52z" fill="#f1f5f9"/>
+  <!-- Recessed crimson command chevron & cursor bar -->
+  <path d="M29.2 35.8l3.5 2.9-3.5 2.9" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="34.2" y="37.8" width="5.2" height="1.9" rx="0.95" fill="#dc2626"/>
+  <!-- Primary wordmark -->
+  <text x="82" y="39" fill="#f1f5f9" font-family="Syne, 'Helvetica Neue', Arial, sans-serif" font-size="27" font-weight="700" letter-spacing="-0.6">Ferro <tspan fill="#dc2626">AI Studio</tspan></text>
+  <!-- Technical subtitle -->
+  <text x="83" y="56" fill="#7c879b" font-family="'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="1.7">AGENT CONTROL PLANE</text>
+</svg>
