@@ -1,0 +1,9 @@
+.build/
+target/
+dist/
+*.o
+*.obj
+.DS_Store
+.swiftpm/
+__pycache__/
+*.pyc

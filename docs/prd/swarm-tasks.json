@@ -1,0 +1,1567 @@
+{
+  "product": "Ferro AI Studio",
+  "t3code_commit": "37fa649a4332d91a379a3fe9ad9f8edc3600a360",
+  "waves": [
+    {
+      "wave": 0,
+      "name": "Bootstrap, Governance & Core Contracts",
+      "goal": "Establish repository scaffolding, Rulebook/CI thin-caller gates, branded zero-vtable SPI contracts, canonical StudioEnvelope/9-stage guarded pipeline, and static QA/lint harness.",
+      "exit_gate": "node .rules/sync.mjs --check && ferro check --json . && ferro test tests/contracts tests/governance && node scripts/workflow-policy-guard.mjs (0 violations, 0 G001-G004 violations)",
+      "verifier_count": 1
+    },
+    {
+      "wave": 1,
+      "name": "Isolated OS Provider Shims & Persistence Foundation",
+      "goal": "Implement all isolated providers/<os>/ FFI shims closing Wave 1 gaps: SQLite WAL+FTS5, TLS 1.3 + RFC 6455 WS, streaming stdio pipes, Keychain/libsecret/DPAPI, FSEvents/inotify/ReadDirectoryChangesW, AF_UNIX/Named Pipes, E2E crypto, PTY/libghostty-vt, audio/speech, native desktop helpers, and 6-tier DI wiring.",
+      "exit_gate": "ferro-architect governance --json && ferro-architect verify --json && ferro test tests/event_store tests/net_pipes tests/os_seams tests/crypto tests/terminal_audio tests/di (all TCKs green, 0 G002/G003/G004 violations)",
+      "verifier_count": 2
+    },
+    {
+      "wave": 2,
+      "name": "Control Plane, Agent Providers, Git/SCM & Integrations",
+      "goal": "Build the pure-Ferro orchestration core (60 commands, 27 events, EffectWorker), 385-endpoint transport/auth/CLI server, @ferro/agent-provider@1 + all 11 built-in drivers + 10 ACP Registry agents, Git/worktree/checkpoint engine, all 9 SCM host adapters, Linear/Jira issue trackers, 1Password secret resolver, workflows, webhooks, and lifecycle hooks.",
+      "exit_gate": "ferro check --json . && ferro test tests/orchestration tests/transport_auth tests/providers_core tests/providers_drivers tests/scm tests/integrations (zero mock-soup, all provider & SCM TCKs green)",
+      "verifier_count": 2
+    },
+    {
+      "wave": 3,
+      "name": "Remote Transport, Relay, MCP Edge & Observability",
+      "goal": "Deliver SSH/Tailscale remote environments, self-hosted & WASM32 Cloudflare Worker relay + status/task-cache infra, Binary 3 ferro-ai-studio-mcp + 5 lockstep plugin manifests + zero-trust security boundary, and full JSONL/OTLP/health/diagnostics observability.",
+      "exit_gate": "ferro check --json . && ferro build --target wasm32 providers/wasm32/relay_worker.ferro && ferro test tests/remote tests/relay tests/mcp_security tests/observability && claude plugin validate --strict plugin/",
+      "verifier_count": 2
+    },
+    {
+      "wave": 4,
+      "name": "Pure-Ferro MVU UI, Desktop Hosts & Mobile Companions",
+      "goal": "Implement the 47-route pure-Ferro MVU UI core audited by UiAuditVisitor (A001-A009), native desktop hosts (macOS SwiftUI, Linux GTK4/Wayland, Windows WinUI 3), and companion mobile apps (iOS SwiftUI 18+, Android Compose API 24+) speaking @ferro/relay-protocol@1.",
+      "exit_gate": "ferro test tests/ui_core tests/desktop_hosts tests/mobile_contracts && UiAuditVisitor 0 violations across all 47 routes x 7 themes && run_theme_tck AA/AAA green",
+      "verifier_count": 1
+    },
+    {
+      "wave": 5,
+      "name": "Evals, Full TCK Sweep, Performance Budgets & Release Readiness",
+      "goal": "Port all 8 eval suites, execute full end-to-end & 14-scenario provider TCK matrix, verify binary/RSS/latency/startup budgets sequentially, and cut release artifacts with SHA256SUMS.txt and clean-room trademark verification.",
+      "exit_gate": "ferro test tests/tck_suite tests/e2e && eval runner 100% deterministic gates && perf budgets green && SHA256SUMS.txt verified && 0 legacy/forbidden strings",
+      "verifier_count": 1
+    }
+  ],
+  "packets": [
+    {
+      "id": "WP-00",
+      "wave": 0,
+      "title": "Repo Scaffold, Rulebook Hub, GitFlow & Thin-Caller CI",
+      "role": "release-infra-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md",
+        "docs/prd/08-evals-testing-tck-and-observability.md"
+      ],
+      "requirement_ids": [
+        "ARC-001",
+        "ARC-003",
+        "ARC-005",
+        "ARC-007",
+        "ARC-024",
+        "ARC-025",
+        "CORE-048",
+        "QA-022",
+        "QA-023"
+      ],
+      "depends_on": [],
+      "owned_paths": [
+        "VERSION",
+        "CHANGELOG.md",
+        "workspace.ferro",
+        "plugger.lock.example",
+        ".github/workflows/ferro.yml",
+        ".rules/"
+      ],
+      "contract_inputs": [
+        "Helms-AI/ferro-workflows@v1.0.1",
+        "Helms-AI/ferro-rulebook-hub (base,app,plugger,ui)"
+      ],
+      "deliverables": [
+        "VERSION (0.1.0), CHANGELOG.md, workspace.ferro, and plugger.lock.example covering 5 targets",
+        "Single thin-caller .github/workflows/ferro.yml pinned to Helms-AI/ferro-workflows/.github/workflows/ferro-ci-desktop.yml@v1.0.1",
+        "Rulebook hub subscription (.rules/) with base, app, plugger, and ui packs + locked policies",
+        "GitFlow branch rules documentation and canonical ~/.worktrees/ferro-ai-studio/ conventions"
+      ],
+      "acceptance_criteria": [
+        "Exactly one workflow file exists under .github/workflows/ with zero inline steps or run blocks",
+        "node .rules/sync.mjs --check exits 0",
+        "Zero forbidden pattern-catalog words and zero legacy product names in scaffold files",
+        "plugger.lock.example specifies schema_version 1 across all 5 canonical targets"
+      ],
+      "verification_commands": [
+        "node .rules/sync.mjs --check",
+        "node /Users/ryan/GitHub/helms-ai/ferro-workflows/scripts/workflow-policy-guard.mjs --dir .github/workflows --profile desktop --json"
+      ],
+      "worker_brief": "You own Wave 0 packet WP-00 (Repo Scaffold, Rulebook Hub, GitFlow & Thin-Caller CI) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-00-impl`. Edit ONLY: `VERSION`, `CHANGELOG.md`, `workspace.ferro`, `plugger.lock.example`, `.github/workflows/ferro.yml`, `.rules/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `Helms-AI/ferro-workflows@v1.0.1`, `Helms-AI/ferro-rulebook-hub (base,app,plugger,ui)`. Requirements covered (9): ARC-001, ARC-003, ARC-005, ARC-007, ARC-024, ARC-025, CORE-048, QA-022, QA-023. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Exactly one workflow file exists under .github/workflows/ with zero inline steps or run blocks; node .rules/sync.mjs --check exits 0; Zero forbidden pattern-catalog words and zero legacy product names in scaffold files. Verify before reporting: `node .rules/sync.mjs --check && node /Users/ryan/GitHub/helms-ai/ferro-workflows/scripts/workflow-policy-guard.mjs --dir .github/workflows --profile desktop --json`. When green, post `@verifier-0 [done] WP-00 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 0 packet WP-00 (Repo Scaffold, Rulebook Hub, GitFlow & Thin-Caller CI): (1) Confirm diff touches ONLY `VERSION`, `CHANGELOG.md`, `workspace.ferro`, `plugger.lock.example`, `.github/workflows/ferro.yml`, `.rules/` with zero sibling-repo edits. (2) Run `node .rules/sync.mjs --check && node /Users/ryan/GitHub/helms-ai/ferro-workflows/scripts/workflow-policy-guard.mjs --dir .github/workflows --profile desktop --json` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 9 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-01",
+      "wave": 0,
+      "title": "Core SPI Contracts, Branded IDs, Envelope & 9-Stage Guarded Pipeline",
+      "role": "core-architect",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md"
+      ],
+      "requirement_ids": [
+        "ARC-004",
+        "ARC-011",
+        "ARC-012",
+        "ARC-013",
+        "ARC-014",
+        "ARC-022",
+        "ARC-023",
+        "CORE-001",
+        "CORE-002",
+        "CORE-003",
+        "CORE-004"
+      ],
+      "depends_on": [],
+      "owned_paths": [
+        "src/core/contracts/",
+        "src/core/model/",
+        "src/core/pipeline/",
+        "tests/contracts/"
+      ],
+      "contract_inputs": [
+        "@ferro/shell@1",
+        "@ferro/ui-bridge@1",
+        "@ferro/theme@1",
+        "@ferro/renderer@1",
+        "@ferro/genui@1",
+        "@ferro/acp-transport@1",
+        "@ferro/harness-discovery@1",
+        "@ferro/js-runtime@1",
+        "@ferro/charts@1",
+        "@ferro/memories@1"
+      ],
+      "deliverables": [
+        "All 14 new zero-vtable @ferro/*@1 contract modules under src/core/contracts/ with pub fn contract_id() -> str",
+        "29 distinct branded entity ID newtype structs under src/core/model/",
+        "StudioEnvelope with FIPS 180-4 SHA-256 digest, 128-bit CorrelationId, GuardChain, RedactorChain, RingAuditTap, DeadLetterSink, and BLAKE3 IdempotentReceiver",
+        "Executable contract TCK harnesses under tests/contracts/ verifying positive and adversarial paths"
+      ],
+      "acceptance_criteria": [
+        "ferro check --json src/core/ passes with 0 errors and 0 cross-namespace pub const str exports",
+        "Cross-ID assignment tests fail compilation as expected",
+        "Adversarial pipeline tests confirm bad schema, invalid UTF-8, oversized payload, XSS HTML, and canary secrets route to DeadLetterSink with zero leak",
+        "Duplicate idempotency_key replays sealed reply without re-execution"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/",
+        "ferro test tests/contracts/"
+      ],
+      "worker_brief": "You own Wave 0 packet WP-01 (Core SPI Contracts, Branded IDs, Envelope & 9-Stage Guarded Pipeline) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-01-impl`. Edit ONLY: `src/core/contracts/`, `src/core/model/`, `src/core/pipeline/`, `tests/contracts/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/shell@1`, `@ferro/ui-bridge@1`, `@ferro/theme@1`, `@ferro/renderer@1`, `@ferro/genui@1`, `@ferro/acp-transport@1`, `@ferro/harness-discovery@1`, `@ferro/js-runtime@1`, `@ferro/charts@1`, `@ferro/memories@1`. Requirements covered (11): ARC-004, ARC-011, ARC-012, ARC-013, ARC-014, ARC-022, ARC-023, CORE-001, CORE-002, CORE-003, CORE-004. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: ferro check --json src/core/ passes with 0 errors and 0 cross-namespace pub const str exports; Cross-ID assignment tests fail compilation as expected; Adversarial pipeline tests confirm bad schema, invalid UTF-8, oversized payload, XSS HTML, and canary secrets route to DeadLetterSink with zero leak. Verify before reporting: `ferro check --json src/core/ && ferro test tests/contracts/`. When green, post `@verifier-0 [done] WP-01 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 0 packet WP-01 (Core SPI Contracts, Branded IDs, Envelope & 9-Stage Guarded Pipeline): (1) Confirm diff touches ONLY `src/core/contracts/`, `src/core/model/`, `src/core/pipeline/`, `tests/contracts/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/ && ferro test tests/contracts/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 11 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-02",
+      "wave": 0,
+      "title": "Static Lint Policy, Governance Runner & CI Perf Harness Skeleton",
+      "role": "qa-governance-engineer",
+      "prd_refs": [
+        "docs/prd/08-evals-testing-tck-and-observability.md"
+      ],
+      "requirement_ids": [
+        "QA-005",
+        "QA-008",
+        "QA-009",
+        "QA-010",
+        "QA-011",
+        "QA-012",
+        "QA-013",
+        "QA-014",
+        "QA-021",
+        "QA-024"
+      ],
+      "depends_on": [],
+      "owned_paths": [
+        "src/core/qa/",
+        "tests/governance/",
+        "bench/"
+      ],
+      "contract_inputs": [
+        "ferro-architect governance (G001-G004)",
+        "ferro-ui UiAuditVisitor"
+      ],
+      "deliverables": [
+        "Pure-Ferro static checker enforcing L001-L040 architectural lint rules across Ferro AI Studio sources",
+        "Compiler-pitfall & naming gate rejecting pub const NAME: str, popen/find walks, and forbidden catalog names",
+        "CI-aware sequential benchmark harness skeleton under bench/ with env-gated ceilings",
+        "Unit and adversarial tests under tests/governance/ proving every lint rule catches bad fixtures"
+      ],
+      "acceptance_criteria": [
+        "All 40 lint rules (L001-L040) have at least 1 passing and 1 failing fixture test",
+        "Governance gate fails closed on mismatched lockfile SHA-256 fixtures",
+        "Benchmark runner executes sequentially and reads CI env var for runner threshold selection"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/qa/",
+        "ferro test tests/governance/"
+      ],
+      "worker_brief": "You own Wave 0 packet WP-02 (Static Lint Policy, Governance Runner & CI Perf Harness Skeleton) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-02-impl`. Edit ONLY: `src/core/qa/`, `tests/governance/`, `bench/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `ferro-architect governance (G001-G004)`, `ferro-ui UiAuditVisitor`. Requirements covered (10): QA-005, QA-008, QA-009, QA-010, QA-011, QA-012, QA-013, QA-014, QA-021, QA-024. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 40 lint rules (L001-L040) have at least 1 passing and 1 failing fixture test; Governance gate fails closed on mismatched lockfile SHA-256 fixtures; Benchmark runner executes sequentially and reads CI env var for runner threshold selection. Verify before reporting: `ferro check --json src/core/qa/ && ferro test tests/governance/`. When green, post `@verifier-0 [done] WP-02 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 0 packet WP-02 (Static Lint Policy, Governance Runner & CI Perf Harness Skeleton): (1) Confirm diff touches ONLY `src/core/qa/`, `tests/governance/`, `bench/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/qa/ && ferro test tests/governance/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 10 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-03",
+      "wave": 1,
+      "title": "SQLite WAL + FTS5 Event Store Provider (@ferro/event-store@1)",
+      "role": "sqlite-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md"
+      ],
+      "requirement_ids": [
+        "ARC-015",
+        "CORE-005",
+        "CORE-006",
+        "CORE-007",
+        "CORE-008",
+        "CORE-013",
+        "CORE-014",
+        "CORE-015",
+        "CORE-044"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01"
+      ],
+      "owned_paths": [
+        "providers/common/sqlite/",
+        "providers/macos/sqlite_ffi.ferro",
+        "providers/linux/sqlite_ffi.ferro",
+        "providers/windows/sqlite_ffi.ferro",
+        "tests/event_store/"
+      ],
+      "contract_inputs": [
+        "@ferro/event-store@1",
+        "system -lsqlite3"
+      ],
+      "deliverables": [
+        "Safe -lsqlite3 FFI wrappers isolated strictly under providers/<os>/ with WAL, busy_timeout, synchronous=NORMAL, foreign_keys=ON",
+        "Single-writer commit_atomic + concurrent reader pool managing all 71 active tables, 2 FTS5 virtual tables, 13 triggers, and schema migrations",
+        "Idempotency receipt storage, event log pruner (24 h retention, 50-row batches), eventLogId rotation, deleted-thread 11-table purge, and step/compacted retention",
+        "ASCII/accented/CJK FTS5 search tests and crash-mid-transaction rollback tests"
+      ],
+      "acceptance_criteria": [
+        "Zero dependency on 66 LOC ferro/pkg/bsqlite",
+        "Forced crash mid-commit leaves zero partial event, projection, receipt, or outbox rows",
+        "All 71 tables, 2 FTS5 tables, and 13 triggers match migration manifest cleanly",
+        "CJK + accented Latin + ASCII search returns accurate ranked hits"
+      ],
+      "verification_commands": [
+        "ferro check --json providers/common/sqlite/",
+        "ferro test tests/event_store/"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-03 (SQLite WAL + FTS5 Event Store Provider (@ferro/event-store@1)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-03-impl`. Edit ONLY: `providers/common/sqlite/`, `providers/macos/sqlite_ffi.ferro`, `providers/linux/sqlite_ffi.ferro`, `providers/windows/sqlite_ffi.ferro`, `tests/event_store/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/event-store@1`, `system -lsqlite3`. Requirements covered (9): ARC-015, CORE-005, CORE-006, CORE-007, CORE-008, CORE-013, CORE-014, CORE-015, CORE-044. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Zero dependency on 66 LOC ferro/pkg/bsqlite; Forced crash mid-commit leaves zero partial event, projection, receipt, or outbox rows; All 71 tables, 2 FTS5 tables, and 13 triggers match migration manifest cleanly. Verify before reporting: `ferro check --json providers/common/sqlite/ && ferro test tests/event_store/`. When green, post `@verifier-1 [done] WP-03 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-03 (SQLite WAL + FTS5 Event Store Provider (@ferro/event-store@1)): (1) Confirm diff touches ONLY `providers/common/sqlite/`, `providers/macos/sqlite_ffi.ferro`, `providers/linux/sqlite_ffi.ferro`, `providers/windows/sqlite_ffi.ferro`, `tests/event_store/` with zero sibling-repo edits. (2) Run `ferro check --json providers/common/sqlite/ && ferro test tests/event_store/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 9 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-04",
+      "wave": 1,
+      "title": "TLS 1.3, RFC 6455 WebSocket & Streaming Subprocess Pipes",
+      "role": "systems-net-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md",
+        "docs/prd/02-providers-and-agent-protocols.md"
+      ],
+      "requirement_ids": [
+        "ARC-016",
+        "ARC-017",
+        "CORE-016",
+        "PRV-003",
+        "PRV-004"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01"
+      ],
+      "owned_paths": [
+        "providers/macos/tls_ws_ffi.ferro",
+        "providers/macos/stdio_pipe_ffi.ferro",
+        "providers/linux/tls_ws_ffi.ferro",
+        "providers/linux/stdio_pipe_ffi.ferro",
+        "providers/windows/tls_ws_ffi.ferro",
+        "providers/windows/stdio_pipe_ffi.ferro",
+        "tests/net_pipes/"
+      ],
+      "contract_inputs": [
+        "@ferro/tls-ws@1",
+        "@ferro/stdio-pipe@1",
+        "ferro/pkg/http (1,644 LOC)"
+      ],
+      "deliverables": [
+        "Real TLS 1.3 client/server + RFC 6455 WebSocket transport (Network.framework / OpenSSL / Schannel) layered over ferro/pkg/http",
+        "Non-blocking bidirectional subprocess pipe shims (posix_spawn + pipe + kqueue/epoll / Win32 Job Objects + IOCP) with process-group reaping",
+        "Streaming SSE LLM client adapter eliminating curl temp-file shell-outs",
+        "Loopback TLS, WS fragmentation/masking/ping-pong/close, and interactive streaming pipe TCKs"
+      ],
+      "acceptance_criteria": [
+        "Zero reliance on std/ws.blood (workspace diagnostics)",
+        "Bidirectional pipe streams token deltas in real time and delivers interactive permission replies without /tmp batch files",
+        "All returned native pointers are null-checked and freed on every exit path"
+      ],
+      "verification_commands": [
+        "ferro test tests/net_pipes/"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-04 (TLS 1.3, RFC 6455 WebSocket & Streaming Subprocess Pipes) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-04-impl`. Edit ONLY: `providers/macos/tls_ws_ffi.ferro`, `providers/macos/stdio_pipe_ffi.ferro`, `providers/linux/tls_ws_ffi.ferro`, `providers/linux/stdio_pipe_ffi.ferro`, `providers/windows/tls_ws_ffi.ferro`, `providers/windows/stdio_pipe_ffi.ferro`, `tests/net_pipes/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/tls-ws@1`, `@ferro/stdio-pipe@1`, `ferro/pkg/http (1,644 LOC)`. Requirements covered (5): ARC-016, ARC-017, CORE-016, PRV-003, PRV-004. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Zero reliance on std/ws.blood (workspace diagnostics); Bidirectional pipe streams token deltas in real time and delivers interactive permission replies without /tmp batch files; All returned native pointers are null-checked and freed on every exit path. Verify before reporting: `ferro test tests/net_pipes/`. When green, post `@verifier-1 [done] WP-04 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-04 (TLS 1.3, RFC 6455 WebSocket & Streaming Subprocess Pipes): (1) Confirm diff touches ONLY `providers/macos/tls_ws_ffi.ferro`, `providers/macos/stdio_pipe_ffi.ferro`, `providers/linux/tls_ws_ffi.ferro`, `providers/linux/stdio_pipe_ffi.ferro`, `providers/windows/tls_ws_ffi.ferro`, `providers/windows/stdio_pipe_ffi.ferro`, `tests/net_pipes/` with zero sibling-repo edits. (2) Run `ferro test tests/net_pipes/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 5 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-05",
+      "wave": 1,
+      "title": "Native OS Secret Store, Filesystem Watcher, IPC & Atomic FS",
+      "role": "os-integration-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md",
+        "docs/prd/05-integrations-issues-secrets-and-workflows.md"
+      ],
+      "requirement_ids": [
+        "ARC-018",
+        "ARC-019",
+        "ARC-020",
+        "CORE-039",
+        "CORE-040",
+        "CORE-041",
+        "INT-017",
+        "INT-018"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01"
+      ],
+      "owned_paths": [
+        "providers/macos/keychain_ffi.ferro",
+        "providers/macos/fsevents_ffi.ferro",
+        "providers/macos/unix_ipc_ffi.ferro",
+        "providers/linux/libsecret_ffi.ferro",
+        "providers/linux/inotify_ffi.ferro",
+        "providers/linux/unix_ipc_ffi.ferro",
+        "providers/windows/dpapi_ffi.ferro",
+        "providers/windows/readdirc_ffi.ferro",
+        "providers/windows/named_pipe_ffi.ferro",
+        "tests/os_seams/"
+      ],
+      "contract_inputs": [
+        "@ferro/secret-store@1",
+        "@ferro/fs-watch@1",
+        "@ferro/ipc@1"
+      ],
+      "deliverables": [
+        "Native Security.framework Keychain, libsecret-1, Win32 DPAPI/Credential Manager, and explicit headless sealed-file fallback (0o700 dir / 0o600 atomic files)",
+        "Native FSEvents, inotify, and ReadDirectoryChangesW debounced filesystem watchers",
+        "Native AF_UNIX domain socket and Windows Named Pipe multi-process IPC channels",
+        "Atomic symlink-preserving file writer (0o600) and UNC/NTLM path traversal blocker using zero-fork std.sys.Fs walks"
+      ],
+      "acceptance_criteria": [
+        "Passes run_secret_store_tck, run_fs_watch_tck, and run_ipc_tck against real OS backends",
+        "Rejects UNC/NTLM paths (\\\\ and //) fail-closed from agent inputs",
+        "Zero find/ls shell-outs anywhere in directory traversal code"
+      ],
+      "verification_commands": [
+        "ferro test tests/os_seams/"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-05 (Native OS Secret Store, Filesystem Watcher, IPC & Atomic FS) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-05-impl`. Edit ONLY: `providers/macos/keychain_ffi.ferro`, `providers/macos/fsevents_ffi.ferro`, `providers/macos/unix_ipc_ffi.ferro`, `providers/linux/libsecret_ffi.ferro`, `providers/linux/inotify_ffi.ferro`, `providers/linux/unix_ipc_ffi.ferro`, `providers/windows/dpapi_ffi.ferro`, `providers/windows/readdirc_ffi.ferro`, `providers/windows/named_pipe_ffi.ferro`, `tests/os_seams/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/secret-store@1`, `@ferro/fs-watch@1`, `@ferro/ipc@1`. Requirements covered (8): ARC-018, ARC-019, ARC-020, CORE-039, CORE-040, CORE-041, INT-017, INT-018. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Passes run_secret_store_tck, run_fs_watch_tck, and run_ipc_tck against real OS backends; Rejects UNC/NTLM paths (\\\\ and //) fail-closed from agent inputs; Zero find/ls shell-outs anywhere in directory traversal code. Verify before reporting: `ferro test tests/os_seams/`. When green, post `@verifier-1 [done] WP-05 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-05 (Native OS Secret Store, Filesystem Watcher, IPC & Atomic FS): (1) Confirm diff touches ONLY `providers/macos/keychain_ffi.ferro`, `providers/macos/fsevents_ffi.ferro`, `providers/macos/unix_ipc_ffi.ferro`, `providers/linux/libsecret_ffi.ferro`, `providers/linux/inotify_ffi.ferro`, `providers/linux/unix_ipc_ffi.ferro`, `providers/windows/dpapi_ffi.ferro`, `providers/windows/readdirc_ffi.ferro`, `providers/windows/named_pipe_ffi.ferro`, `tests/os_seams/` with zero sibling-repo edits. (2) Run `ferro test tests/os_seams/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 8 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-06",
+      "wave": 1,
+      "title": "Production E2E Crypto Provider & DPoP Verifier (@ferro/e2e-crypto@1)",
+      "role": "crypto-security-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md",
+        "docs/prd/07-remote-relay-mobile-and-security.md"
+      ],
+      "requirement_ids": [
+        "ARC-021",
+        "CORE-030",
+        "REM-001",
+        "REM-002",
+        "REM-003",
+        "REM-004"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01"
+      ],
+      "owned_paths": [
+        "providers/macos/crypto_ffi.ferro",
+        "providers/linux/crypto_ffi.ferro",
+        "providers/windows/cng_crypto_ffi.ferro",
+        "src/core/crypto/",
+        "tests/crypto/"
+      ],
+      "contract_inputs": [
+        "@ferro/e2e-crypto@1",
+        "CryptoKit / OpenSSL / Windows CNG"
+      ],
+      "deliverables": [
+        "Isolated OS crypto bindings for CSPRNG, Ed25519 sign/verify, X25519 ECDH, XChaCha20-Poly1305 / AES-GCM AEAD, and ES256 DPoP",
+        "E2E session ratchet protocol with ephemeral X25519 signed by host Ed25519 key, 64-byte frame padding, and 1,024-bit sliding replay window",
+        "ES256 DPoP proof verifier checking clock skew (<= 300 s), htm, htu, ath, and key thumbprint",
+        "RFC test vector verification suite and adversarial replay/tamper/downgrade tests"
+      ],
+      "acceptance_criteria": [
+        "Zero reliance on 63 LOC pkg/secp256k1 or procedural 2D pkg/noise",
+        "All RFC 8032 (Ed25519), RFC 7748 (X25519), and RFC 8439/9449 vectors pass",
+        "Replayed or out-of-window E2E frames and skewed DPoP proofs are rejected fail-closed"
+      ],
+      "verification_commands": [
+        "ferro test tests/crypto/"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-06 (Production E2E Crypto Provider & DPoP Verifier (@ferro/e2e-crypto@1)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-06-impl`. Edit ONLY: `providers/macos/crypto_ffi.ferro`, `providers/linux/crypto_ffi.ferro`, `providers/windows/cng_crypto_ffi.ferro`, `src/core/crypto/`, `tests/crypto/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/e2e-crypto@1`, `CryptoKit / OpenSSL / Windows CNG`. Requirements covered (6): ARC-021, CORE-030, REM-001, REM-002, REM-003, REM-004. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Zero reliance on 63 LOC pkg/secp256k1 or procedural 2D pkg/noise; All RFC 8032 (Ed25519), RFC 7748 (X25519), and RFC 8439/9449 vectors pass; Replayed or out-of-window E2E frames and skewed DPoP proofs are rejected fail-closed. Verify before reporting: `ferro test tests/crypto/`. When green, post `@verifier-1 [done] WP-06 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-06 (Production E2E Crypto Provider & DPoP Verifier (@ferro/e2e-crypto@1)): (1) Confirm diff touches ONLY `providers/macos/crypto_ffi.ferro`, `providers/linux/crypto_ffi.ferro`, `providers/windows/cng_crypto_ffi.ferro`, `src/core/crypto/`, `tests/crypto/` with zero sibling-repo edits. (2) Run `ferro test tests/crypto/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 6 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-07",
+      "wave": 1,
+      "title": "Terminal, PTY, libghostty-vt & FFI Safety Harness (@ferro/terminal@1)",
+      "role": "terminal-systems-engineer",
+      "prd_refs": [
+        "docs/prd/04-terminal-pty-and-native-bridges.md"
+      ],
+      "requirement_ids": [
+        "NAT-001",
+        "NAT-002",
+        "NAT-003",
+        "NAT-004",
+        "NAT-005",
+        "NAT-006",
+        "NAT-007",
+        "NAT-008",
+        "NAT-009",
+        "NAT-010",
+        "NAT-011",
+        "NAT-012",
+        "NAT-013",
+        "NAT-014",
+        "NAT-015",
+        "NAT-016",
+        "NAT-049",
+        "NAT-050",
+        "NAT-051",
+        "NAT-052",
+        "NAT-053",
+        "NAT-054",
+        "NAT-055"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01"
+      ],
+      "owned_paths": [
+        "providers/macos/pty_ffi.ferro",
+        "providers/linux/pty_ffi.ferro",
+        "providers/windows/conpty_ffi.ferro",
+        "src/core/terminal/",
+        "tests/terminal/"
+      ],
+      "contract_inputs": [
+        "@ferro/terminal@1",
+        "libghostty-vt 1.0.2 (SHA 573c4a21e02311ae87844af26b6a7a179f82858e)"
+      ],
+      "deliverables": [
+        "POSIX openpty/forkpty + O_NONBLOCK/FD_CLOEXEC and Windows ConPTY providers with exact env blocklist stripping",
+        "libghostty-vt 1.0.2 integration (native + single-compile wasm32 instance model), 10 MB scrollback, DEC 2026 sync output (500 ms cap)",
+        "Kitty + legacy xterm encoders, multi-viewer min(cols)x min(rows) sizing, single query-reply owner, BoundedTerminalHistory (5,000 lines / 8 MiB), query sanitization, adaptive 64 KiB->1 MiB window",
+        "Checked arithmetic guards, NUL-string rejection, macOS GUI bootstrap order helper, and pure-Ferro mock passing @ferro/terminal@1 TCK"
+      ],
+      "acceptance_criteria": [
+        "All 23 NAT-* requirements (NAT-001..016, NAT-049..055) pass executable TCK and adversarial overflow/replay tests",
+        "reset_and_replay detaches write_pty and reattaches on all exit paths",
+        "Zero query/reply sequence leakage into history snapshots"
+      ],
+      "verification_commands": [
+        "ferro test tests/terminal/"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-07 (Terminal, PTY, libghostty-vt & FFI Safety Harness (@ferro/terminal@1)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-07-impl`. Edit ONLY: `providers/macos/pty_ffi.ferro`, `providers/linux/pty_ffi.ferro`, `providers/windows/conpty_ffi.ferro`, `src/core/terminal/`, `tests/terminal/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/terminal@1`, `libghostty-vt 1.0.2 (SHA 573c4a21e02311ae87844af26b6a7a179f82858e)`. Requirements covered (23): NAT-001, NAT-002, NAT-003, NAT-004, NAT-005, NAT-006, NAT-007, NAT-008, NAT-009, NAT-010, NAT-011, NAT-012, NAT-013, NAT-014, NAT-015, NAT-016, NAT-049, NAT-050, NAT-051, NAT-052, NAT-053, NAT-054, NAT-055. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 23 NAT-* requirements (NAT-001..016, NAT-049..055) pass executable TCK and adversarial overflow/replay tests; reset_and_replay detaches write_pty and reattaches on all exit paths; Zero query/reply sequence leakage into history snapshots. Verify before reporting: `ferro test tests/terminal/`. When green, post `@verifier-1 [done] WP-07 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-07 (Terminal, PTY, libghostty-vt & FFI Safety Harness (@ferro/terminal@1)): (1) Confirm diff touches ONLY `providers/macos/pty_ffi.ferro`, `providers/linux/pty_ffi.ferro`, `providers/windows/conpty_ffi.ferro`, `src/core/terminal/`, `tests/terminal/` with zero sibling-repo edits. (2) Run `ferro test tests/terminal/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 23 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-08",
+      "wave": 1,
+      "title": "Audio/Speech Pipeline & Native Desktop Helper Bridges (@ferro/audio-speech@1)",
+      "role": "media-native-engineer",
+      "prd_refs": [
+        "docs/prd/04-terminal-pty-and-native-bridges.md"
+      ],
+      "requirement_ids": [
+        "NAT-017",
+        "NAT-018",
+        "NAT-019",
+        "NAT-020",
+        "NAT-021",
+        "NAT-022",
+        "NAT-023",
+        "NAT-024",
+        "NAT-025",
+        "NAT-026",
+        "NAT-027",
+        "NAT-028",
+        "NAT-039",
+        "NAT-040",
+        "NAT-041",
+        "NAT-042",
+        "NAT-043",
+        "NAT-044",
+        "NAT-045",
+        "NAT-046",
+        "NAT-047",
+        "NAT-048"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01"
+      ],
+      "owned_paths": [
+        "providers/macos/audio_speech_ffi.ferro",
+        "src/core/audio/",
+        "src/core/native_helpers/",
+        "tests/audio_native/"
+      ],
+      "contract_inputs": [
+        "@ferro/audio-speech@1",
+        "@ferro/secret-store@1",
+        "ferro-capture v0.2.0 alignment"
+      ],
+      "deliverables": [
+        "audio.cpp ABI-checked binding (t3-2026.12.19-signed SHA-256), 37 local TTS model configs, Apple Speech macOS 26+ helper, isolated transcribe-cpp worker",
+        "Silero VAD v6.2 (1.24 MB, 512-sample frames), PCM/m4a validator, SHA-256-verified HexCleanupTagger ONNX loader, cloud STT/TTS clients (OpenAI, xAI, OpenRouter ZDR, ElevenLabs)",
+        "Linux browser secret helper, @ferro/window-capture@1 (Hyprland + KDE KWin restricted helper), @ferro/hotkey-chord@1 (ModifierPairState), and @ferro/resource-monitor@1 (NDJSON v3 + PID reuse guard)",
+        "Permission-safe non-prompting startup probes and pure-Ferro mocks passing TCKs"
+      ],
+      "acceptance_criteria": [
+        "All 22 NAT-* requirements (NAT-017..028, NAT-039..048) pass unit and adversarial validation tests",
+        "Microphone/speech permissions never prompt at app launch",
+        "Resource monitor enforces PID-reuse protection via start_time_ms across platforms"
+      ],
+      "verification_commands": [
+        "ferro test tests/audio_native/"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-08 (Audio/Speech Pipeline & Native Desktop Helper Bridges (@ferro/audio-speech@1)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-08-impl`. Edit ONLY: `providers/macos/audio_speech_ffi.ferro`, `src/core/audio/`, `src/core/native_helpers/`, `tests/audio_native/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/audio-speech@1`, `@ferro/secret-store@1`, `ferro-capture v0.2.0 alignment`. Requirements covered (22): NAT-017, NAT-018, NAT-019, NAT-020, NAT-021, NAT-022, NAT-023, NAT-024, NAT-025, NAT-026, NAT-027, NAT-028, NAT-039, NAT-040, NAT-041, NAT-042, NAT-043, NAT-044, NAT-045, NAT-046, NAT-047, NAT-048. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 22 NAT-* requirements (NAT-017..028, NAT-039..048) pass unit and adversarial validation tests; Microphone/speech permissions never prompt at app launch; Resource monitor enforces PID-reuse protection via start_time_ms across platforms. Verify before reporting: `ferro test tests/audio_native/`. When green, post `@verifier-1 [done] WP-08 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-08 (Audio/Speech Pipeline & Native Desktop Helper Bridges (@ferro/audio-speech@1)): (1) Confirm diff touches ONLY `providers/macos/audio_speech_ffi.ferro`, `src/core/audio/`, `src/core/native_helpers/`, `tests/audio_native/` with zero sibling-repo edits. (2) Run `ferro test tests/audio_native/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 22 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-09",
+      "wave": 1,
+      "title": "6-Tier Compile-Time DI Wiring & Multi-Target plugger.lock Matrix",
+      "role": "di-build-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/01-core-control-plane-and-orchestration.md"
+      ],
+      "requirement_ids": [
+        "ARC-006",
+        "ARC-008",
+        "ARC-009",
+        "ARC-010",
+        "CORE-042"
+      ],
+      "depends_on": [
+        "WP-00",
+        "WP-01",
+        "WP-02"
+      ],
+      "owned_paths": [
+        "providers/common/contracts_bind.ferro",
+        "src/core/di/",
+        "tests/di/"
+      ],
+      "contract_inputs": [
+        "All Wave 0-1 @ferro/*@1 contracts",
+        "ferro-architect governance"
+      ],
+      "deliverables": [
+        "StudioContainer T0..T5 compile-time DI builder strictly enforcing acyclic tier initialization",
+        "providers/common/contracts_bind.ferro binding each target's concrete zero-vtable provider implementations",
+        "Cross-target compile & governance matrix harness checking macos-arm64, linux-x86_64, linux-aarch64, windows-x86_64, and wasm32"
+      ],
+      "acceptance_criteria": [
+        "ferro-architect governance --json reports 0 G001, G002, G003, and G004 violations",
+        "Zero cross-OS symbol bleed verified across all 5 target locks",
+        "All provider shims pass null-Ptr / NUL-string / error-path audit"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/di/",
+        "ferro test tests/di/",
+        "ferro-architect governance --json"
+      ],
+      "worker_brief": "You own Wave 1 packet WP-09 (6-Tier Compile-Time DI Wiring & Multi-Target plugger.lock Matrix) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-09-impl`. Edit ONLY: `providers/common/contracts_bind.ferro`, `src/core/di/`, `tests/di/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `All Wave 0-1 @ferro/*@1 contracts`, `ferro-architect governance`. Requirements covered (5): ARC-006, ARC-008, ARC-009, ARC-010, CORE-042. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: ferro-architect governance --json reports 0 G001, G002, G003, and G004 violations; Zero cross-OS symbol bleed verified across all 5 target locks; All provider shims pass null-Ptr / NUL-string / error-path audit. Verify before reporting: `ferro check --json src/core/di/ && ferro test tests/di/ && ferro-architect governance --json`. When green, post `@verifier-1 [done] WP-09 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 1 packet WP-09 (6-Tier Compile-Time DI Wiring & Multi-Target plugger.lock Matrix): (1) Confirm diff touches ONLY `providers/common/contracts_bind.ferro`, `src/core/di/`, `tests/di/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/di/ && ferro test tests/di/ && ferro-architect governance --json` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 5 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-10",
+      "wave": 2,
+      "title": "Control Plane Engine, 60 Commands, 27 Events & EffectWorker",
+      "role": "orchestration-engineer",
+      "prd_refs": [
+        "docs/prd/01-core-control-plane-and-orchestration.md"
+      ],
+      "requirement_ids": [
+        "CORE-009",
+        "CORE-010",
+        "CORE-011",
+        "CORE-012",
+        "CORE-024",
+        "CORE-025",
+        "CORE-026",
+        "CORE-045"
+      ],
+      "depends_on": [
+        "WP-03",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/orchestration/",
+        "src/core/sync/",
+        "tests/orchestration/"
+      ],
+      "contract_inputs": [
+        "@ferro/control-plane@1",
+        "@ferro/event-store@1"
+      ],
+      "deliverables": [
+        "All 60 orchestration command handlers with precondition validation, atomic commit, and idempotency receipts",
+        "All 27 stored event codecs (24 domain + 3 project events) with deterministic round-trip serialization",
+        "Per-thread ordered EffectWorker lanes (turn, stop/cancel, git/checkpoint, cleanup) with restart recovery retiring lost leases",
+        "Checkpoint completion barrier and client sync supervisor (1s->300s backoff, resumeFrom/eventLogId delta replay, HTTP background discipline)"
+      ],
+      "acceptance_criteria": [
+        "Hung provider in turn lane never blocks Stop or worktree teardown lane",
+        "Restart with leased in-flight effects retires lost leases cleanly without blind replay",
+        "All 60 commands and 27 events achieve 100% round-trip and adversarial precondition test coverage"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/orchestration/ src/core/sync/",
+        "ferro test tests/orchestration/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-10 (Control Plane Engine, 60 Commands, 27 Events & EffectWorker) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-10-impl`. Edit ONLY: `src/core/orchestration/`, `src/core/sync/`, `tests/orchestration/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/control-plane@1`, `@ferro/event-store@1`. Requirements covered (8): CORE-009, CORE-010, CORE-011, CORE-012, CORE-024, CORE-025, CORE-026, CORE-045. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Hung provider in turn lane never blocks Stop or worktree teardown lane; Restart with leased in-flight effects retires lost leases cleanly without blind replay; All 60 commands and 27 events achieve 100% round-trip and adversarial precondition test coverage. Verify before reporting: `ferro check --json src/core/orchestration/ src/core/sync/ && ferro test tests/orchestration/`. When green, post `@verifier-2 [done] WP-10 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-10 (Control Plane Engine, 60 Commands, 27 Events & EffectWorker): (1) Confirm diff touches ONLY `src/core/orchestration/`, `src/core/sync/`, `tests/orchestration/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/orchestration/ src/core/sync/ && ferro test tests/orchestration/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 8 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-11",
+      "wave": 2,
+      "title": "Transport API Server (285 WS, 74 HTTP, 25 Raw, /mcp), Auth, RBAC & CLI",
+      "role": "api-auth-engineer",
+      "prd_refs": [
+        "docs/prd/01-core-control-plane-and-orchestration.md"
+      ],
+      "requirement_ids": [
+        "CORE-017",
+        "CORE-018",
+        "CORE-019",
+        "CORE-020",
+        "CORE-021",
+        "CORE-022",
+        "CORE-023",
+        "CORE-027",
+        "CORE-028",
+        "CORE-029",
+        "CORE-031",
+        "CORE-032",
+        "CORE-033",
+        "CORE-034",
+        "CORE-035",
+        "CORE-043",
+        "CORE-047"
+      ],
+      "depends_on": [
+        "WP-03",
+        "WP-04",
+        "WP-05",
+        "WP-06",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/transport/",
+        "src/core/auth/",
+        "src/app/cli/",
+        "tests/transport_auth/"
+      ],
+      "contract_inputs": [
+        "@ferro/control-plane@1",
+        "@ferro/tls-ws@1",
+        "@ferro/e2e-crypto@1",
+        "@ferro/ipc@1"
+      ],
+      "deliverables": [
+        "All 285 WS RPC methods (23 orchestration + 262 environment, 35 streaming), 74 HTTP endpoints across 11 groups, 25 raw routes, and /mcp Streamable HTTP",
+        "Protocol version gating (HTTP 426), 20 s Pong heartbeat, ackWindow flow control, <= 64 KiB sync compression, CORS hygiene",
+        "Default-deny exhaustive RBAC middleware, scope narrowing, dynamic settings auth, 12-char pairing codes, guest isolation, webhook 60 req/min limiter, asset sandbox & signed upload checks",
+        "All 26 public + 8 internal CLI subcommands, 13 shared flags, and 68 FERRO_STUDIO_* env vars with XDG resolution"
+      ],
+      "acceptance_criteria": [
+        "Compile-time exhaustive check fails if any WS RPC lacks an RBAC policy entry",
+        "Canary secret injection across logs, events, traces, and errors yields 0 leaks",
+        "/api/assets/* blocks traversal and enforces nosniff + CSP sandboxing"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/transport/ src/core/auth/ src/app/cli/",
+        "ferro test tests/transport_auth/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-11 (Transport API Server (285 WS, 74 HTTP, 25 Raw, /mcp), Auth, RBAC & CLI) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-11-impl`. Edit ONLY: `src/core/transport/`, `src/core/auth/`, `src/app/cli/`, `tests/transport_auth/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/control-plane@1`, `@ferro/tls-ws@1`, `@ferro/e2e-crypto@1`, `@ferro/ipc@1`. Requirements covered (17): CORE-017, CORE-018, CORE-019, CORE-020, CORE-021, CORE-022, CORE-023, CORE-027, CORE-028, CORE-029, CORE-031, CORE-032, CORE-033, CORE-034, CORE-035, CORE-043, CORE-047. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Compile-time exhaustive check fails if any WS RPC lacks an RBAC policy entry; Canary secret injection across logs, events, traces, and errors yields 0 leaks; /api/assets/* blocks traversal and enforces nosniff + CSP sandboxing. Verify before reporting: `ferro check --json src/core/transport/ src/core/auth/ src/app/cli/ && ferro test tests/transport_auth/`. When green, post `@verifier-2 [done] WP-11 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-11 (Transport API Server (285 WS, 74 HTTP, 25 Raw, /mcp), Auth, RBAC & CLI): (1) Confirm diff touches ONLY `src/core/transport/`, `src/core/auth/`, `src/app/cli/`, `tests/transport_auth/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/transport/ src/core/auth/ src/app/cli/ && ferro test tests/transport_auth/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 17 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-12",
+      "wave": 2,
+      "title": "Agent Provider Core, Event Normalization, MCP Exposure & Testing TCK",
+      "role": "provider-platform-engineer",
+      "prd_refs": [
+        "docs/prd/02-providers-and-agent-protocols.md"
+      ],
+      "requirement_ids": [
+        "PRV-001",
+        "PRV-002",
+        "PRV-005",
+        "PRV-006",
+        "PRV-014",
+        "PRV-015",
+        "PRV-016",
+        "PRV-017",
+        "PRV-018",
+        "PRV-019",
+        "PRV-020",
+        "PRV-021"
+      ],
+      "depends_on": [
+        "WP-04",
+        "WP-05",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/providers/core/",
+        "src/core/providers/testing/",
+        "tests/providers_core/"
+      ],
+      "contract_inputs": [
+        "@ferro/agent-provider@1",
+        "@ferro/acp-transport@1",
+        "@ferro/harness-discovery@1",
+        "@ferro/stdio-pipe@1",
+        "@ferro/secret-store@1"
+      ],
+      "deliverables": [
+        "Zero-vtable AgentProvider trait runtime, MISE_OFFLINE=1 harness probing, managed snapshot refresh (30 s recheck), semver compatibility gating",
+        "6-stage canonical event normalization pipeline (17 StudioProviderEvent variants) + error redaction (4,096 grapheme cap, depth-16 cause walk)",
+        "Symlink-aware containment guard (max 256 paths), MCP exposure modes (deferred, deferred-proxy, ferro-direct-tools), mid-thread model/provider switch planner",
+        "Priority-ordered usage reader registry, ProviderTextGenerator facade, and ferro-provider-testing executable TCK + scripted replay fake"
+      ],
+      "acceptance_criteria": [
+        "run_agent_provider_tck passes against scripted fake covering streaming, approvals, cancel, crash, and malformed frames",
+        "Malformed/unknown provider frames route cleanly to DeadLetterSink without killing session",
+        "Zero secret reads during harness discovery"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/providers/core/ src/core/providers/testing/",
+        "ferro test tests/providers_core/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-12 (Agent Provider Core, Event Normalization, MCP Exposure & Testing TCK) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-12-impl`. Edit ONLY: `src/core/providers/core/`, `src/core/providers/testing/`, `tests/providers_core/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/agent-provider@1`, `@ferro/acp-transport@1`, `@ferro/harness-discovery@1`, `@ferro/stdio-pipe@1`, `@ferro/secret-store@1`. Requirements covered (12): PRV-001, PRV-002, PRV-005, PRV-006, PRV-014, PRV-015, PRV-016, PRV-017, PRV-018, PRV-019, PRV-020, PRV-021. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: run_agent_provider_tck passes against scripted fake covering streaming, approvals, cancel, crash, and malformed frames; Malformed/unknown provider frames route cleanly to DeadLetterSink without killing session; Zero secret reads during harness discovery. Verify before reporting: `ferro check --json src/core/providers/core/ src/core/providers/testing/ && ferro test tests/providers_core/`. When green, post `@verifier-2 [done] WP-12 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-12 (Agent Provider Core, Event Normalization, MCP Exposure & Testing TCK): (1) Confirm diff touches ONLY `src/core/providers/core/`, `src/core/providers/testing/`, `tests/providers_core/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/providers/core/ src/core/providers/testing/ && ferro test tests/providers_core/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 12 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-13",
+      "wave": 2,
+      "title": "All 11 Built-In Agent Drivers & 10 ACP Registry Customizations",
+      "role": "agent-adapters-engineer",
+      "prd_refs": [
+        "docs/prd/02-providers-and-agent-protocols.md"
+      ],
+      "requirement_ids": [
+        "PRV-007",
+        "PRV-008",
+        "PRV-009",
+        "PRV-010",
+        "PRV-011",
+        "PRV-012",
+        "PRV-013"
+      ],
+      "depends_on": [
+        "WP-04",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/providers/drivers/",
+        "tests/providers_drivers/"
+      ],
+      "contract_inputs": [
+        "@ferro/agent-provider@1",
+        "@ferro/acp-transport@1",
+        "@ferro/stdio-pipe@1"
+      ],
+      "deliverables": [
+        "All 11 built-in drivers: Codex, ClaudeAgent, Antigravity, GithubCopilot, Cursor (Grok Build), Fx, OpenCode (v1+v2), Kiro, Pi, Muse, and AcpRegistry",
+        "Codex 128 MiB line cap / 32 queue / 100 stray limit; Claude lazy query start + background compaction; Antigravity version gates",
+        "OpenCode v1/v2 generation probe + DB-lock classification; Kiro v3 allow_once-only guard; FX forced mode write",
+        "All 10 ACP Registry specialist customizations (claude-acp, github-copilot-cli, devin, factory-droid, kimi-code, mistral-vibe, omp, opencode-acp, hermes, local/custom)"
+      ],
+      "acceptance_criteria": [
+        "All 11 drivers and 10 ACP Registry entries pass deterministic scripted wire-replay tests",
+        "Every driver enforces strict binary allowlists and zero shell interpolation",
+        "OpenCode v1/v2 and Antigravity version gates reject unsupported versions cleanly"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/providers/drivers/",
+        "ferro test tests/providers_drivers/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-13 (All 11 Built-In Agent Drivers & 10 ACP Registry Customizations) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-13-impl`. Edit ONLY: `src/core/providers/drivers/`, `tests/providers_drivers/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/agent-provider@1`, `@ferro/acp-transport@1`, `@ferro/stdio-pipe@1`. Requirements covered (7): PRV-007, PRV-008, PRV-009, PRV-010, PRV-011, PRV-012, PRV-013. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 11 drivers and 10 ACP Registry entries pass deterministic scripted wire-replay tests; Every driver enforces strict binary allowlists and zero shell interpolation; OpenCode v1/v2 and Antigravity version gates reject unsupported versions cleanly. Verify before reporting: `ferro check --json src/core/providers/drivers/ && ferro test tests/providers_drivers/`. When green, post `@verifier-2 [done] WP-13 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-13 (All 11 Built-In Agent Drivers & 10 ACP Registry Customizations): (1) Confirm diff touches ONLY `src/core/providers/drivers/`, `tests/providers_drivers/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/providers/drivers/ && ferro test tests/providers_drivers/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 7 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-14",
+      "wave": 2,
+      "title": "Git Engine, Worktrees, CoW Cache, Checkpoints & Review Diffs",
+      "role": "git-worktree-engineer",
+      "prd_refs": [
+        "docs/prd/03-git-worktrees-and-source-control.md"
+      ],
+      "requirement_ids": [
+        "SCM-001",
+        "SCM-002",
+        "SCM-003",
+        "SCM-004",
+        "SCM-005",
+        "SCM-006",
+        "SCM-007",
+        "SCM-008",
+        "SCM-009",
+        "SCM-010",
+        "SCM-011",
+        "SCM-012",
+        "SCM-013",
+        "SCM-014",
+        "SCM-015",
+        "SCM-016",
+        "SCM-017",
+        "SCM-018",
+        "SCM-019",
+        "SCM-020",
+        "SCM-021",
+        "SCM-022",
+        "SCM-023",
+        "SCM-024",
+        "SCM-025",
+        "SCM-026",
+        "SCM-027",
+        "SCM-028"
+      ],
+      "depends_on": [
+        "WP-03",
+        "WP-05",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/git/",
+        "src/core/review/",
+        "providers/macos/clonefile_ffi.ferro",
+        "tests/git_review/"
+      ],
+      "contract_inputs": [
+        "@ferro/git-engine@1",
+        "@ferro/fs-watch@1"
+      ],
+      "deliverables": [
+        "Shell-free argument-array git runner with bounded concurrency pools (8/4/3/2) and (dev,ino,birthtime_ns) index.lock safety",
+        "Managed worktree validation (~/.worktrees/<repo>/<branch>), bare/container detection, WorktreeSetupTracker, branch sync, saved-head removal, detached deletion worker",
+        "Optional macOS clonefile(2) CoW checkout cache with clean fallback on Linux/Windows",
+        "Isolated checkpoint refs/ferro-studio/orchestration/checkpoints, targeted <=512 restore, 10 MiB diff cap, binary patch collapse, strict UTF-16 LE/BE diff renderer, workspace-bound ReviewService"
+      ],
+      "acceptance_criteria": [
+        "Zero shell interpolation in any git invocation",
+        "sharedCheckoutGuard and checkout leases prevent concurrent ref-switch races",
+        "Pre-push/reference-transaction hook digest changes fail closed until re-approved"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/git/ src/core/review/",
+        "ferro test tests/git_review/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-14 (Git Engine, Worktrees, CoW Cache, Checkpoints & Review Diffs) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-14-impl`. Edit ONLY: `src/core/git/`, `src/core/review/`, `providers/macos/clonefile_ffi.ferro`, `tests/git_review/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/git-engine@1`, `@ferro/fs-watch@1`. Requirements covered (28): SCM-001, SCM-002, SCM-003, SCM-004, SCM-005, SCM-006, SCM-007, SCM-008, SCM-009, SCM-010, SCM-011, SCM-012, SCM-013, SCM-014, SCM-015, SCM-016, SCM-017, SCM-018, SCM-019, SCM-020, SCM-021, SCM-022, SCM-023, SCM-024, SCM-025, SCM-026, SCM-027, SCM-028. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Zero shell interpolation in any git invocation; sharedCheckoutGuard and checkout leases prevent concurrent ref-switch races; Pre-push/reference-transaction hook digest changes fail closed until re-approved. Verify before reporting: `ferro check --json src/core/git/ src/core/review/ && ferro test tests/git_review/`. When green, post `@verifier-2 [done] WP-14 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-14 (Git Engine, Worktrees, CoW Cache, Checkpoints & Review Diffs): (1) Confirm diff touches ONLY `src/core/git/`, `src/core/review/`, `providers/macos/clonefile_ffi.ferro`, `tests/git_review/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/git/ src/core/review/ && ferro test tests/git_review/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 28 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-15",
+      "wave": 2,
+      "title": "Pull Request Service & All 9 Source Control Host Adapters",
+      "role": "scm-adapters-engineer",
+      "prd_refs": [
+        "docs/prd/03-git-worktrees-and-source-control.md"
+      ],
+      "requirement_ids": [
+        "SCM-029",
+        "SCM-030",
+        "SCM-031",
+        "SCM-032",
+        "SCM-033",
+        "SCM-034",
+        "SCM-035",
+        "SCM-036",
+        "SCM-037",
+        "SCM-038",
+        "SCM-039",
+        "SCM-040",
+        "SCM-041",
+        "SCM-042",
+        "SCM-043",
+        "SCM-044",
+        "SCM-045",
+        "SCM-046",
+        "SCM-047",
+        "SCM-048"
+      ],
+      "depends_on": [
+        "WP-04",
+        "WP-05",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/source_control/",
+        "tests/scm_adapters/"
+      ],
+      "contract_inputs": [
+        "@ferro/source-control@1",
+        "@ferro/tls-ws@1",
+        "@ferro/secret-store@1"
+      ],
+      "deliverables": [
+        "PR read cache (60 s TTL, 512 reads), PullRequestWatchService, canonical PR keys, host/environment viewed-file tracking, AI Review Guide generator, GET /api/pull-requests/diff",
+        "Exact URL-claim precedence, per-(provider,host,credential_scope) rate limiter (30s-15m), credential/URL scrubbing, CI check dedup",
+        "All 9 host adapters: GitHub (GraphQL+REST+SSE), GitLab (glab), Bitbucket Cloud, Bitbucket Data Center, Azure DevOps, Forgejo/Gitea, GitCafe, Cursor Origin, TanStack Source"
+      ],
+      "acceptance_criteria": [
+        "All 9 adapters pass contract TCK with deterministic fixture servers",
+        "URL credentials, query tokens, and auth token lines are scrubbed from all logs/errors",
+        "Subagent PR watches are rejected fail-closed"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/source_control/",
+        "ferro test tests/scm_adapters/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-15 (Pull Request Service & All 9 Source Control Host Adapters) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-15-impl`. Edit ONLY: `src/core/source_control/`, `tests/scm_adapters/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/source-control@1`, `@ferro/tls-ws@1`, `@ferro/secret-store@1`. Requirements covered (20): SCM-029, SCM-030, SCM-031, SCM-032, SCM-033, SCM-034, SCM-035, SCM-036, SCM-037, SCM-038, SCM-039, SCM-040, SCM-041, SCM-042, SCM-043, SCM-044, SCM-045, SCM-046, SCM-047, SCM-048. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 9 adapters pass contract TCK with deterministic fixture servers; URL credentials, query tokens, and auth token lines are scrubbed from all logs/errors; Subagent PR watches are rejected fail-closed. Verify before reporting: `ferro check --json src/core/source_control/ && ferro test tests/scm_adapters/`. When green, post `@verifier-2 [done] WP-15 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-15 (Pull Request Service & All 9 Source Control Host Adapters): (1) Confirm diff touches ONLY `src/core/source_control/`, `tests/scm_adapters/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/source_control/ && ferro test tests/scm_adapters/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 20 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-16",
+      "wave": 2,
+      "title": "Issue Trackers (Linear/Jira), Secret Resolver (1Password), Workflows & Webhooks",
+      "role": "integrations-engineer",
+      "prd_refs": [
+        "docs/prd/05-integrations-issues-secrets-and-workflows.md"
+      ],
+      "requirement_ids": [
+        "INT-001",
+        "INT-002",
+        "INT-003",
+        "INT-004",
+        "INT-005",
+        "INT-006",
+        "INT-007",
+        "INT-008",
+        "INT-009",
+        "INT-010",
+        "INT-011",
+        "INT-012",
+        "INT-013",
+        "INT-014",
+        "INT-015",
+        "INT-016",
+        "INT-019",
+        "INT-020",
+        "INT-021",
+        "INT-022",
+        "INT-023",
+        "INT-024",
+        "INT-025",
+        "INT-026",
+        "INT-027",
+        "INT-028",
+        "INT-029",
+        "INT-030",
+        "INT-031",
+        "INT-032",
+        "INT-033",
+        "INT-034",
+        "INT-035",
+        "INT-036",
+        "INT-037",
+        "INT-038",
+        "INT-039",
+        "INT-040",
+        "INT-041",
+        "INT-042",
+        "INT-043",
+        "INT-044"
+      ],
+      "depends_on": [
+        "WP-03",
+        "WP-04",
+        "WP-05",
+        "WP-09"
+      ],
+      "owned_paths": [
+        "src/core/issues/",
+        "src/core/secrets/",
+        "src/core/workflows/",
+        "src/core/webhooks/",
+        "tests/integrations/"
+      ],
+      "contract_inputs": [
+        "@ferro/issue-tracker@1",
+        "@ferro/secret-provider@1",
+        "@ferro/secret-store@1",
+        "@ferro/js-runtime@1"
+      ],
+      "deliverables": [
+        "IssueTrackerRegistry, Linear GraphQL adapter, Jira Cloud REST v3 + pure-Ferro ADF v1 <-> Markdown converter, 30 s cache, json_each linked-thread query",
+        "SecretResolver cache (caching failures too), 1Password driver (op --cache=false, 45 s timeout, random-separator batch), one-use in-chat SecretRequests (HMAC secret-ref:<32-hex>, atomic 0o600 delivery)",
+        "13 workflow_* tables, workflow primitives/triggers/APIs, sandboxed @ferro/js-runtime@1 script evaluation (8 MB, 5 ms)",
+        "Inbound /api/hooks/:hook_id/:token (60 req/min, replay guard, host allowlist), project lifecycle hooks gated by command digest, and scheduled_tasks manager"
+      ],
+      "acceptance_criteria": [
+        "All 42 assigned INT-* requirements (with OS secret backends INT-017/INT-018 verified in WP-05) pass positive and adversarial security tests",
+        "Removed secret providers clear all references cleanly; unresolved SecretReference fails loudly",
+        "Lifecycle scripts never receive unrelated OS keychain or secret store entries"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/issues/ src/core/secrets/ src/core/workflows/ src/core/webhooks/",
+        "ferro test tests/integrations/"
+      ],
+      "worker_brief": "You own Wave 2 packet WP-16 (Issue Trackers (Linear/Jira), Secret Resolver (1Password), Workflows & Webhooks) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-16-impl`. Edit ONLY: `src/core/issues/`, `src/core/secrets/`, `src/core/workflows/`, `src/core/webhooks/`, `tests/integrations/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/issue-tracker@1`, `@ferro/secret-provider@1`, `@ferro/secret-store@1`, `@ferro/js-runtime@1`. Requirements covered (42): INT-001, INT-002, INT-003, INT-004, INT-005, INT-006, INT-007, INT-008, INT-009, INT-010, INT-011, INT-012, INT-013, INT-014, INT-015, INT-016, INT-019, INT-020, INT-021, INT-022, INT-023, INT-024, INT-025, INT-026, INT-027, INT-028, INT-029, INT-030, INT-031, INT-032, INT-033, INT-034, INT-035, INT-036, INT-037, INT-038, INT-039, INT-040, INT-041, INT-042, INT-043, INT-044. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 42 assigned INT-* requirements (with OS secret backends INT-017/INT-018 verified in WP-05) pass positive and adversarial security tests; Removed secret providers clear all references cleanly; unresolved SecretReference fails loudly; Lifecycle scripts never receive unrelated OS keychain or secret store entries. Verify before reporting: `ferro check --json src/core/issues/ src/core/secrets/ src/core/workflows/ src/core/webhooks/ && ferro test tests/integrations/`. When green, post `@verifier-2 [done] WP-16 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 2 packet WP-16 (Issue Trackers (Linear/Jira), Secret Resolver (1Password), Workflows & Webhooks): (1) Confirm diff touches ONLY `src/core/issues/`, `src/core/secrets/`, `src/core/workflows/`, `src/core/webhooks/`, `tests/integrations/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/issues/ src/core/secrets/ src/core/workflows/ src/core/webhooks/ && ferro test tests/integrations/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 42 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-17",
+      "wave": 3,
+      "title": "SSH & Tailscale Remote Transport (@ferro/remote-transport@1)",
+      "role": "remote-transport-engineer",
+      "prd_refs": [
+        "docs/prd/04-terminal-pty-and-native-bridges.md"
+      ],
+      "requirement_ids": [
+        "NAT-029",
+        "NAT-030",
+        "NAT-031",
+        "NAT-032",
+        "NAT-033",
+        "NAT-034",
+        "NAT-035",
+        "NAT-036",
+        "NAT-037",
+        "NAT-038"
+      ],
+      "depends_on": [
+        "WP-04",
+        "WP-05",
+        "WP-11"
+      ],
+      "owned_paths": [
+        "src/core/remote/",
+        "tests/remote/"
+      ],
+      "contract_inputs": [
+        "@ferro/remote-transport@1",
+        "@ferro/tls-ws@1",
+        "@ferro/secret-store@1"
+      ],
+      "deliverables": [
+        "SSH config parser (Host, Match, HostName, Port, recursive Include globs) and direct shell-free ssh/ssh.exe spawning",
+        "Fail-closed host-key verification, private 0o700 SSH_ASKPASS reading only FERRO_SSH_AUTH_SECRET",
+        "Remote daemon bootstrap with SHA256SUMS + atomic flock swap, 127.0.0.1-only port forwarding, power-resume tunnel re-verification",
+        "Tailscale peer discovery & tunneled RPC proxy (zero ad-hoc shell commands for remote file/git discovery)"
+      ],
+      "acceptance_criteria": [
+        "All 10 NAT-029..038 requirements pass unit and loopback/mock SSH tests",
+        "Unknown or changed SSH host keys return HostKeyVerificationFailed fail-closed",
+        "All forwards bind exclusively to 127.0.0.1 with ExitOnForwardFailure=yes"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/remote/",
+        "ferro test tests/remote/"
+      ],
+      "worker_brief": "You own Wave 3 packet WP-17 (SSH & Tailscale Remote Transport (@ferro/remote-transport@1)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-17-impl`. Edit ONLY: `src/core/remote/`, `tests/remote/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/remote-transport@1`, `@ferro/tls-ws@1`, `@ferro/secret-store@1`. Requirements covered (10): NAT-029, NAT-030, NAT-031, NAT-032, NAT-033, NAT-034, NAT-035, NAT-036, NAT-037, NAT-038. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 10 NAT-029..038 requirements pass unit and loopback/mock SSH tests; Unknown or changed SSH host keys return HostKeyVerificationFailed fail-closed; All forwards bind exclusively to 127.0.0.1 with ExitOnForwardFailure=yes. Verify before reporting: `ferro check --json src/core/remote/ && ferro test tests/remote/`. When green, post `@verifier-3 [done] WP-17 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 3 packet WP-17 (SSH & Tailscale Remote Transport (@ferro/remote-transport@1)): (1) Confirm diff touches ONLY `src/core/remote/`, `tests/remote/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/remote/ && ferro test tests/remote/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 10 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-18",
+      "wave": 3,
+      "title": "Relay Server, WASM32 Edge Worker & Supporting Infra Services",
+      "role": "relay-infra-engineer",
+      "prd_refs": [
+        "docs/prd/07-remote-relay-mobile-and-security.md"
+      ],
+      "requirement_ids": [
+        "REM-005",
+        "REM-006",
+        "REM-007",
+        "REM-008",
+        "REM-009",
+        "REM-010",
+        "REM-011",
+        "REM-012",
+        "REM-013",
+        "REM-014",
+        "REM-015",
+        "REM-016",
+        "REM-017",
+        "REM-018",
+        "REM-019",
+        "REM-020",
+        "REM-021",
+        "REM-022",
+        "REM-023",
+        "REM-024",
+        "REM-025",
+        "REM-026",
+        "REM-027",
+        "REM-028",
+        "REM-029",
+        "REM-030",
+        "REM-031",
+        "REM-032"
+      ],
+      "depends_on": [
+        "WP-06",
+        "WP-10",
+        "WP-11"
+      ],
+      "owned_paths": [
+        "src/relay/",
+        "providers/wasm32/",
+        "infra/",
+        "tests/relay/"
+      ],
+      "contract_inputs": [
+        "@ferro/relay-protocol@1",
+        "@ferro/e2e-crypto@1",
+        "@ferro/tls-ws@1"
+      ],
+      "deliverables": [
+        "Standalone ferro-ai-studio-relay binary (SQLite WAL) + WASM32 Cloudflare Worker edge profile (Hyperdrive, <= 35 KB)",
+        "DPoP token exchange, proof-safe connect minting (redirect: manual), /v1/cloud-mint-keys, link revocation cascade, host enrollment, XChaCha20-Poly1305 connector token sealing",
+        "9s/25s deadlines, 6 fail-open rate limiters, shared 429 pause, webhook header stripping + 24h offline inbox, APNs/FCM push queues + 24h PII DLQ",
+        "Isolated status plane (status.json, feed.xml), age/Vault secret-sealing fallback, and content-addressed task-cache + native-client store"
+      ],
+      "acceptance_criteria": [
+        "All 28 REM-005..032 requirements pass adversarial redirect, DPoP, replay, and outage tests",
+        "Status plane shares zero DB, auth, secrets, or deploy pipeline with relay",
+        "WASM32 relay worker validates via WebAssembly.validate() == true"
+      ],
+      "verification_commands": [
+        "ferro check --json src/relay/",
+        "ferro build --target wasm32 providers/wasm32/relay_worker.ferro -o /tmp/relay.wasm",
+        "ferro test tests/relay/"
+      ],
+      "worker_brief": "You own Wave 3 packet WP-18 (Relay Server, WASM32 Edge Worker & Supporting Infra Services) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-18-impl`. Edit ONLY: `src/relay/`, `providers/wasm32/`, `infra/`, `tests/relay/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/relay-protocol@1`, `@ferro/e2e-crypto@1`, `@ferro/tls-ws@1`. Requirements covered (28): REM-005, REM-006, REM-007, REM-008, REM-009, REM-010, REM-011, REM-012, REM-013, REM-014, REM-015, REM-016, REM-017, REM-018, REM-019, REM-020, REM-021, REM-022, REM-023, REM-024, REM-025, REM-026, REM-027, REM-028, REM-029, REM-030, REM-031, REM-032. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 28 REM-005..032 requirements pass adversarial redirect, DPoP, replay, and outage tests; Status plane shares zero DB, auth, secrets, or deploy pipeline with relay; WASM32 relay worker validates via WebAssembly.validate() == true. Verify before reporting: `ferro check --json src/relay/ && ferro build --target wasm32 providers/wasm32/relay_worker.ferro -o /tmp/relay.wasm && ferro test tests/relay/`. When green, post `@verifier-3 [done] WP-18 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 3 packet WP-18 (Relay Server, WASM32 Edge Worker & Supporting Infra Services): (1) Confirm diff touches ONLY `src/relay/`, `providers/wasm32/`, `infra/`, `tests/relay/` with zero sibling-repo edits. (2) Run `ferro check --json src/relay/ && ferro build --target wasm32 providers/wasm32/relay_worker.ferro -o /tmp/relay.wasm && ferro test tests/relay/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 28 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-19",
+      "wave": 3,
+      "title": "Binary 3 MCP Adapter, Universal Plugin Manifests & Zero-Trust Security",
+      "role": "mcp-security-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/07-remote-relay-mobile-and-security.md"
+      ],
+      "requirement_ids": [
+        "ARC-002",
+        "REM-050",
+        "REM-051",
+        "REM-052",
+        "REM-053",
+        "REM-054",
+        "REM-055",
+        "REM-056",
+        "REM-057",
+        "REM-058",
+        "REM-059",
+        "REM-060"
+      ],
+      "depends_on": [
+        "WP-10",
+        "WP-11",
+        "WP-12",
+        "WP-16"
+      ],
+      "owned_paths": [
+        "src/mcp/",
+        "plugin/",
+        "src/core/security/",
+        "tests/mcp_security/"
+      ],
+      "contract_inputs": [
+        "@ferro/control-plane@1",
+        "@ferro/ipc@1",
+        "MCP 2025-03-26 stdio + HTTP"
+      ],
+      "deliverables": [
+        "Binary 3 ferro-ai-studio-mcp enforcing strict MCP -> CLI/HTTP/IPC subprocess boundary",
+        "5 lockstep plugin manifests (plugin.json + .antigravity-plugin, .claude-plugin, .codex-plugin, .cursor-plugin) + MCP configs",
+        "Zero-trust security policy suite: mcp-client scope isolation, policy/mode ceilings, guest HMAC isolation, host identity pinning, sandboxed preview WebViews, symlink write containment, audit trail integrity, clean-room trademark gate"
+      ],
+      "acceptance_criteria": [
+        "All 12 requirements (ARC-002, REM-050..060) pass adversarial containment & bypass tests",
+        "mcp-client token rejected on non-/mcp routes; guest tokens rejected on RPC/WS/MCP",
+        "CI clean-room grep finds 0 forbidden legacy trademarks"
+      ],
+      "verification_commands": [
+        "ferro check --json src/mcp/ src/core/security/",
+        "ferro test tests/mcp_security/"
+      ],
+      "worker_brief": "You own Wave 3 packet WP-19 (Binary 3 MCP Adapter, Universal Plugin Manifests & Zero-Trust Security) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-19-impl`. Edit ONLY: `src/mcp/`, `plugin/`, `src/core/security/`, `tests/mcp_security/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/control-plane@1`, `@ferro/ipc@1`, `MCP 2025-03-26 stdio + HTTP`. Requirements covered (12): ARC-002, REM-050, REM-051, REM-052, REM-053, REM-054, REM-055, REM-056, REM-057, REM-058, REM-059, REM-060. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 12 requirements (ARC-002, REM-050..060) pass adversarial containment & bypass tests; mcp-client token rejected on non-/mcp routes; guest tokens rejected on RPC/WS/MCP; CI clean-room grep finds 0 forbidden legacy trademarks. Verify before reporting: `ferro check --json src/mcp/ src/core/security/ && ferro test tests/mcp_security/`. When green, post `@verifier-3 [done] WP-19 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 3 packet WP-19 (Binary 3 MCP Adapter, Universal Plugin Manifests & Zero-Trust Security): (1) Confirm diff touches ONLY `src/mcp/`, `plugin/`, `src/core/security/`, `tests/mcp_security/` with zero sibling-repo edits. (2) Run `ferro check --json src/mcp/ src/core/security/ && ferro test tests/mcp_security/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 12 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-20",
+      "wave": 3,
+      "title": "Telemetry, Trace/Stall Monitor, Health & Diagnostics Bundle",
+      "role": "observability-engineer",
+      "prd_refs": [
+        "docs/prd/01-core-control-plane-and-orchestration.md",
+        "docs/prd/08-evals-testing-tck-and-observability.md"
+      ],
+      "requirement_ids": [
+        "CORE-036",
+        "CORE-037",
+        "CORE-038",
+        "QA-016",
+        "QA-017",
+        "QA-018",
+        "QA-019"
+      ],
+      "depends_on": [
+        "WP-10",
+        "WP-11"
+      ],
+      "owned_paths": [
+        "src/core/observability/",
+        "tests/observability/"
+      ],
+      "contract_inputs": [
+        "@ferro/telemetry@1",
+        "ferro-charts @ferro/charts@1"
+      ],
+      "deliverables": [
+        "Always-on server.trace.ndjson (10 MiB x 10 rotation) + routing stall monitor",
+        "All 27 ferro_studio_* metrics + OTLP JSON export (FERRO_STUDIO_OTLP_*)",
+        "SIGUSR2 heapsnapshot hook, /health (/.well-known/ferro-studio/environment), and redacted diagnostics bundle exporter",
+        "Redaction firewall & audit-trail verification tests"
+      ],
+      "acceptance_criteria": [
+        "Canary secrets never appear in trace NDJSON, OTLP payloads, DLQ, or diagnostic bundles",
+        "SIGUSR2 writes snapshot cleanly without terminating the daemon",
+        "Noop, RingJsonl, and OtlpJson telemetry sinks all pass run_telemetry_tck"
+      ],
+      "verification_commands": [
+        "ferro check --json src/core/observability/",
+        "ferro test tests/observability/"
+      ],
+      "worker_brief": "You own Wave 3 packet WP-20 (Telemetry, Trace/Stall Monitor, Health & Diagnostics Bundle) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-20-impl`. Edit ONLY: `src/core/observability/`, `tests/observability/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/telemetry@1`, `ferro-charts @ferro/charts@1`. Requirements covered (7): CORE-036, CORE-037, CORE-038, QA-016, QA-017, QA-018, QA-019. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Canary secrets never appear in trace NDJSON, OTLP payloads, DLQ, or diagnostic bundles; SIGUSR2 writes snapshot cleanly without terminating the daemon; Noop, RingJsonl, and OtlpJson telemetry sinks all pass run_telemetry_tck. Verify before reporting: `ferro check --json src/core/observability/ && ferro test tests/observability/`. When green, post `@verifier-3 [done] WP-20 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 3 packet WP-20 (Telemetry, Trace/Stall Monitor, Health & Diagnostics Bundle): (1) Confirm diff touches ONLY `src/core/observability/`, `tests/observability/` with zero sibling-repo edits. (2) Run `ferro check --json src/core/observability/ && ferro test tests/observability/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 7 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-21",
+      "wave": 4,
+      "title": "Pure-Ferro MVU UI Core (47 Routes, 13 Panels, 24 Settings, 7 Themes)",
+      "role": "ui-architect",
+      "prd_refs": [
+        "docs/prd/06-desktop-web-and-tui-ui.md",
+        "docs/prd/08-evals-testing-tck-and-observability.md"
+      ],
+      "requirement_ids": [
+        "UI-001",
+        "UI-002",
+        "UI-003",
+        "UI-004",
+        "UI-005",
+        "UI-006",
+        "UI-007",
+        "UI-008",
+        "UI-009",
+        "UI-010",
+        "UI-011",
+        "UI-012",
+        "UI-013",
+        "UI-014",
+        "UI-015",
+        "UI-016",
+        "UI-017",
+        "UI-018",
+        "UI-019",
+        "UI-020",
+        "UI-021",
+        "UI-022",
+        "UI-023",
+        "UI-024",
+        "UI-025",
+        "UI-026",
+        "UI-027",
+        "UI-028",
+        "UI-034",
+        "QA-015"
+      ],
+      "depends_on": [
+        "WP-10",
+        "WP-11",
+        "WP-12",
+        "WP-14",
+        "WP-15",
+        "WP-16",
+        "WP-20"
+      ],
+      "owned_paths": [
+        "src/app/ui/",
+        "tests/ui_core/"
+      ],
+      "contract_inputs": [
+        "@ferro/theme@1",
+        "@ferro/renderer@1",
+        "@ferro/ui-control@1",
+        "@ferro/genui@1",
+        "@ferro/icons@1",
+        "@ferro/i18n@1",
+        "@ferro/keymap@1",
+        "@ferro/motion@1",
+        "@ferro/sys-controls@1",
+        "@ferro/template@1",
+        "@ferro/charts@1"
+      ],
+      "deliverables": [
+        "Typed RouteId router implementing all 47 routes (incl. 3 legacy redirects) with modal return history and >= 480px center-pane collapse",
+        "All 13 RightPanelKind surfaces, dual-mode sidebar, rich streaming timeline, structured @ / composer, voice dictation/TTS, queue/steer/stash, diff/file previewers, terminal drawer, search, workflow authoring, Git/PR/Issue panels",
+        "All 24 settings sections across 4 scope axes, 102 default keybindings, F6 focus cycling, 7 WCAG-verified themes (63 roles), 68 icons, honest locks/booleans, and notification rules",
+        "Multi-renderer parity (renderer-html-css + renderer-swiftui-ir + renderer-tui-ansi) verified with UiAuditVisitor (A001-A009 & S010-S016)"
+      ],
+      "acceptance_criteria": [
+        "Zero UiAuditVisitor violations across all 47 routes x 7 themes x modals/GenUI frames",
+        "run_theme_tck passes >= 4.5:1 AA on all themes and >= 7:1 AAA on HighContrast",
+        "Zero Electron, React, or Node dependencies in UI core"
+      ],
+      "verification_commands": [
+        "ferro check --json src/app/ui/",
+        "ferro test tests/ui_core/"
+      ],
+      "worker_brief": "You own Wave 4 packet WP-21 (Pure-Ferro MVU UI Core (47 Routes, 13 Panels, 24 Settings, 7 Themes)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-21-impl`. Edit ONLY: `src/app/ui/`, `tests/ui_core/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/theme@1`, `@ferro/renderer@1`, `@ferro/ui-control@1`, `@ferro/genui@1`, `@ferro/icons@1`, `@ferro/i18n@1`, `@ferro/keymap@1`, `@ferro/motion@1`, `@ferro/sys-controls@1`, `@ferro/template@1`, `@ferro/charts@1`. Requirements covered (30): UI-001, UI-002, UI-003, UI-004, UI-005, UI-006, UI-007, UI-008, UI-009, UI-010, UI-011, UI-012, UI-013, UI-014, UI-015, UI-016, UI-017, UI-018, UI-019, UI-020, UI-021, UI-022, UI-023, UI-024, UI-025, UI-026, UI-027, UI-028, UI-034, QA-015. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Zero UiAuditVisitor violations across all 47 routes x 7 themes x modals/GenUI frames; run_theme_tck passes >= 4.5:1 AA on all themes and >= 7:1 AAA on HighContrast; Zero Electron, React, or Node dependencies in UI core. Verify before reporting: `ferro check --json src/app/ui/ && ferro test tests/ui_core/`. When green, post `@verifier-4 [done] WP-21 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 4 packet WP-21 (Pure-Ferro MVU UI Core (47 Routes, 13 Panels, 24 Settings, 7 Themes)): (1) Confirm diff touches ONLY `src/app/ui/`, `tests/ui_core/` with zero sibling-repo edits. (2) Run `ferro check --json src/app/ui/ && ferro test tests/ui_core/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 30 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-22",
+      "wave": 4,
+      "title": "Native Desktop Hosts (macOS SwiftUI, Linux GTK4, Windows WinUI 3)",
+      "role": "desktop-host-engineer",
+      "prd_refs": [
+        "docs/prd/06-desktop-web-and-tui-ui.md"
+      ],
+      "requirement_ids": [
+        "UI-029",
+        "UI-030",
+        "UI-031",
+        "UI-032",
+        "UI-033"
+      ],
+      "depends_on": [
+        "WP-07",
+        "WP-08",
+        "WP-11",
+        "WP-17",
+        "WP-19"
+      ],
+      "owned_paths": [
+        "hosts/macos-swiftui/",
+        "hosts/linux-gtk4-wayland/",
+        "hosts/windows-winui3/",
+        "providers/macos/shell_swiftui.ferro",
+        "providers/linux/shell_gtk4_wayland.ferro",
+        "providers/windows/shell_winui3.ferro",
+        "tests/desktop_hosts/"
+      ],
+      "contract_inputs": [
+        "@ferro/shell@1",
+        "@ferro/sys-controls@1",
+        "stdio_ndjson",
+        "@ferro/terminal@1",
+        "@ferro/audio-speech@1"
+      ],
+      "deliverables": [
+        "Binary 2 native shells: macOS SwiftUI 6 (FerroAIStudio.app), Linux GTK4/Wayland, Windows WinUI 3 rendering swiftui-ir/NDJSON with bounds persistence and popouts",
+        "ferro-studio:// and ferro-studio-dev:// deep links + single-instance lock",
+        "Embedded pure-Ferro daemon launcher over private pipe with readiness handshake and clean shutdown",
+        "Auto-updater (stable, beta, nightly; 15 s startup + hourly check) and multi-OS signing/packaging scripts"
+      ],
+      "acceptance_criteria": [
+        "macOS host launches with proper NSApplication bootstrap order (visible + active window)",
+        "Single-instance lock routes second launch URL to active window cleanly",
+        "Zero Electron/Chromium/Node bundled in desktop installers"
+      ],
+      "verification_commands": [
+        "ferro test tests/desktop_hosts/"
+      ],
+      "worker_brief": "You own Wave 4 packet WP-22 (Native Desktop Hosts (macOS SwiftUI, Linux GTK4, Windows WinUI 3)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-22-impl`. Edit ONLY: `hosts/macos-swiftui/`, `hosts/linux-gtk4-wayland/`, `hosts/windows-winui3/`, `providers/macos/shell_swiftui.ferro`, `providers/linux/shell_gtk4_wayland.ferro`, `providers/windows/shell_winui3.ferro`, `tests/desktop_hosts/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/shell@1`, `@ferro/sys-controls@1`, `stdio_ndjson`, `@ferro/terminal@1`, `@ferro/audio-speech@1`. Requirements covered (5): UI-029, UI-030, UI-031, UI-032, UI-033. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: macOS host launches with proper NSApplication bootstrap order (visible + active window); Single-instance lock routes second launch URL to active window cleanly; Zero Electron/Chromium/Node bundled in desktop installers. Verify before reporting: `ferro test tests/desktop_hosts/`. When green, post `@verifier-4 [done] WP-22 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 4 packet WP-22 (Native Desktop Hosts (macOS SwiftUI, Linux GTK4, Windows WinUI 3)): (1) Confirm diff touches ONLY `hosts/macos-swiftui/`, `hosts/linux-gtk4-wayland/`, `hosts/windows-winui3/`, `providers/macos/shell_swiftui.ferro`, `providers/linux/shell_gtk4_wayland.ferro`, `providers/windows/shell_winui3.ferro`, `tests/desktop_hosts/` with zero sibling-repo edits. (2) Run `ferro test tests/desktop_hosts/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 5 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-23",
+      "wave": 4,
+      "title": "Companion Native Mobile Apps (iOS SwiftUI 18+, Android Compose API 24+)",
+      "role": "mobile-companion-engineer",
+      "prd_refs": [
+        "docs/prd/00-architecture-and-contracts.md",
+        "docs/prd/07-remote-relay-mobile-and-security.md"
+      ],
+      "requirement_ids": [
+        "ARC-026",
+        "REM-033",
+        "REM-034",
+        "REM-035",
+        "REM-036",
+        "REM-037",
+        "REM-038",
+        "REM-039",
+        "REM-040",
+        "REM-041",
+        "REM-042",
+        "REM-043",
+        "REM-044",
+        "REM-045",
+        "REM-046",
+        "REM-047",
+        "REM-048",
+        "REM-049"
+      ],
+      "depends_on": [
+        "WP-07",
+        "WP-08",
+        "WP-11",
+        "WP-18",
+        "WP-19"
+      ],
+      "owned_paths": [
+        "hosts/ios-swiftui/",
+        "hosts/android-compose/",
+        "tests/mobile_contracts/"
+      ],
+      "contract_inputs": [
+        "@ferro/relay-protocol@1",
+        "@ferro/e2e-crypto@1",
+        "@ferro/theme@1",
+        "Golden JSON fixtures"
+      ],
+      "deliverables": [
+        "iOS SwiftUI 18+ and Android Compose API 24+ companion apps speaking E2EE WSS/@ferro/relay-protocol@1 (zero embedded Ferro compiler runtime)",
+        "All 10 native bridge modules (StudioPlatform, StudioAuth, StudioHighlights, StudioReviewDiff, StudioTerminal w/ libghostty-vt, etc.)",
+        "QR/deep-link pairing, local-first LAN/Tailnet mode (no cloud account required), offline SQLite outbox reconciliation, APNs/Live Activities/Widgets",
+        "Golden JSON wire-contract parity tests matching src/core/contracts/"
+      ],
+      "acceptance_criteria": [
+        "All 18 requirements (ARC-026, REM-033..049) pass golden fixture and contract parity tests",
+        "Works fully without any cloud account over LAN/Tailscale/self-hosted relay",
+        "Ships forged-iron dark/light + High Contrast (>= 7:1) themes with Anti-AI-Slop compliance"
+      ],
+      "verification_commands": [
+        "ferro test tests/mobile_contracts/"
+      ],
+      "worker_brief": "You own Wave 4 packet WP-23 (Companion Native Mobile Apps (iOS SwiftUI 18+, Android Compose API 24+)) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-23-impl`. Edit ONLY: `hosts/ios-swiftui/`, `hosts/android-compose/`, `tests/mobile_contracts/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `@ferro/relay-protocol@1`, `@ferro/e2e-crypto@1`, `@ferro/theme@1`, `Golden JSON fixtures`. Requirements covered (18): ARC-026, REM-033, REM-034, REM-035, REM-036, REM-037, REM-038, REM-039, REM-040, REM-041, REM-042, REM-043, REM-044, REM-045, REM-046, REM-047, REM-048, REM-049. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: All 18 requirements (ARC-026, REM-033..049) pass golden fixture and contract parity tests; Works fully without any cloud account over LAN/Tailscale/self-hosted relay; Ships forged-iron dark/light + High Contrast (>= 7:1) themes with Anti-AI-Slop compliance. Verify before reporting: `ferro test tests/mobile_contracts/`. When green, post `@verifier-4 [done] WP-23 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 4 packet WP-23 (Companion Native Mobile Apps (iOS SwiftUI 18+, Android Compose API 24+)): (1) Confirm diff touches ONLY `hosts/ios-swiftui/`, `hosts/android-compose/`, `tests/mobile_contracts/` with zero sibling-repo edits. (2) Run `ferro test tests/mobile_contracts/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 18 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-24",
+      "wave": 5,
+      "title": "All 8 Eval Suites, Full @ferro/* TCK Matrix & E2E Regression Suite",
+      "role": "eval-tck-engineer",
+      "prd_refs": [
+        "docs/prd/08-evals-testing-tck-and-observability.md"
+      ],
+      "requirement_ids": [
+        "QA-001",
+        "QA-002",
+        "QA-003",
+        "QA-004",
+        "QA-006",
+        "QA-007"
+      ],
+      "depends_on": [
+        "WP-21",
+        "WP-22",
+        "WP-23"
+      ],
+      "owned_paths": [
+        "evals/",
+        "tests/tck_suite/",
+        "tests/e2e/"
+      ],
+      "contract_inputs": [
+        "All 46 @ferro/* contracts",
+        "ferro-provider-testing 14-scenario TCK"
+      ],
+      "deliverables": [
+        "All 8 eval suites ported (incl. mcp-tool-use 415 cases, thread-search 100% deterministic gate, pr-content, prompt-suggestions, test-signal, etc.)",
+        "Majority-vote regression rule (>= 50% sample failure fails case) and deterministic offline CI eval runner",
+        "Master TCK suite running every @ferro/* contract TCK plus 14-scenario provider adapter TCK with zero mocks",
+        "End-to-end tests covering UI -> WS -> ControlPlane -> EffectWorker -> Provider -> Git/PR -> MCP -> Relay"
+      ],
+      "acceptance_criteria": [
+        "100% of concrete adapters pass their executable TCK",
+        "thread-search eval hits 100% exact pass rate; all 8 eval suites run cleanly",
+        "Zero flaky sleep-based assertions anywhere in E2E suite"
+      ],
+      "verification_commands": [
+        "ferro test tests/tck_suite/",
+        "ferro test tests/e2e/"
+      ],
+      "worker_brief": "You own Wave 5 packet WP-24 (All 8 Eval Suites, Full @ferro/* TCK Matrix & E2E Regression Suite) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-24-impl`. Edit ONLY: `evals/`, `tests/tck_suite/`, `tests/e2e/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `All 46 @ferro/* contracts`, `ferro-provider-testing 14-scenario TCK`. Requirements covered (6): QA-001, QA-002, QA-003, QA-004, QA-006, QA-007. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: 100% of concrete adapters pass their executable TCK; thread-search eval hits 100% exact pass rate; all 8 eval suites run cleanly; Zero flaky sleep-based assertions anywhere in E2E suite. Verify before reporting: `ferro test tests/tck_suite/ && ferro test tests/e2e/`. When green, post `@verifier-5 [done] WP-24 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 5 packet WP-24 (All 8 Eval Suites, Full @ferro/* TCK Matrix & E2E Regression Suite): (1) Confirm diff touches ONLY `evals/`, `tests/tck_suite/`, `tests/e2e/` with zero sibling-repo edits. (2) Run `ferro test tests/tck_suite/ && ferro test tests/e2e/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 6 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    },
+    {
+      "id": "WP-25",
+      "wave": 5,
+      "title": "Final Performance Budgets, Multi-OS Release Artifacts & Sign-Off",
+      "role": "release-perf-engineer",
+      "prd_refs": [
+        "docs/prd/01-core-control-plane-and-orchestration.md",
+        "docs/prd/08-evals-testing-tck-and-observability.md"
+      ],
+      "requirement_ids": [
+        "CORE-046",
+        "QA-020"
+      ],
+      "depends_on": [
+        "WP-21",
+        "WP-22",
+        "WP-23"
+      ],
+      "owned_paths": [
+        "dist/",
+        "bench/final/",
+        "docs/release/"
+      ],
+      "contract_inputs": [
+        "All built binaries (ferro-ai-studio, ferro-ai-studio-ui, ferro-ai-studio-mcp, relay)"
+      ],
+      "deliverables": [
+        "Sequential performance benchmark report verifying <= 512 KB core, <= 15 MB daemon, <= 25 MB installer, <= 250 ms startup, SQLite p99 commit, and idle RSS budgets",
+        "Multi-OS release bundles (macos-arm64, linux-x86_64, linux-aarch64, windows-x86_64, wasm32) with SHA256SUMS.txt",
+        "Final release readiness checklist confirming lockstep VERSION, CHANGELOG.md, 5 plugin manifests, and clean-room scan"
+      ],
+      "acceptance_criteria": [
+        "Every binary size, startup latency, p99 commit, and RSS budget passes non-regression thresholds",
+        "SHA256SUMS.txt matches every emitted artifact cleanly",
+        "ferro-architect governance --json and verify --json return 0 violations across full repo"
+      ],
+      "verification_commands": [
+        "ferro-architect governance --json",
+        "ferro-architect verify --json",
+        "ferro test bench/final/"
+      ],
+      "worker_brief": "You own Wave 5 packet WP-25 (Final Performance Budgets, Multi-OS Release Artifacts & Sign-Off) for **Ferro AI Studio** in your worktree `~/.worktrees/ferro-ai-studio/wp-25-impl`. Edit ONLY: `dist/`, `bench/final/`, `docs/release/`. Do NOT touch any file outside your owned paths or any sibling repo (Helms-AI/ferro, ferro-plugger, ferro-ui, ferro-acp, etc.). Contract inputs: `All built binaries (ferro-ai-studio, ferro-ai-studio-ui, ferro-ai-studio-mcp, relay)`. Requirements covered (2): CORE-046, QA-020. Follow strict Red-Green-Refactor TDD (failing positive + adversarial tests first), 100% pure Ferro in core (zero vtables, zero untyped maps, pub fn for exported str constants, no pattern-catalog names, zero placeholders), and safe FFI rules inside providers/<os>/ only. Acceptance highlights: Every binary size, startup latency, p99 commit, and RSS budget passes non-regression thresholds; SHA256SUMS.txt matches every emitted artifact cleanly; ferro-architect governance --json and verify --json return 0 violations across full repo. Verify before reporting: `ferro-architect governance --json && ferro-architect verify --json && ferro test bench/final/`. When green, post `@verifier-5 [done] WP-25 ready (<tests passed>, <files changed>)`.",
+      "verifier_brief": "Verify Wave 5 packet WP-25 (Final Performance Budgets, Multi-OS Release Artifacts & Sign-Off): (1) Confirm diff touches ONLY `dist/`, `bench/final/`, `docs/release/` with zero sibling-repo edits. (2) Run `ferro-architect governance --json && ferro-architect verify --json && ferro test bench/final/` and verify 0 failures and 0 compiler warnings. (3) Confirm Red-Green-Refactor coverage for positive + adversarial cases across all 2 assigned requirements. (4) Run `ferro-architect governance --json` (0 G001-G004 violations) and grep for forbidden pattern-catalog words, raw secrets/canary leaks, cross-namespace `pub const NAME: str`, and any placeholder markers."
+    }
+  ]
+}
