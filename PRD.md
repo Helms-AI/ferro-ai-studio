@@ -7,7 +7,7 @@
 | Parity Baseline | `t3code` commit `37fa649a4332d91a379a3fe9ad9f8edc3600a360` |
 | Compiler Target | `Helms-AI/ferro v0.2.0` (self-hosted pure Ferro; zero Electron, zero React, zero Node core) |
 | Specification Suite | `10` PRD documents (`docs/prd/00`–`09`) + `docs/prd/swarm-tasks.json` |
-| Scope & Coverage | **`6` waves (`Wave 0`–`Wave 5`), `26` packets (`WP-00`–`WP-25`), `360/360` requirement IDs (100%)** |
+| Scope & Coverage | **`6` waves (`Wave 0`–`Wave 5`), `26` packets (`WP-00`–`WP-25`), `374/374` requirement IDs (100%)** |
 | Parity Matrix Size | **`68` explicit rows** (`7` apps + `37` packages + `7` native + `4` infra + `9` eval dirs + `3` doc dirs + `oxlint-plugin-t3code`) |
 
 ---
@@ -216,14 +216,15 @@ Status key: **Full Parity** (1:1 functional parity in pure Ferro), **Ferro-Nativ
 | [docs/prd/00-architecture-and-contracts.md](docs/prd/00-architecture-and-contracts.md) | 843 | 26 (`ARC-*`) | 3-binary topology, `plugger.lock` 5-target matrix, 6-tier DI, 25 reused + 14 new `@ferro/*` contracts, gap reality checks |
 | [docs/prd/01-core-control-plane-and-orchestration.md](docs/prd/01-core-control-plane-and-orchestration.md) | 540 | 48 (`CORE-*`) | 29 IDs, 71 SQLite tables / 2 FTS5 / 13 triggers, 60 commands, 27 events, 385 endpoints, sync engine, auth/RBAC, 68 env vars |
 | [docs/prd/02-providers-and-agent-protocols.md](docs/prd/02-providers-and-agent-protocols.md) | 796 | 21 (`PRV-*`) | `@ferro/agent-provider@1`, 11 built-in drivers (OpenCode v1+v2), 10 ACP Registry agents, normalization, 14-scenario TCK |
-| [docs/prd/03-git-worktrees-and-source-control.md](docs/prd/03-git-worktrees-and-source-control.md) | 534 | 48 (`SCM-*`) | Git/worktrees, CoW `clonefile(2)` cache, checkpoints/diffs, PR service, 9 SCM host adapters + testing TCK |
+| [docs/prd/03-git-worktrees-and-source-control.md](docs/prd/03-git-worktrees-and-source-control.md) | 557 | 56 (`SCM-*`) | Git/worktrees, CoW `clonefile(2)` cache, checkpoints/diffs, PR service, 9 SCM host adapters, native GitHub project management (`GitHubProjectService`) |
 | [docs/prd/04-terminal-pty-and-native-bridges.md](docs/prd/04-terminal-pty-and-native-bridges.md) | 704 | 55 (`NAT-*`) | `@ferro/terminal@1` PTY/`libghostty-vt`, `@ferro/audio-speech@1`, desktop helpers, SSH/Tailscale `@ferro/remote-transport@1` |
 | [docs/prd/05-integrations-issues-secrets-and-workflows.md](docs/prd/05-integrations-issues-secrets-and-workflows.md) | 421 | 44 (`INT-*`) | `@ferro/issue-tracker@1` (Linear/Jira), `@ferro/secret-provider@1` (1Password + OS vaults), workflows, hooks, webhooks |
-| [docs/prd/06-desktop-web-and-tui-ui.md](docs/prd/06-desktop-web-and-tui-ui.md) | 395 | 34 (`UI-*`) | Pure-Ferro MVU UI (47 routes, 13 panels, 24 settings, 7 themes), desktop hosts (macOS/Linux/Windows), TUI, `UiAuditVisitor` |
+| [docs/prd/06-desktop-web-and-tui-ui.md](docs/prd/06-desktop-web-and-tui-ui.md) | 426 | 40 (`UI-*`) | Pure-Ferro MVU UI (47 routes, 13 panels, 24 settings, 7 themes), V3 5-Deck uniform header & nested subtabs, multi-window tear-off, desktop hosts, TUI, `UiAuditVisitor` |
 | [docs/prd/07-remote-relay-mobile-and-security.md](docs/prd/07-remote-relay-mobile-and-security.md) | 491 | 60 (`REM-*`) | `@ferro/relay-protocol@1`, WASM32 edge worker, infra services, iOS/Android companions, zero-trust E2EE security |
 | [docs/prd/08-evals-testing-tck-and-observability.md](docs/prd/08-evals-testing-tck-and-observability.md) | 254 | 24 (`QA-*`) | 8 eval suites, `L001`–`L040` static rules, telemetry/OTLP/diagnostics, perf budgets, thin-caller CI & release |
-| [docs/prd/09-swarm-execution-dag.md](docs/prd/09-swarm-execution-dag.md) | 1,186 | 360 mapped | Mermaid wave DAG, anti-collision `owned_paths` map, verifier pairing, requirement traceability matrix, packet cards |
-| [docs/prd/swarm-tasks.json](docs/prd/swarm-tasks.json) | 1,567 | 360 / 360 | Machine-readable manifest: 6 waves, 26 `WP-*` packets, 14 fields/packet, copy-pasteable worker & verifier briefs |
+| [docs/prd/09-swarm-execution-dag.md](docs/prd/09-swarm-execution-dag.md) | 1,186 | 374 mapped | Mermaid wave DAG, anti-collision `owned_paths` map, verifier pairing, requirement traceability matrix, packet cards |
+| [docs/prd/swarm-tasks.json](docs/prd/swarm-tasks.json) | 1,581 | 374 / 374 | Machine-readable manifest: 6 waves, 26 `WP-*` packets, 14 fields/packet, copy-pasteable worker & verifier briefs |
+| [docs/DESIGN-VISION-V3.md](docs/DESIGN-VISION-V3.md) | — | Design spec | V3 uniform `40px` `StudioTitleBar`, 3-level tab/nested-subtab IA, `Projects ⌥⌘4` native GitHub hub, multi-window `WindowRegistry`, `C113`/`C114` controls, 12 screens |
 
 ---
 

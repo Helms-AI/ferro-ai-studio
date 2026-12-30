@@ -1,25 +1,42 @@
 # Ferro AI Studio — UI View Concept Mockups
 
-## V2 — Precision-Instrument Master Decks & Complete 10-Screen Suite (Claude Fable 5.2, `max` effort)
+## V3 — Uniform-Header Tabbed, Nested-Subtab, Native GitHub & Multi-Window Suite (12 Screens)
 
-Ten dense, hairline-grid, hardware-grade screens unifying **100% of `t3code` + Claude Desktop + Codex Desktop** around **12 custom `@ferro/ui-control@1` controls** to be built into `Helms-AI/ferro-ui`.
-- **Screens `01`–`03`**: Co-designed & refined through Fable 5.2 Round 1 + Round 2 critique.
-- **Screens `04`–`10`**: Rendered in a **single pass** from Fable 5.2 Round 3 blueprints (including a single-pass Fable 5.2 rerender replacing the earlier Nano Banana-only `04` draft).
+Twelve precision-instrument screens co-designed with **Claude Fable 5.2 (`--effort max`)** and rendered in a **single pass** in Nano Banana adopting your **uniform 40px header bar** (`StudioTitleBar`), **3-level Tab & Nested-Subtab IA** (`<= 2` full-width chrome bars), **Projects & Native GitHub Deck (`⌥⌘4`)**, and **Multi-Window Tear-Off / `↙ Dock` Support**. Full contracts (`NestedTabBar` `C113`, `GitHubProjectHub` `C114`, `WindowSession` / `WindowRegistry`) live in [`docs/DESIGN-VISION-V3.md`](DESIGN-VISION-V3.md).
 
-Full architecture, pure-Ferro control contracts, Round 2 critique scores, Round 3 extension notes, and the `Helms-AI/ferro-ui` cross-repo handoff live in [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md).
+| # | File | Deck / Surface | Level 2 Subtabs (*active*) | Key Level 3 Tabs / Multi-Window Notes |
+| :---: | :--- | :--- | :--- | :--- |
+| **01** | [`screen-01-thread-deck.png`](../mockups/v3/screen-01-thread-deck.png) | **Thread Deck** (`⌥⌘1`) | **Ledger** \| Plan \| Knowledge \| History | `Threads \| Files \| Context` · `Preview [Artifact \| Browser \| Device] \| Diff \| Side chat \| Details ↗` · `zsh · wp-04-impl \| ferro test \| + ↗` · `win 2` |
+| **02** | [`screen-02-review-deck.png`](../mockups/v3/screen-02-review-deck.png) | **Review Deck** (`⌥⌘2`) | **Code & Hunks** \| AI Guide \| Pull Requests \| Stack \| Checks | `Queue 7 \| Guide 5 \| Stack 4 \| Linked 6` · `Checks 6/7 \| Tests \| Verifier \| Timeline \| Artifacts` · diff stream `↗` |
+| **03** | [`screen-03-fleet-deck.png`](../mockups/v3/screen-03-fleet-deck.png) | **Fleet Deck** (`⌥⌘3`) | **Lanes** \| Worktrees \| Workflows \| Schedules \| Quotas | `Worktrees 8 \| CoW Cache \| Automations 9` · `Tool Calls \| Approvals 2 \| Events` · `Quotas \| Sandboxes 3 \| Exit Gate \| Relay` · monitor `↗` |
+| **04** | [`screen-04-projects-github-deck.png`](../mockups/v3/screen-04-projects-github-deck.png) | **Projects & Native GitHub** (`⌥⌘4`, *NEW*) | Portfolio \| **GitHub** \| Worktrees \| Roadmap \| Settings | `Repos 6 \| Orgs 2 \| Local` · `Overview \| Branches & Rules \| Actions & CI \| Issues & Wave \| Releases \| Hooks & Secrets` · `northstar-roadmap-protection` ID `30923297` · `New Worktree & Thread ⌘N` |
+| **05** | [`screen-05-systems-deck.png`](../mockups/v3/screen-05-systems-deck.png) | **Systems & Evals Deck** (`⌥⌘5`) | **Evals** \| MCP & Providers \| Supply Chain \| Telemetry \| Settings | `Servers 6 \| Wire Trace \| Providers 11` · `Eval Suites 8 \| Run History \| Perf Budgets` · `plugger.lock \| Static Gates \| UI Audit \| Voice & Relay` |
+| **06** | [`screen-06-workflows-browser-lab.png`](../mockups/v3/screen-06-workflows-browser-lab.png) | **Workflows, Issues & Browser Lab** (`⌥⌘3`) | Lanes \| Worktrees \| **Workflows** \| Schedules \| Quotas | `Definition \| DAG Run #148 \| Runs 12` · `Issues 10 \| Questions 1 \| GitHub \| Linear \| Jira` · `Browser Lab [1280 \| 768 \| 390] \| Device Stream 2 \| Console ↗` |
+| **07** | [`screen-07-settings-command-palette.png`](../mockups/v3/screen-07-settings-command-palette.png) | **Settings: Access & Relay + Palette** (`⌘,`) | Workspace \| Agents & Tools \| Git & GitHub \| **Access & Relay** \| Appearance | `On · Protected` E2E lock · `⌘K` palette (`relay`, `Window: Tear off active tab ⌥⇧⌘O`, `New Studio window ⌥⇧⌘N`, `GitHub: Open Projects deck ⌥⌘4`) · `Pairing QR \| Authorized 3 \| Voice \| Status` |
+| **08** | [`screen-08-welcome-onboarding.png`](../mockups/v3/screen-08-welcome-onboarding.png) | **Welcome & Onboarding** (`/welcome`) | `1 Harnesses` \| **2 Project & GitHub** \| `3 Pair Device` \| `4 Launch` | `@ferro/harness-discovery@1` · `Open Folder \| Clone GitHub \| Import Worktrees` · `GitHub Account \| Pair Phone \| Environments` |
+| **09** | [`screen-09-tui-ansi-deck.png`](../mockups/v3/screen-09-tui-ansi-deck.png) | **TUI ANSI Deck** (`--tui`) | `1 Thread` \| `2 Review` \| `3 Fleet` \| `4 Projects` \| `5 Systems` | 24-bit ANSI box tabs `[Threads] Files Ctx`, `[Ledger] Diff Plan`, `[Gate] Term` |
+| **10** | [`screen-10-mobile-companion.png`](../mockups/v3/screen-10-mobile-companion.png) | **Mobile Companion Sheet** (`iOS` + `Android`) | Bottom: `Inbox` \| `Projects` \| `Review` \| `More` | `Gates 2 \| Running 5 \| GitHub` · `Ledger \| Term \| Files` · `Hunks \| Checks \| Term` (`Accept`/`Comment` only, `zsh · wp-04-impl`) |
+| **11** | [`screen-11-thread-deck-ferro-light.png`](../mockups/v3/screen-11-thread-deck-ferro-light.png) | **Thread Deck (`ferro-light`)** (`⌥⌘1`) | **Ledger** \| Plan \| Knowledge \| History | Daylight polarity twin of V3 Screen 01 (`#475569` on `#f1f5f9` AA >= 4.5:1, `#b91c1c` crimson) |
+| **12** | [`screen-12-multi-window-workspace.png`](../mockups/v3/screen-12-multi-window-workspace.png) | **Multi-Window Workspace** (`win 3`, *NEW*) | Win 1: `Thread ⌥⌘1 → Ledger` | Win 2 detached `PR #142` (`↙ Dock`, `Hunks 9/12 \| Checks 6/7 \| Guide 5`) · Win 3 detached `WP-04` (`↙ Dock`, `zsh · wp-04-impl \| Device Stream 2 \| Browser Lab`) |
+
+---
+
+## V2 — Precision-Instrument Master Decks & Complete 10-Screen Suite (`mockups/v2/`)
+
+Ten dense, hairline-grid, hardware-grade screens unifying **100% of `t3code` + Claude Desktop + Codex Desktop** around **12 custom `@ferro/ui-control@1` controls** to be built into `Helms-AI/ferro-ui`. Full architecture, pure-Ferro control contracts, Round 2 critique scores, and Round 3 extension notes live in [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md).
 
 | # | File | Surface / Hotkey | Pass / Theme | Core Purpose & Key Elements |
 | :---: | :--- | :--- | :---: | :--- |
-| **01** | [`screen-01-thread-deck.png`](../mockups/v2/screen-01-thread-deck.png) | **Thread Deck** (`⌥⌘1`) | R1+R2 refined · `ferro` | `TurnLedger`, `ContextPressureRibbon`, `ApprovalQueueDock`, `ArtifactStage` (pixel rulers + RFC 6455 byte inspector), `CommandBlockGutter`, `ChordLegendRail` |
-| **02** | [`screen-02-review-deck.png`](../mockups/v2/screen-02-review-deck.png) | **Review Deck** (`⌥⌘2`) | R1+R2 refined · `ferro` | `HunkReviewStream`, `ReviewGuideRail`, `CheckpointScrubber` (time-axis rewind), PR stack lineage, linked Linear/Jira issues |
-| **03** | [`screen-03-fleet-deck.png`](../mockups/v2/screen-03-fleet-deck.png) | **Fleet Deck** (`⌥⌘3`) | R1+R2 refined · `ferro` | `WorktreeLaneGraph`, 9-lane multitrack `AgentLaneDeck`, live `TOOL CALLS` ledger, `QuotaBurnGauge`, sandboxes, exit gate, E2E relay |
-| **04** | [`screen-04-systems-deck.png`](../mockups/v2/screen-04-systems-deck.png) | **Systems & Evals Deck** (`⌥⌘4`) | R3 1-pass · `ferro` | MCP servers, live `WIRE TRACE`, provider readiness, 8-suite eval matrix, run history, perf budgets, `plugger.lock` digests, static gates, `UI AUDIT`, voice & relay |
-| **05** | [`screen-05-workflows-browser-lab.png`](../mockups/v2/screen-05-workflows-browser-lab.png) | **Workflows, Issues & Browser Lab** | R3 1-pass · `ferro` | `workflows/pr-review.toml` editor + live DAG run graph, Linear/Jira issue triage, responsive `ArtifactStage` preview (`1280`/`768`/`390`), dual iOS/Android device stream |
-| **06** | [`screen-06-settings-command-palette.png`](../mockups/v2/screen-06-settings-command-palette.png) | **Settings: Access & Relay + Palette** (`mod+k`) | R3 1-pass · `ferro` | 24-section Settings rail, floating command palette (`relay`), 4-scope Relay matrix (`On · Protected` E2E lock), QR pairing, authorized devices, voice input meter, relay status *(minor scope typo `Zocge-mbp`)* |
-| **07** | [`screen-07-welcome-onboarding.png`](../mockups/v2/screen-07-welcome-onboarding.png) | **Welcome & Onboarding** (`/welcome`) | R3 1-pass · `ferro` | Concept A2 hero & 4-step checklist, `@ferro/harness-discovery@1` driver probe table, project/clonefile setup, optional phone QR pairing, capability boundaries, environments |
-| **08** | [`screen-08-tui-ansi-deck.png`](../mockups/v2/screen-08-tui-ansi-deck.png) | **TUI ANSI Deck** (`ferro-ai-studio --tui`) | R3 1-pass · 24-bit ANSI | Full terminal parity: threads/environments/fleet rail, typed turn ledger, inline colorblind-safe diff hunk, gate prompt, context bar, `ChordLegendRail` |
-| **09** | [`screen-09-mobile-companion.png`](../mockups/v2/screen-09-mobile-companion.png) | **Mobile Companion Sheet** | R3 1-pass · iOS + Android | 3-phone product sheet: iOS SwiftUI Inbox (`2 gates / 5 run` Dynamic Island), iOS Thread (`Approve once` + voice bar), Android Compose Review (`Accept`/`Comment`, `zsh · wp-04-impl`) *(minor `14:18:54` / `failad` raster glyphs)* |
-| **10** | [`screen-10-thread-deck-ferro-light.png`](../mockups/v2/screen-10-thread-deck-ferro-light.png) | **Thread Deck (`ferro-light`)** (`⌥⌘1`) | R3 1-pass · `ferro-light` | Daylight polarity parity of Screen 01 (`#f8fafc` canvas, `#ffffff` surfaces, `#0f172a` ink, `#475569` metadata on `#f1f5f9` fills, `#b91c1c` crimson accent) |
+| **01** | [`screen-01-thread-deck.png`](../mockups/v2/screen-01-thread-deck.png) | **Thread Deck** (`⌥⌘1`) | R1+R2 refined · `ferro` | `TurnLedger`, `ContextPressureRibbon`, `ApprovalQueueDock`, `ArtifactStage`, `CommandBlockGutter`, `ChordLegendRail` |
+| **02** | [`screen-02-review-deck.png`](../mockups/v2/screen-02-review-deck.png) | **Review Deck** (`⌥⌘2`) | R1+R2 refined · `ferro` | `HunkReviewStream`, `ReviewGuideRail`, `CheckpointScrubber`, PR stack lineage, linked Linear/Jira issues |
+| **03** | [`screen-03-fleet-deck.png`](../mockups/v2/screen-03-fleet-deck.png) | **Fleet Deck** (`⌥⌘3`) | R1+R2 refined · `ferro` | `WorktreeLaneGraph`, 9-lane `AgentLaneDeck`, live `TOOL CALLS` ledger, `QuotaBurnGauge`, sandboxes, exit gate, E2E relay |
+| **04** | [`screen-04-systems-deck.png`](../mockups/v2/screen-04-systems-deck.png) | **Systems & Evals Deck** (`⌥⌘4`) | R3 1-pass · `ferro` | MCP servers, `WIRE TRACE`, providers, 8-suite eval matrix, run history, perf budgets, `plugger.lock`, static gates, `UI AUDIT`, voice & relay |
+| **05** | [`screen-05-workflows-browser-lab.png`](../mockups/v2/screen-05-workflows-browser-lab.png) | **Workflows, Issues & Browser Lab** | R3 1-pass · `ferro` | `workflows/pr-review.toml` + DAG run, Linear/Jira triage, responsive `ArtifactStage` preview, dual device stream |
+| **06** | [`screen-06-settings-command-palette.png`](../mockups/v2/screen-06-settings-command-palette.png) | **Settings: Access & Relay + Palette** (`mod+k`) | R3 1-pass · `ferro` | 24-section Settings rail, floating command palette, 4-scope Relay matrix (`On · Protected`), QR pairing, authorized devices, voice meter |
+| **07** | [`screen-07-welcome-onboarding.png`](../mockups/v2/screen-07-welcome-onboarding.png) | **Welcome & Onboarding** (`/welcome`) | R3 1-pass · `ferro` | Concept A2 hero, `@ferro/harness-discovery@1` probe table, clonefile setup, QR pairing, capability bounds |
+| **08** | [`screen-08-tui-ansi-deck.png`](../mockups/v2/screen-08-tui-ansi-deck.png) | **TUI ANSI Deck** (`--tui`) | R3 1-pass · 24-bit ANSI | Full terminal parity: threads/environments/fleet rail, turn ledger, inline diff hunk, gate prompt, `ChordLegendRail` |
+| **09** | [`screen-09-mobile-companion.png`](../mockups/v2/screen-09-mobile-companion.png) | **Mobile Companion Sheet** | R3 1-pass · iOS + Android | 3-phone product sheet: iOS Inbox, iOS Thread (`Approve once` + voice), Android Review (`Accept`/`Comment`, `zsh · wp-04-impl`) |
+| **10** | [`screen-10-thread-deck-ferro-light.png`](../mockups/v2/screen-10-thread-deck-ferro-light.png) | **Thread Deck (`ferro-light`)** (`⌥⌘1`) | R3 1-pass · `ferro-light` | Daylight polarity parity of V2 Screen 01 (`#475569` on `#f1f5f9`, `#b91c1c` crimson) |
 
 ---
 
@@ -47,7 +64,9 @@ All 16 initial Nano Banana feature exploration views (`16:9` sRGB PNG) integrate
 | 16 | [`16-active-thread-ferro-light.png`](../mockups/concepts/16-active-thread-ferro-light.png) | Active Thread + Diff (`ferro-light` Parity) | `renderer-html-css` (Desktop) | `ferro-light` | `#f8fafc` canvas, `#ffffff` surfaces, `#0f172a` ink, `#b91c1c` crimson accent |
 
 ## Related Documents
-- V2 Design Vision & Custom Controls Spec: [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md)
+- V3 Tabbed IA, Native GitHub Projects & Multi-Window Spec: [`docs/DESIGN-VISION-V3.md`](DESIGN-VISION-V3.md)
+- V2 Design Vision & Custom Controls (`C101`–`C112`): [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md)
 - Brand guide & locked Concept A2 icon: [`docs/BRANDING.md`](BRANDING.md)
 - Desktop, Web & TUI UI PRD: [`docs/prd/06-desktop-web-and-tui-ui.md`](prd/06-desktop-web-and-tui-ui.md)
+- Git, Worktrees & Native GitHub Projects PRD: [`docs/prd/03-git-worktrees-and-source-control.md`](prd/03-git-worktrees-and-source-control.md)
 - Remote relay & mobile companion PRD: [`docs/prd/07-remote-relay-mobile-and-security.md`](prd/07-remote-relay-mobile-and-security.md)

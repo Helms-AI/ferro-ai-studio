@@ -113,6 +113,31 @@ Modal return history tracks the underlying main-app href and history index in se
 - **Feature empty/unavailable states:** Diff clean state, Preview empty / unreachable state, PR list/diff/activity unavailable & ghost loaders, Issue detail ghost, Workflows empty with starter template button, Settings loading notice, Settings scope mismatch notice (`Choose its owning scope to continue` with direct scope-switch CTA).
 - **Disabled primary CTAs:** Every disabled primary CTA MUST show an adjacent inline reason or missing-input cue.
 
+### 2.4 V3 Uniform 40px Header & 5-Deck Tab / Nested-Subtab Architecture
+
+Adopts the precision-instrument 3-level tab hierarchy documented in [`docs/DESIGN-VISION-V3.md`](../DESIGN-VISION-V3.md) while strictly enforcing **`<= 2` full-width horizontal chrome bars** above content (`A004`):
+
+- **Uniform 40px Header (`StudioTitleBar`):** Solid `#101319` bar (`#f1f5f9` in `ferro-light`) with `1px` bottom hairline containing macOS traffic lights → `20px` Concept A2 icon → solid `#f1f5f9` (`#0f172a` light) bold `Ferro AI Studio` wordmark → **one** hairline-bordered segmented tab container (`#1c212e` active fill + `2px #dc2626` bottom accent) → center monospaced breadcrumb → right borderless pipe-separated telemetry cells (`win N | agents N | ◆ gates N | 5h N% | ● relay N | HH:MM:SS`).
+- **Level 1 Decks (`⌥⌘1–5`):** `Thread ⌥⌘1`, `Review ⌥⌘2`, `Fleet ⌥⌘3`, `Projects ⌥⌘4`, `Systems ⌥⌘5` (commands: `deck.thread`, `deck.review`, `deck.fleet`, `deck.projects`, `deck.systems`).
+- **Level 2 Deck Subtab Strip (`28px`):** Contextual full-width strip directly below `StudioTitleBar` (`Thread`: `Ledger | Plan | Knowledge | History`; `Review`: `Code & Hunks | AI Guide | Pull Requests | Stack | Checks`; `Fleet`: `Lanes | Worktrees | Workflows | Schedules | Quotas`; `Projects`: `Portfolio | GitHub | Worktrees | Roadmap | Settings`; `Systems`: `Evals | MCP & Providers | Supply Chain | Telemetry | Settings`).
+- **Level 3 `NestedTabBar` (`24px`, `C113`):** Pane-scoped nested tabs inside rails, center stages, inspectors, and terminal drawers. Zero label duplication with Level 2, plain muted count text (never bordered pills), overflow collapse into `⌄` beyond 7 tabs, and `/projects/$projectKey/{overview,github,branches,actions,issues,releases,roadmap,settings}` sub-views.
+- **Tab/Subtab navigation commands:** `subtab.next`, `subtab.previous`, and `paneTab.1..6` navigate within the focused deck/pane without stealing terminal input.
+
+### 2.5 Multi-Window & Tear-Off Workspace Architecture
+
+All native desktop windows connect concurrently to the single local `ferro-ai-studio` daemon over `@ferro/ipc@1` (`AF_UNIX` / Named Pipes) and `@ferro/sys-controls@1` `WindowChrome` via `WindowRegistry` (`schema_version: 1`):
+
+- **Tearable surfaces (`is_tearable == true`):** Threads (`/threads/$environmentId/$threadId`), Review Diff / PR Code (`Diff`), Integrated Terminals (`Terminal`), Browser Lab & Device Stream (`BrowserLab`), Fleet Monitors (`Lanes`), Previews (`Preview`), and Repo Hubs (`RepoHub`). A single quiet `↗` button in the `NestedTabBar` header detaches the live surface handle (preserving scroll position, selection, PTY session, and browser page).
+- **Zero-loss re-docking (`↙ Dock`):** Detached pop-outs use the same uniform `40px` `StudioTitleBar` with window-scoped segmented subtabs and a quiet `↙ Dock` control returning the tab to `origin.index` (falling back to the main window's matching pane if the origin window closed).
+- **Single-window / transient only (`is_tearable == false`):** Settings (`⌘,`), Command Palette (`⌘K`), quick pickers, Approval Sheet, `/welcome`, `--tui`, and Mobile Companion (which gracefully fall back to in-window tabs/routes).
+- **Persisted window state:** `WindowRegistry` persists monitor, bounds, deck, subtab, and per-pane `active_id` across restarts.
+- **Conflict-free multi-window shortcuts** (added alongside §4.1's 102 bindings without collision):
+  - `window.new` — `mod+alt+shift+n` (`⌥⇧⌘N`) *(avoids `chat.newLocal`'s `mod+shift+n`)*
+  - `window.tearOffTab` — `mod+alt+shift+o` (`⌥⇧⌘O`)
+  - `window.dockBack` — `mod+alt+shift+d` (`⌥⇧⌘D`)
+  - `window.cycleNext` — ``mod+` `` (``⌘` ``)
+  - `window.focusMonitor` — `mod+alt+shift+f` (`⌥⇧⌘F`)
+
 ---
 
 ## 3. Feature-by-Feature UI Specification
@@ -355,7 +380,7 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 
 ---
 
-## 9. Verifiable Requirements (`UI-001` – `UI-034`)
+## 9. Verifiable Requirements (`UI-001` – `UI-040`)
 
 | ID | Requirement | Acceptance Criteria |
 | --- | --- | --- |
@@ -393,3 +418,9 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 | `UI-032` | Auto-updater across release tracks | Supports `stable`, `beta`, `nightly` tracks, 15s startup check, hourly poll, retry caps, signed updates, Linux AppImage in-place update / `.deb` link fallback. |
 | `UI-033` | Multi-OS packaging & signing | Automated macOS (`.dmg`/`.zip` notarized), Linux (`AppImage` FUSE 3 + `.deb`), and Windows (signed differential installer) builds with clean-room `ai.ferro.studio` IDs. |
 | `UI-034` | Docs & marketing site parity | Static user guide (`docs/user/`, 47 guides in 7 groups) and 12-locale landing/download/legal site ship with zero T3 trademarks or assets. |
+| `UI-035` | Uniform canonical `StudioTitleBar` | All desktop decks, pop-outs, onboarding, TUI, and mobile sheets share the uniform `40px` header structure (solid wordmark, hairline segmented tabs, center mono breadcrumb, right pipe-separated telemetry cells) with single-row priority collapse. |
+| `UI-036` | 5-Deck & Level-2 subtab architecture | All 5 decks (`Thread ⌥⌘1`, `Review ⌥⌘2`, `Fleet ⌥⌘3`, `Projects ⌥⌘4`, `Systems ⌥⌘5`) and contextual `28px` Level-2 subtabs switch cleanly via keyboard and pointer while keeping `<= 2` full-width chrome bars (`A004`). |
+| `UI-037` | `NestedTabBar` (`C113`) pane tabs | Panes expose `24px` nested tabs with zero label duplication against Level 2, plain muted counts (no pills), overflow collapse into `⌄` beyond 7 tabs, and quiet `↗` tear-off solely on tearable surfaces. |
+| `UI-038` | `GitHubProjectHub` (`C114`) deck | `/projects/$projectKey/*` renders `Overview`, `Branches & Rules`, `Actions & CI`, `Issues & Wave`, `Releases`, and `Hooks & Secrets` sub-views with single crimson `New Worktree & Thread ⌘N` CTA, ruleset inspection, quota reserve ticks, and zero secret values. |
+| `UI-039` | Tab & deck keybinding suite | `deck.thread/review/fleet/projects/systems` (`mod+alt+1..5`), `subtab.next/previous`, and `paneTab.1..6` operate cleanly across desktop and TUI without conflicting with PRD §4.1's 102 bindings. |
+| `UI-040` | Multi-window & tear-off (`WindowRegistry`) | Native hosts support multiple synchronized windows on one daemon, zero-loss `↗` tear-off / `↙ Dock` re-docking for tearable surfaces, transient single-window containment, persisted geometry/tab state, and conflict-free shortcuts (`mod+alt+shift+n/o/d/f`, ``mod+` ``) with single-window fallback on web/TUI/mobile. |
