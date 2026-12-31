@@ -2,7 +2,7 @@
 
 - **Product:** Ferro AI Studio
 - **Document Status:** Authoritative Specification (v1.0)
-- **Target Stack:** Pure Ferro (`0.2.0+`), `ferro-ui` (`0.3.0+`), `ferro-plugger` (`0.2.0+`), `ferro-charts` (`0.1.0+`), native OS shells via `@ferro/shell@1` and `@ferro/sys-controls@1` (zero Electron, zero React, zero Node.js runtime)
+- **Target Stack:** Pure Ferro (`0.2.0+`), `ferro-ui` (`0.4.0+`), `ferro-plugger` (`0.2.0+`), `ferro-charts` (`0.1.0+`), native OS shells via `@ferro/shell@1` and `@ferro/sys-controls@1` (zero Electron, zero React, zero Node.js runtime)
 - **Reference Baseline:** `t3code` commit `37fa649a4332d91a379a3fe9ad9f8edc3600a360` (`apps/web`, `apps/desktop`, `apps/docs`, `apps/marketing`, `docs/user`)
 - **Branding & Clean-Room Identity:** **Ferro AI Studio** (`ai.ferro.studio`, URL scheme `ferro-studio://`, dev scheme `ferro-studio-dev://`). Zero reuse of `T3 Code`, `T3 Connect`, `T3Wordmark`, `t3code://`, `com.t3tools.*`, or third-party logos/trade dress.
 
@@ -12,14 +12,16 @@
 
 Ferro AI Studio separates UI state, layout, auditing, and rendering completely from OS APIs and transports using `ferro-ui`'s pure-Ferro MVU pipeline (`@ferro/template@1` → decorate → `UiAuditVisitor` → `SysControlDiffVisitor` → `@ferro/renderer@1`).
 
-### 1.1 Atomic Design Layers (`src/ui/` on `ferro-ui`)
+### 1.1 Atomic Design Layers (`src/ui/` on Verified `ferro-ui v0.4.0`)
 
-| Layer | Responsibility | Concrete Modules / Primitives |
+Verified directly against `Helms-AI/ferro-ui v0.4.0` (`src/ui/nodes.ferro` + `235` existing `CustomControl` implementations). Full 5-layer atomization, reuse inventory, 10 new upstream Precision Atoms, and cross-repo handoff boundary live in [`docs/DESIGN-ATOMIC-MAP.md`](../DESIGN-ATOMIC-MAP.md). Every Studio control (`C101`–`C116`) MUST compose typed Atoms → Molecules → Organisms → Templates → Pages — **zero monolithic raw HTML emitters and zero duplicate controls**:
+
+| Layer | Responsibility | Verified `ferro-ui v0.4.0` Reuse & Studio Composition |
 | --- | --- | --- |
-| **Atoms** | Token-driven leaf controls inheriting `@ferro/theme@1` and `@ferro/icons@1` | `Button` (single `Primary` per surface, `Quiet`, `Secondary`, `Destructive`), `StatusDot` (semantic indicator), `CategoryTag` (non-interactive passive pill), `Badge` (capped), `Input` (persistent label, `<= 40`-char placeholder), `Switch` (live settings), `Checkbox` (multi-select), `SegmentedControl` (binary/mode choices where `Off` isn't self-evident), `IconButton` (requires `aria_label`), `KbdHint`, `MiddleTruncate`, `InlineCode`, `Spinner`, `Tooltip`, `ScrollArea`, `Divider`. |
-| **Molecules** | Composed single-task groups with inline validation slots | `LabeledField`, `ChipTokenInput` (structured multi-value input replacing comma-delimited text), `SearchBar`, `FilterMenu` (disclosure chevron `▾`, never sort arrows `⇅`), `MetricCard` (via `@ferro/charts@1`), `ThreadRow`, `BranchSelector`, `ModelEffortPicker`, `RuntimeModePicker`, `AttachmentChip`, `ContextChip` (file, PR, thread, environment, terminal, model), `SmartPaginator`, `InlineConfirm`, `ToastNotice`, `EmptyState`. |
-| **Organisms** | Domain-complete sections bound to MVU messages | `ProjectSidebar`, `SettingsSidebarNav`, `ChatHeader`, `BannerLane`, `MessagesTimeline`, `TimelineMinimap`, `WorkLogGroup`, `SubagentCard`, `ApprovalCard`, `ProposedPlanCard`, `DiffViewerPane`, `FileExplorerPane`, `TerminalDrawer`, `BrowserPreviewPane`, `DeviceStreamPane`, `CommandPalette`, `ProjectContentSearch`, `WorkflowEditorPane`, `PullRequestDetailPane`, `IssueDetailPane`, `ThreadDetailsInspector`, `ComposerSurface`. |
-| **Templates** | Pure layout wireframes defining docking, rails, chrome ceilings, and breakpoints | `MainWorkspaceTemplate` (left rail + center stage `>= 480px` + collapsible right panel + bottom terminal drawer), `ModalWorkspaceTemplate` (Settings / Usage over preserved background thread), `ShellLessRouteTemplate` (pairing, connect, guest share), `StandaloneUtilityTemplate` (PRs, Issues, Workflows, Wrapped), `CompactRailTemplate` (`< 260px` / `< 360px` rail adaptation). |
+| **Atoms** | Token-driven leaf controls inheriting `@ferro/theme@1` and `@ferro/icons@1` | **Reused:** `UiText`, `UiButton`, `UiBadge`, `UiInput`, `UiToggle` (`protected_lock`), `UiDivider`, `UiPicker`, `UiProgress`, `SegmentedControl`, `StatusLight`, `KindChip`, `SectionLabel`, `SignalNode`, `RouteMarker`, `StatCounter`, `BrandMark`, `ProductMark`, `FingerprintBadge`, `Kbd`, `Chip`, `Spinner`, `Skeleton`, `ChunkProgressBar`, `OtpCodeInput`. **New Precision Atoms (10, upstream `ferro-ui`):** `TelemetryCell`, `StateGlyph`, `MonoDiffStat`, `MiddleTruncatePath`, `RulerAxis`, `ByteCell`, `HunkCell`, `ReserveTickBar`, `EdgeTabHandle`, `ZoneLockIndicator`. |
+| **Molecules** | Composed single-task groups with inline validation slots | **Reused:** `FormField`, `MetricCard`, `ListRow`, `Toolbar`, `StatusBanner`, `TabStrip`, `Breadcrumbs`, `Stepper`, `InlineConfirm`, `AppBarHeader`, `PageHeader`, `BottomNavBar`, `CommandBar`, `LayoutPresetBar`, `ActionFooterBar`, `SelectionActionBar`, `SpeechVoiceInputBar`, `ChipInput`, `EmptyState`, `Accordion`. **Composed (12):** `StudioTitleBar`, `NestedTabBar` (`C113`), `LedgerRow`, `ContextPressureRibbon` (`C102`), `ApprovalQueueDock` (`C103`), `CommandBlockGutter` (`C105`), `HunkCard`, `CheckpointScrubber` (`C108`), `QuotaBurnGauge` (`C111`), `ChordLegendRail` (`C112`), `HarnessSelectorStrip`, `CockpitPromptRow`. |
+| **Organisms** | Domain-complete sections bound to MVU messages & pluggable seams | **Reused:** `CommandPalette`, `Drawer`, `DiffViewer`, `CodeView`, `FileTreeDiff`, `NotificationCenter`, `StatusMatrix`, `VirtualScrollList`, `RichTextEditor`, `GanttChartPanel`, `TimelineFeed`, `LogViewer`, `AuditLogTable`, `JsonTreeInspector`, `TreeView`, `ShortcutOverlay`, `SlideOverDrawer`, `SheetModal`. **Composed (10):** `TurnLedger` (`C101`), `ArtifactStage` (`C104`), `HunkReviewStream` (`C106`), `ReviewGuideRail` (`C107`), `WorktreeLaneGraph` (`C109`), `AgentLaneDeck` (`C110`), `ProjectHostHub` (`C114`), `EvalBenchmarkMatrix`, `ScopeSettingsMatrix`, `TuiCockpitOverlay` (`C115`). |
+| **Templates** | Pure layout wireframes defining docking, rails, chrome ceilings, and breakpoints | **Reused `ferro-ui v0.4.0` containers:** `AppShellTemplate`, `DockSplitTree`, `DockTabGroup`, `DockOverlayHost`, `ConsoleDock`, `DraggableWindowHost`, `WindowSurface`, `TabWindowFrame`, `ResponsiveDrawerHost`, `ResizableSplitPane`, `MultiViewDeckFrame`, `SplitChecklistWizardFrame`, `SheetModal`. **Studio Templates:** `StudioDeckTemplate`, `DockablePanelContainer` (`C116`), `CockpitHostTemplate`, `MultiWindowHostTemplate`, `ModalWorkspaceTemplate`, `OnboardingTemplate`, `TuiAnsiTemplate`, `MobileCompanionTemplate`. |
 | **Pages** | Route-bound MVU views connecting core state projections to templates | All 47 routes specified in §2.1, compiled identically across desktop, web, and TUI renderers. |
 
 ### 1.2 Multi-Renderer Strategy (`@ferro/renderer@1`)
@@ -404,7 +406,7 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 
 ---
 
-## 9. Verifiable Requirements (`UI-001` – `UI-046`)
+## 9. Verifiable Requirements (`UI-001` – `UI-047`)
 
 | ID | Requirement | Acceptance Criteria |
 | --- | --- | --- |
@@ -454,3 +456,4 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 | `UI-044` | Universal dockable auto-tab merging (`C116`) | Docking `2+` panels into the same zone merges them into a single `DockGroup` with `NestedTabBar` (`C113`); single-panel groups emit no tab bar; `active_panel` invariant and `Center >= 480px` hold across all transitions. |
 | `UI-045` | Per-panel dock-position locks | `DockZonePolicy` enforces inherent and user/workspace zone locks; disallowed drops leave `DockLayoutTree` unchanged, emit `RejectLockedDrop`, and show inline padlock + reason + `allowed_zones` inside the refused drop zone. |
 | `UI-046` | Container-responsive `ResponsivePanel` reflow | Every panel adapts solely to `ContainerMetrics` (`CompactRail`, `NarrowPane`, `StandardPane`, `WideStage`, `ShortStrip` horizontal multi-column layout), maintaining `>= 75%` fill with zero mid-word clipping. |
+| `UI-047` | Strict Atomic Decomposition & `ferro-ui v0.4.0` reuse | Every Studio view and custom control (`C101`–`C116`) decomposes strictly into Atoms → Molecules → Organisms → Templates → Pages per [`docs/DESIGN-ATOMIC-MAP.md`](../DESIGN-ATOMIC-MAP.md), reusing verified `ferro-ui v0.4.0` primitives (`AppBarHeader`, `DockSplitTree`, `DockTabGroup`, `DockOverlayHost`, `ConsoleDock`, `DraggableWindowHost`, `DiffViewer`, `GanttChartPanel`, `ds_atoms.ferro`) with zero duplicate controls or monolithic HTML emitters. |
