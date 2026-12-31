@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsConnectionsPage (/settings/connections, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsConnectionsPage { pub scope: SettingsScope }
+@noinline pub fn SettingsConnectionsPage.new(scope: SettingsScope) -> SettingsConnectionsPage { SettingsConnectionsPage { scope: scope } }
+
+impl UiPage for SettingsConnectionsPage {
+    fn page_id(self) -> str { "settings-connections" }
+    fn page_title(self) -> str { "Environments" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Environments").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_env", "Environments & Links", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

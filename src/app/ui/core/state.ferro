@@ -1,0 +1,101 @@
+// Ferro AI Studio — MVU State Model, Right Panels & Settings Scope (Tier 0 Core).
+namespace studio.ui;
+
+@derive(Copy)
+pub enum RightPanelKind {
+    Diff,
+    Files,
+    File,
+    Preview,
+    Device,
+    Terminal,
+    PullRequest,
+    PullRequests,
+    Subagents,
+    Issue,
+    Thread,
+    LinkedThread,
+    WorkflowRun,
+}
+
+@derive(Copy)
+pub enum SettingsScope {
+    All,
+    Device,
+    Environment,
+    Project,
+    Checkout,
+}
+
+@noinline
+pub fn settings_scope_label(s: SettingsScope) -> str {
+    match s {
+        .All => "All",
+        .Device => "Device",
+        .Environment => "Environment",
+        .Project => "Project",
+        .Checkout => "Checkout",
+    }
+}
+
+pub struct StudioState {
+    pub active_route: RouteId,
+    pub project_key: str,
+    pub branch: str,
+    pub cockpit_mode: CockpitOverlayMode,
+    pub active_provider: str,
+    pub active_model: str,
+    pub active_effort: str,
+    pub active_scope: SettingsScope,
+    pub right_panel: RightPanelKind,
+    pub window_count: u32,
+    pub active_agents: u32,
+    pub pending_gates: u32,
+    pub context_used_pct: u32,
+    pub quota_used_pct: u32,
+}
+
+@noinline
+pub fn StudioState.default() -> StudioState {
+    StudioState {
+        active_route: RouteId.Home,
+        project_key: "Helms-AI/ferro-ai-studio",
+        branch: "feat/layer3-atomic-ui",
+        cockpit_mode: CockpitOverlayMode.MidCentered,
+        active_provider: "Claude",
+        active_model: "Fable 5.2",
+        active_effort: "High",
+        active_scope: SettingsScope.All,
+        right_panel: RightPanelKind.Diff,
+        window_count: 1u32,
+        active_agents: 4u32,
+        pending_gates: 1u32,
+        context_used_pct: 58u32,
+        quota_used_pct: 42u32,
+    }
+}
+
+pub enum StudioMsg {
+    Navigate { route: RouteId },
+    SetCockpitMode { mode: CockpitOverlayMode },
+    SetScope { scope: SettingsScope },
+    SetRightPanel { panel: RightPanelKind },
+    SetHarness { provider: str, model: str, effort: str },
+}
+
+@noinline
+pub fn reduce_studio_state(state: StudioState, msg: StudioMsg) -> StudioState {
+    let next: StudioState = state
+    match msg {
+        .Navigate { route } => { next.active_route = canonical_route(route) },
+        .SetCockpitMode { mode } => { next.cockpit_mode = mode },
+        .SetScope { scope } => { next.active_scope = scope },
+        .SetRightPanel { panel } => { next.right_panel = panel },
+        .SetHarness { provider, model, effort } => {
+            next.active_provider = provider
+            next.active_model = model
+            next.active_effort = effort
+        },
+    }
+    next
+}

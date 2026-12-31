@@ -1,0 +1,50 @@
+// Ferro AI Studio — StudioDeckTemplate (Tier 4 Template).
+// Uniform 40px StudioTitleBar + ChordLegendRail + >= 480px center stage (<= 2 chrome bars).
+namespace studio.ui;
+
+pub struct StudioDeckTemplate {
+    pub title: str,
+    pub deck_name: str,
+    pub branch: str,
+    pub min_center_width: u32,
+}
+
+@noinline
+pub fn StudioDeckTemplate.new(title: str, deck_name: str, branch: str) -> StudioDeckTemplate {
+    StudioDeckTemplate {
+        title: title,
+        deck_name: deck_name,
+        branch: branch,
+        min_center_width: 520u32,
+    }
+}
+
+impl UiTemplate for StudioDeckTemplate {
+    fn template_id(self) -> str { "studio-deck" }
+
+    @noinline
+    fn build_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        if self.title.trim().len() == 0u64 {
+            return Result<AppShellTemplate, str>.Err("StudioDeckTemplate requires non-empty title")
+        }
+        if self.min_center_width < 480u32 {
+            return Result<AppShellTemplate, str>.Err("StudioDeckTemplate min_center_width must be >= 480")
+        }
+        let b: AppShellBuilder = AppShellBuilder.new(self.title)
+        b.with_theme(tokens.id)
+        b.with_sidebar_width(228u32)
+        b.with_min_center_width(self.min_center_width)
+
+        let tb_items: Vec<UiNode> = Vec.new()
+        let hdr: StudioTitleBar = StudioTitleBar.new("st_hdr", self.title, self.deck_name, self.branch)
+        let hdr_n: UiNode = hdr.to_custom_node(tokens)
+        ui_push_node(mut tb_items, mut hdr_n)
+        b.add_toolbar(Toolbar { id: "st_tb", items: tb_items })
+
+        let clr: ChordLegendRail = ChordLegendRail.new("st_chords")
+        clr.items.push(ChordLegendItem { chord: "Cmd+K", action: "Palette" })
+        clr.items.push(ChordLegendItem { chord: "Cmd+J", action: "Cockpit" })
+        b.add_status_node(clr.to_custom_node(tokens))
+        Result<AppShellTemplate, str>.Ok(b.build())
+    }
+}

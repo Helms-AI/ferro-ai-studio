@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsStorageRedirectPage (/settings/storage -> /settings/maintenance, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsStorageRedirectPage { pub target: str }
+@noinline pub fn SettingsStorageRedirectPage.new() -> SettingsStorageRedirectPage { SettingsStorageRedirectPage { target: "/settings/maintenance" } }
+
+impl UiPage for SettingsStorageRedirectPage {
+    fn page_id(self) -> str { "settings-storage-redirect" }
+    fn page_title(self) -> str { "Maintenance Redirect" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Maintenance Redirect").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_sto_r", "Redirecting to Maintenance", SettingsScope.All)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

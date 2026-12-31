@@ -1,0 +1,7 @@
+// Ferro AI Studio — Canonical Version & Identity Constants (Tier 0 Core).
+namespace studio.ui;
+
+pub fn studio_version() -> str { "0.1.0" }
+pub fn studio_product_name() -> str { "Ferro AI Studio" }
+pub fn studio_app_id() -> str { "ai.ferro.studio" }
+pub fn studio_url_scheme() -> str { "ferro-studio" }

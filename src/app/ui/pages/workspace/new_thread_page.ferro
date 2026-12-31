@@ -1,0 +1,21 @@
+// Ferro AI Studio — NewThreadPage (/new, Tier 5 Page).
+namespace studio.ui;
+
+pub struct NewThreadPage { pub branch: str, pub provider: str, pub model: str, pub effort: str }
+@noinline pub fn NewThreadPage.new(branch: str, provider: str, model: str, effort: str) -> NewThreadPage {
+    NewThreadPage { branch: branch, provider: provider, model: model, effort: effort }
+}
+
+impl UiPage for NewThreadPage {
+    fn page_id(self) -> str { "new-thread" }
+    fn page_title(self) -> str { "New Thread" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Thread", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let tco: TuiCockpitOverlay = TuiCockpitOverlay.new("pg_new_tco", CockpitOverlayMode.MidCentered, self.provider, self.model, self.effort, 0u32)
+        let n: UiNode = tco.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

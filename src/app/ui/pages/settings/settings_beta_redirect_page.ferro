@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsBetaRedirectPage (/settings/beta -> /settings/labs, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsBetaRedirectPage { pub target: str }
+@noinline pub fn SettingsBetaRedirectPage.new() -> SettingsBetaRedirectPage { SettingsBetaRedirectPage { target: "/settings/labs" } }
+
+impl UiPage for SettingsBetaRedirectPage {
+    fn page_id(self) -> str { "settings-beta-redirect" }
+    fn page_title(self) -> str { "Labs Redirect" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Labs Redirect").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_beta_r", "Redirecting to Labs", SettingsScope.All)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

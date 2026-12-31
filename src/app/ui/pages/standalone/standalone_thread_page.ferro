@@ -1,0 +1,22 @@
+// Ferro AI Studio — StandaloneThreadPage (/threads/$environmentId/$threadId, Tier 5 Page).
+namespace studio.ui;
+
+pub struct StandaloneThreadPage { pub title: str, pub window_count: u32 }
+@noinline pub fn StandaloneThreadPage.new(title: str, window_count: u32) -> StandaloneThreadPage {
+    StandaloneThreadPage { title: title, window_count: window_count }
+}
+
+impl UiPage for StandaloneThreadPage {
+    fn page_id(self) -> str { "standalone-thread" }
+    fn page_title(self) -> str { self.title }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let wc: u32 = if self.window_count > 0u32 { self.window_count } else { 1u32 }
+        let sh: AppShellTemplate = match MultiWindowHostTemplate.new(self.title, wc).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let tl: TurnLedger = TurnLedger.new("pg_st_tl", self.title)
+        let n: UiNode = tl.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

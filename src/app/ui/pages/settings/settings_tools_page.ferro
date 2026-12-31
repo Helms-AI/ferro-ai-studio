@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsToolsPage (/settings/tools, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsToolsPage { pub scope: SettingsScope }
+@noinline pub fn SettingsToolsPage.new(scope: SettingsScope) -> SettingsToolsPage { SettingsToolsPage { scope: scope } }
+
+impl UiPage for SettingsToolsPage {
+    fn page_id(self) -> str { "settings-tools" }
+    fn page_title(self) -> str { "MCP Tools" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("MCP Tools").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_tools", "MCP Servers & Tools", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

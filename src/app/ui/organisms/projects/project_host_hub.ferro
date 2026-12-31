@@ -1,0 +1,85 @@
+// Ferro AI Studio — ProjectHostHub Domain Organism (organisms/projects, Audit C114).
+// Generic @ferro/project-host@1 hub (initial default: GitHub + Northstar) with single primary CTA.
+namespace studio.ui;
+
+pub struct ProjectHostHub {
+    pub base: ControlBase,
+    pub repo_slug: str,
+    pub default_branch: str,
+    pub open_issues: u32,
+    pub quota_pct: u32,
+}
+
+@noinline
+pub fn ProjectHostHub.new(
+    id: str,
+    repo_slug: str,
+    default_branch: str,
+    open_issues: u32,
+    quota_pct: u32,
+) -> ProjectHostHub {
+    ProjectHostHub {
+        base: ControlBase.default(id),
+        repo_slug: repo_slug,
+        default_branch: default_branch,
+        open_issues: open_issues,
+        quota_pct: quota_pct,
+    }
+}
+
+@noinline
+priv fn phh_render_html(mut x: ProjectHostHub, t: ThemeTokens) -> str {
+    let ntb: NestedTabBar = NestedTabBar.new("phh_tabs", false)
+    ntb.tabs.push(NestedTabItem { id: "ov", label: "Overview", count: 1u32, active: true })
+    ntb.tabs.push(NestedTabItem { id: "br", label: "Branches", count: 2u32, active: false })
+    ntb.tabs.push(NestedTabItem { id: "ci", label: "Actions", count: 3u32, active: false })
+    ntb.tabs.push(NestedTabItem { id: "is", label: "Issues", count: x.open_issues, active: false })
+    let qbg: QuotaBurnGauge = QuotaBurnGauge.new("phh_quota", "CI Quota", "Active", x.quota_pct, 65u32)
+    let lk: ZoneLockIndicator = ZoneLockIndicator.new("phh_lk", "Protected default branch", "pr")
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-project-host-hub", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\"><span>"); push_html_esc(mut out, x.repo_slug)
+    out.push(" · "); push_html_esc(mut out, x.default_branch); out.push("</span>")
+    out.push("<button type=\"button\" class=\"ui-btn ui-btn-primary\" data-action=\"project.new_worktree\" style=\"background:")
+    push_rgb_hex(mut out, t.accent); out.push(";color:"); push_rgb_hex(mut out, t.accent_fg)
+    out.push("\">New Worktree</button></header>")
+    out.push(ntb.render_html(t)); out.push(qbg.render_html(t)); out.push(lk.render_html(t))
+    out.push("</section>")
+    out
+}
+
+impl ProjectHostHub {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ProjectHostHub = self; phh_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push("PROJECT HUB · "); out.push(self.repo_slug)
+        out.push(" ("); out.push(self.default_branch); out.push(") issues=")
+        out.push_u64(self.open_issues.to_u64()); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: ProjectHostHub = self
+        let out: str = "{\"kind\":\"project_host_hub\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "repo_slug", x.repo_slug); ir_kv(mut out, "default_branch", x.default_branch)
+        ir_ku(mut out, "open_issues", x.open_issues.to_u64()); ir_ku(mut out, "quota_pct", x.quota_pct.to_u64())
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
+        let v: UiAuditVisitor = UiAuditVisitor.new()
+        if self.repo_slug.len() == 0u64 { v.push_violation("C114", self.base.id, "ProjectHostHub requires repo_slug") }
+        v.violations
+    }
+}
+
+impl CustomControl for ProjectHostHub {
+    fn control_kind(self) -> str { "project_host_hub" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: ProjectHostHub = self
+        UiNode.Custom { kind: "project_host_hub", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: phh_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

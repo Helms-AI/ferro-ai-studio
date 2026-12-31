@@ -1,0 +1,85 @@
+// Ferro AI Studio — ApprovalQueueDock Domain Molecule (molecules/thread, Audit C103).
+// Single-row gate approval bar with StateGlyph, MiddleTruncatePath, quiet Deny, and single Primary Approve once CTA.
+namespace studio.ui;
+
+pub struct ApprovalQueueDock {
+    pub base: ControlBase,
+    pub target_path: str,
+    pub approve_label: str,
+    pub deny_label: str,
+    pub protected_lock: bool,
+}
+
+@noinline
+pub fn ApprovalQueueDock.new(
+    id: str,
+    target_path: str,
+    approve_label: str,
+    deny_label: str,
+    protected_lock: bool,
+) -> ApprovalQueueDock {
+    ApprovalQueueDock {
+        base: ControlBase.default(id),
+        target_path: target_path,
+        approve_label: approve_label,
+        deny_label: deny_label,
+        protected_lock: protected_lock,
+    }
+}
+
+@noinline
+priv fn aqd_render_html(mut x: ApprovalQueueDock, t: ThemeTokens) -> str {
+    let sg: StateGlyph = StateGlyph.new("aqd_sg", StateGlyphKind.Wait, "Gate")
+    let mtp: MiddleTruncatePath = MiddleTruncatePath.new("aqd_path", x.target_path, 40u32)
+    let out: str = ""
+    emit_control_base_open(mut out, "div", "ui-approval-queue-dock", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_elevated)
+    out.push(";border-top:1px solid "); push_rgb_hex(mut out, t.border_strong)
+    out.push("\">"); out.push(sg.render_html(t)); out.push(mtp.render_html(t))
+    if x.protected_lock {
+        let lk: ZoneLockIndicator = ZoneLockIndicator.new("aqd_lk", "Protected policy gate", "approve-once")
+        out.push(lk.render_html(t))
+    }
+    out.push("<button type=\"button\" class=\"ui-btn ui-btn-secondary\" data-action=\"gate.deny\">")
+    push_html_esc(mut out, x.deny_label)
+    out.push("</button><button type=\"button\" class=\"ui-btn ui-btn-primary\" data-action=\"gate.approve_once\" style=\"background:")
+    push_rgb_hex(mut out, t.accent); out.push(";color:"); push_rgb_hex(mut out, t.accent_fg)
+    out.push("\">"); push_html_esc(mut out, x.approve_label); out.push("</button></div>")
+    out
+}
+
+impl ApprovalQueueDock {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ApprovalQueueDock = self; aqd_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.warning); out.push("◆ GATE "); push_ansi_fg(mut out, t.text_primary)
+        out.push(self.target_path); out.push(" ["); out.push(self.deny_label); out.push("] [")
+        out.push(self.approve_label); out.push("]"); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: ApprovalQueueDock = self
+        let out: str = "{\"kind\":\"approval_queue_dock\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "target_path", x.target_path); ir_kv(mut out, "approve_label", x.approve_label)
+        ir_kv(mut out, "deny_label", x.deny_label); ir_kb(mut out, "protected_lock", x.protected_lock)
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
+        let v: UiAuditVisitor = UiAuditVisitor.new()
+        if self.approve_label.len() == 0u64 || self.deny_label.len() == 0u64 {
+            v.push_violation("C103", self.base.id, "ApprovalQueueDock requires approve and deny labels")
+        }
+        v.violations
+    }
+}
+
+impl CustomControl for ApprovalQueueDock {
+    fn control_kind(self) -> str { "approval_queue_dock" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: ApprovalQueueDock = self
+        UiNode.Custom { kind: "approval_queue_dock", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: aqd_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

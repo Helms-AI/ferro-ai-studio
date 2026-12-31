@@ -1,7 +1,7 @@
 # Ferro AI Studio — Atomic Design Decomposition & 5-Layer UI Architecture Map
 
 > **Verified Read-Only Baseline:** `Helms-AI/ferro-ui` `v0.4.0` (`/Users/ryan/GitHub/helms-ai/ferro-ui`)
-> **Coordinated Target Stack:** `Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.1.0`) → peer `Helms-AI/ferro-ui` (`v0.5.0`) & `Helms-AI/ferro-charts` (`v0.5.0`) → `Helms-AI/ferro-ai-studio` (`src/app/ui/`), enforced by `Helms-AI/ferro-workflows@v1.2.0` (`atomic-guard: true`) & locked `ferro-hub` rule `rules/stacks/atomic-ui-architecture.md`.
+> **Coordinated Target Stack:** `Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.2.0+`, `v0.3.0` on `main`) → peer `Helms-AI/ferro-ui` (`v0.5.0`) & `Helms-AI/ferro-charts` (`v0.5.0`) → `Helms-AI/ferro-ai-studio` (`src/app/ui/`), enforced by `Helms-AI/ferro-workflows@v1.2.0` (`atomic-guard: true`, `ferro-architect audit-atomic --json .`) & locked `ferro-hub` rule `rules/stacks/atomic-ui-architecture.md`.
 > **Cross-Repo Handoff:** [`docs/HANDOFF-ATOMIC-UI.md`](HANDOFF-ATOMIC-UI.md) | **Coordinator Plan:** [`ferro_atomic_ui_architecture_plan.md`](file:///Users/ryan/.gemini/antigravity/brain/777065e1-fa4a-4c19-94dd-511ee92a0e32/ferro_atomic_ui_architecture_plan.md)
 > **Related:** [`docs/DESIGN-VISION-V2.md`](DESIGN-VISION-V2.md), [`docs/DESIGN-VISION-V3.md`](DESIGN-VISION-V3.md), [`docs/DESIGN-VISION-V4.md`](DESIGN-VISION-V4.md), [`docs/prd/06-desktop-web-and-tui-ui.md`](prd/06-desktop-web-and-tui-ui.md)
 
@@ -14,7 +14,7 @@ Read-only inspection of `Helms-AI/ferro-ui` (`v0.4.0`) confirmed:
 - Atomic Design already exists natively in pure Ferro (`0` React, `0` Node, `0` vtables) across `18` core `UiNode` primitives and `235` `CustomControl` implementations.
 - **Theme engine status:** Currently built directly into `ferro-ui` core (`src/ui/theme.ferro`, `themes.ferro`, `theme_tck.ferro`). No standalone theme repository exists yet, `ferro-designer/src/design_system.ferro` duplicates `Rgb`/WCAG/palettes, and several bundled atoms (such as `SegmentedControl`) currently ignore `_t: ThemeTokens`.
 - **Bundling gap:** `v0.4.0` bundles multiple controls per `.ferro` file (`controls/ds_atoms.ferro`, `controls/nav_overlays.ferro`, `containers/layout_milestone_*.ferro`).
-- **Coordinated `v0.5.0` target:** Session `777065e1` extracts **`Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.1.0`)**, decomposes `ferro-ui` (`v0.5.0`) and `ferro-charts` (`v0.5.0`) into **strictly 1 component = 1 `.ferro` file**, adds `AtomThemeOverride` on `ControlBase`, and enforces zero-cycle layering + 1-file-per-component mechanically via `scripts/atomic-arch-guard.mjs`.
+- **Coordinated `v0.5.0` target:** Session `777065e1` extracted **`Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.2.0+`, `v0.3.0` on `main`)**, decomposed `ferro-ui` (`v0.5.0`) and `ferro-charts` (`v0.5.0`) into **strictly 1 component = 1 `.ferro` file**, added `AtomThemeOverride` on `ControlBase`, and enforced zero-cycle layering + 1-file-per-component mechanically via pure-Ferro `ferro-architect audit-atomic --json .` (`ferro-plugger v0.5.0`).
 - **Strict DAG:** `core/` → `atoms/` → `molecules/` → `organisms/` → `templates/` → `pages/`. Peer packages (`ferro-ui`, `ferro-charts`) never import each other; Layer 3 (`ferro-ai-studio`) mounts charts into `ferro-ui` named slots (`dashboard.chart`, `center.main`, `inspector.extra`, `analytics.grid`).
 - **Zero-duplication rule:** Every Studio component composes shared Layer 0/1 primitives first; only Studio domain components live in `src/app/ui/`.
 
@@ -157,9 +157,9 @@ Every atom carries `ControlBase` with `pub theme: AtomThemeOverride` and reads `
 
 | Upstream Coordinator (`777065e1`, Phases 0–5) | `Helms-AI/ferro-ai-studio` (`src/app/ui/`, After Release) |
 | :--- | :--- |
-| `ferro-workflows@v1.2.0` (`deps:`, `atomic-guard: true`, `atomic-arch-guard.mjs`) + locked `ferro-hub` rule `atomic-ui-architecture.md` | Sync `ferro-hub`, wire `workspace.ferro` / CI `deps:`, enforce `atomic-guard: true` |
-| `ferro-theme@v0.1.0` (`@ferro/theme@2`: `bg_rail`, `border_row`, `reason`/`reason_soft`, 5 Tier-3 atom structs, `ferro-light` `#475569` AA fix) | Consume `@ferro/theme@2` via `AtomThemeOverride` across every Layer-3 component |
+| `ferro-workflows@v1.2.0` (`deps:`, `atomic-guard: true`, `ferro-architect audit-atomic --json .`) + locked `ferro-hub` rule `atomic-ui-architecture.md` | Sync `ferro-hub`, wire `workspace.ferro` / CI `deps:`, enforce `atomic-guard: true` |
+| `ferro-theme@v0.2.0` (`v0.3.0` on `main`, `@ferro/theme@2`: `bg_rail`, `border_row`, `reason`/`reason_soft`, 5 Tier-3 atom structs, `ferro-light` `#475569` AA fix) | Consume `@ferro/theme@2` via `AtomThemeOverride` across every Layer-3 component |
 | `ferro-ui@v0.5.0` (10 Precision Atoms, 7 Generic Molecules, `DockablePanelContainer`, `CockpitHostTemplate`, `MultiWindowHostTemplate`) | Fill in 5 domain molecules, 10 domain organisms, 5 Studio templates, and 47 route pages (1 `.ferro` file each) |
-| `ferro-charts@v0.5.0` (1-file chart atoms/molecules/organisms on `ferro-theme@v0.1.0`) | Mount charts strictly via named `ExtensionRegistry` slots (zero peer cycle) |
+| `ferro-charts@v0.5.0` (1-file chart atoms/molecules/organisms on `ferro-theme@v0.2.0`) | Mount charts strictly via named `ExtensionRegistry` slots (zero peer cycle) |
 
 > **Governance Rule:** Never edit sibling `Helms-AI/ferro*` repositories from `ferro-ai-studio`. Coordinate upstream changes exclusively via [`docs/HANDOFF-ATOMIC-UI.md`](HANDOFF-ATOMIC-UI.md) and `agent-bus` room `ferro-atomic-ui`.

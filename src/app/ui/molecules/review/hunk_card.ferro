@@ -1,0 +1,73 @@
+// Ferro AI Studio — HunkCard Domain Molecule (molecules/review).
+// Review hunk header composing MiddleTruncatePath, MonoDiffStat, HunkCell, and quiet actions.
+namespace studio.ui;
+
+pub struct HunkCard {
+    pub base: ControlBase,
+    pub path: str,
+    pub added: u32,
+    pub removed: u32,
+    pub status: HunkStatus,
+}
+
+@noinline
+pub fn HunkCard.new(id: str, path: str, added: u32, removed: u32, status: HunkStatus) -> HunkCard {
+    HunkCard {
+        base: ControlBase.default(id),
+        path: path,
+        added: added,
+        removed: removed,
+        status: status,
+    }
+}
+
+@noinline
+priv fn hc_render_html(mut x: HunkCard, t: ThemeTokens) -> str {
+    let mtp: MiddleTruncatePath = MiddleTruncatePath.new("hc_path", x.path, 40u32)
+    let ds: MonoDiffStat = MonoDiffStat.new("hc_stat", x.added, x.removed)
+    let cell: HunkCell = HunkCell.new("hc_cell", 0u32, x.status)
+    let out: str = ""
+    emit_control_base_open(mut out, "article", "ui-hunk-card", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-hc-hdr\">"); out.push(cell.render_html(t))
+    out.push(mtp.render_html(t)); out.push(ds.render_html(t))
+    out.push("</header><footer class=\"ui-hc-acts\">")
+    out.push("<button type=\"button\" class=\"ui-btn ui-btn-ghost\" data-action=\"hunk.defer\">Defer</button>")
+    out.push("<button type=\"button\" class=\"ui-btn ui-btn-secondary\" data-action=\"hunk.review\">Mark reviewed</button>")
+    out.push("</footer></article>")
+    out
+}
+
+impl HunkCard {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: HunkCard = self; hc_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push(middle_truncate_str(self.path, 36u32))
+        out.push(" +"); out.push_u64(self.added.to_u64()); out.push(" −"); out.push_u64(self.removed.to_u64())
+        push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: HunkCard = self
+        let out: str = "{\"kind\":\"hunk_card\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "path", x.path); ir_ku(mut out, "added", x.added.to_u64()); ir_ku(mut out, "removed", x.removed.to_u64())
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
+        let v: UiAuditVisitor = UiAuditVisitor.new()
+        if self.path.len() == 0u64 { v.push_violation("A003", self.base.id, "HunkCard missing file path") }
+        v.violations
+    }
+}
+
+impl CustomControl for HunkCard {
+    fn control_kind(self) -> str { "hunk_card" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: HunkCard = self
+        UiNode.Custom { kind: "hunk_card", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: hc_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}
