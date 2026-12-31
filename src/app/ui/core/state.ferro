@@ -53,6 +53,13 @@ pub struct StudioState {
     pub pending_gates: u32,
     pub context_used_pct: u32,
     pub quota_used_pct: u32,
+    pub theme_id: str,
+    pub dock_locked: bool,
+    pub dock_zone: str,
+    pub last_notice: str,
+    pub reviewed_hunks: u32,
+    pub total_hunks: u32,
+    pub palette_open: bool,
 }
 
 @noinline
@@ -60,7 +67,7 @@ pub fn StudioState.default() -> StudioState {
     StudioState {
         active_route: RouteId.Home,
         project_key: "Helms-AI/ferro-ai-studio",
-        branch: "feat/layer3-atomic-ui",
+        branch: "feat/interactive-preview-shell",
         cockpit_mode: CockpitOverlayMode.MidCentered,
         active_provider: "Claude",
         active_model: "Fable 5.2",
@@ -72,6 +79,13 @@ pub fn StudioState.default() -> StudioState {
         pending_gates: 1u32,
         context_used_pct: 58u32,
         quota_used_pct: 42u32,
+        theme_id: "ferro",
+        dock_locked: false,
+        dock_zone: "right",
+        last_notice: "",
+        reviewed_hunks: 1u32,
+        total_hunks: 5u32,
+        palette_open: false,
     }
 }
 

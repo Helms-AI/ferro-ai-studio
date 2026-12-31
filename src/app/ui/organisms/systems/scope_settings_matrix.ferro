@@ -27,6 +27,13 @@ priv fn ssm_render_html(mut x: ScopeSettingsMatrix, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn ssm_audit_control(c: ScopeSettingsMatrix) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("A003", c.base.id, "ScopeSettingsMatrix requires title") }
+    v.violations
+}
+
 impl ScopeSettingsMatrix {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ScopeSettingsMatrix = self; ssm_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -41,17 +48,13 @@ impl ScopeSettingsMatrix {
         ir_kv(mut out, "title", x.title); ir_kv(mut out, "scope", settings_scope_label(x.scope))
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.title.len() == 0u64 { v.push_violation("A003", self.base.id, "ScopeSettingsMatrix requires title") }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { ssm_audit_control(self) }
 }
 
 impl CustomControl for ScopeSettingsMatrix {
     fn control_kind(self) -> str { "scope_settings_matrix" }
     fn slot_name(self) -> str { "center.main" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { ssm_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: ScopeSettingsMatrix = self
         UiNode.Custom { kind: "scope_settings_matrix", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: ssm_render_html(mut x, t), fallback_text: x.render_tui(t) }

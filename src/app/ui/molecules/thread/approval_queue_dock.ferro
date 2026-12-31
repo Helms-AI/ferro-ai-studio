@@ -49,6 +49,15 @@ priv fn aqd_render_html(mut x: ApprovalQueueDock, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn aqd_audit_control(c: ApprovalQueueDock) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.approve_label.len() == 0u64 || c.deny_label.len() == 0u64 {
+        v.push_violation("C103", c.base.id, "ApprovalQueueDock requires approve and deny labels")
+    }
+    v.violations
+}
+
 impl ApprovalQueueDock {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ApprovalQueueDock = self; aqd_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -65,19 +74,13 @@ impl ApprovalQueueDock {
         ir_kv(mut out, "deny_label", x.deny_label); ir_kb(mut out, "protected_lock", x.protected_lock)
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.approve_label.len() == 0u64 || self.deny_label.len() == 0u64 {
-            v.push_violation("C103", self.base.id, "ApprovalQueueDock requires approve and deny labels")
-        }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { aqd_audit_control(self) }
 }
 
 impl CustomControl for ApprovalQueueDock {
     fn control_kind(self) -> str { "approval_queue_dock" }
     fn slot_name(self) -> str { "center.main" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { aqd_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: ApprovalQueueDock = self
         UiNode.Custom { kind: "approval_queue_dock", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: aqd_render_html(mut x, t), fallback_text: x.render_tui(t) }

@@ -1,0 +1,89 @@
+// Ferro AI Studio — Pure-Ferro Preview & Control-Plane CLI Entrypoint.
+namespace studio.cli;
+
+@noinline
+priv fn cli_arg(i: u64) -> str { std.sys.Env.raw_arg(i) }
+
+@noinline
+priv fn cli_parse_port(s: str, fallback: u16) -> u16 {
+    let t: str = s.trim()
+    if t.len() == 0u64 { return fallback }
+    let acc: u64 = 0u64
+    let i: u64 = 0u64
+    while i < t.len() {
+        let b: u8 = t.byte(i)
+        if b >= 48u8 && b <= 57u8 {
+            acc = acc * 10u64 + (b - 48u8).to_u64()
+            i = i + 1u64
+        } else { break }
+    }
+    if acc == 0u64 || acc > 65535u64 { fallback } else { acc.to_u16() }
+}
+
+@noinline
+pub fn main() -> u8 {
+    let argc: u64 = std.sys.Env.raw_argc()
+    let cmd: str = if argc > 1u64 { cli_arg(1u64) } else { "serve" }
+    let port: u16 = 4180u16
+    let theme_id: str = "ferro"
+    let route_s: str = "/"
+    let json_mode: bool = false
+
+    let i: u64 = 1u64
+    while i < argc {
+        let a: str = cli_arg(i)
+        if a == "--port" && i + 1u64 < argc { port = cli_parse_port(cli_arg(i + 1u64), 4180u16); i = i + 2u64 }
+        else if a == "--theme" && i + 1u64 < argc { theme_id = cli_arg(i + 1u64); i = i + 2u64 }
+        else if a == "--route" && i + 1u64 < argc { route_s = cli_arg(i + 1u64); i = i + 2u64 }
+        else if a == "--json" { json_mode = true; i = i + 1u64 }
+        else { i = i + 1u64 }
+    }
+
+    if cmd == "--version" || cmd == "-V" {
+        let msg: str = studio_product_name()
+        msg.push(" "); msg.push(studio_version()); msg.push("\n")
+        std.sys.Stdio.write_out(msg)
+        return 0u8
+    }
+    if cmd == "--help" || cmd == "-h" {
+        std.sys.Stdio.write_out("ferro-ai-studio <serve|--html|--tui|status|--version>\n  serve [--port 4180] [--theme ferro]\n  --html [--route /] [--theme ferro]\n  --tui [--route /] [--theme ferro]\n  status [--json]\n")
+        return 0u8
+    }
+
+    let state: StudioState = StudioState.default()
+    state.theme_id = theme_id
+    state.active_route = canonical_route(route_from_path(route_s))
+    let backend: MockStudioProvider = MockStudioProvider.seeded()
+
+    if cmd == "status" {
+        if json_mode {
+            let out: str = studio_status_json(state, backend)
+            out.push("\n")
+            std.sys.Stdio.write_out(out)
+        } else {
+            let out: str = studio_product_name()
+            out.push(" "); out.push(studio_version()); out.push(" (47 routes, provider="); out.push(backend.provider_id()); out.push(")\n")
+            std.sys.Stdio.write_out(out)
+        }
+        return 0u8
+    }
+    if cmd == "--html" {
+        std.sys.Stdio.write_out(render_interactive_studio_html(state, backend))
+        return 0u8
+    }
+    if cmd == "--tui" {
+        let theme: FerroTheme = FerroTheme.new()
+        let density: CompactDensity = CompactDensity.new()
+        let tui_r: TuiAnsiRenderer = TuiAnsiRenderer.new()
+        return match render_studio_route(state.active_route, state, theme, density, tui_r) {
+            .Ok(res) => { std.sys.Stdio.write_out(res.rendered); 0u8 },
+            .Err(e) => { std.sys.Stdio.write_err(e); std.sys.Stdio.write_err("\n"); 1u8 },
+        }
+    }
+    if cmd == "serve" {
+        return run_studio_http_server(port, theme_id)
+    }
+
+    std.sys.Stdio.write_err("ferro-ai-studio: unknown command\n")
+    1u8
+}

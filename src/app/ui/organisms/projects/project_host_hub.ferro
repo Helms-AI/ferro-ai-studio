@@ -51,6 +51,13 @@ priv fn phh_render_html(mut x: ProjectHostHub, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn phh_audit_control(c: ProjectHostHub) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.repo_slug.len() == 0u64 { v.push_violation("C114", c.base.id, "ProjectHostHub requires repo_slug") }
+    v.violations
+}
+
 impl ProjectHostHub {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ProjectHostHub = self; phh_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -67,17 +74,13 @@ impl ProjectHostHub {
         ir_ku(mut out, "open_issues", x.open_issues.to_u64()); ir_ku(mut out, "quota_pct", x.quota_pct.to_u64())
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.repo_slug.len() == 0u64 { v.push_violation("C114", self.base.id, "ProjectHostHub requires repo_slug") }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { phh_audit_control(self) }
 }
 
 impl CustomControl for ProjectHostHub {
     fn control_kind(self) -> str { "project_host_hub" }
     fn slot_name(self) -> str { "center.main" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { phh_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: ProjectHostHub = self
         UiNode.Custom { kind: "project_host_hub", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: phh_render_html(mut x, t), fallback_text: x.render_tui(t) }

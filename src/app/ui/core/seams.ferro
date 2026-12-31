@@ -1,0 +1,447 @@
+// Ferro AI Studio — Zero-Vtable Backend Seam, Initial Mock Provider & MVU Action Dispatcher.
+// Swapping MockStudioProvider for Wave 0-3 SQLite/Git/GitHub/ACP/PTY providers keeps UI unchanged.
+namespace studio.ui;
+
+pub struct LedgerEntry {
+    pub timestamp: str,
+    pub kind_label: str,
+    pub summary: str,
+    pub added: u32,
+    pub removed: u32,
+    pub state: StateGlyphKind,
+}
+
+pub struct ReviewHunkItem {
+    pub path: str,
+    pub added: u32,
+    pub removed: u32,
+    pub status: HunkStatus,
+    pub summary: str,
+}
+
+pub struct WorktreeItem {
+    pub branch: str,
+    pub path: str,
+    pub added: u32,
+    pub removed: u32,
+    pub state: StateGlyphKind,
+}
+
+pub struct AgentLaneItem {
+    pub name: str,
+    pub provider: str,
+    pub task: str,
+    pub pct: u32,
+    pub state: StateGlyphKind,
+}
+
+pub struct PendingGateItem {
+    pub id: str,
+    pub target_path: str,
+    pub summary: str,
+    pub protected_lock: bool,
+}
+
+pub struct ProjectRepoSummary {
+    pub repo_slug: str,
+    pub default_branch: str,
+    pub open_prs: u32,
+    pub open_issues: u32,
+    pub ci_status: str,
+    pub quota_pct: u32,
+}
+
+pub struct StudioSnapshot {
+    pub ledger: Vec<LedgerEntry>,
+    pub hunks: Vec<ReviewHunkItem>,
+    pub worktrees: Vec<WorktreeItem>,
+    pub lanes: Vec<AgentLaneItem>,
+    pub pending_gates: Vec<PendingGateItem>,
+    pub project: ProjectRepoSummary,
+    pub eval_samples: Vec<i64>,
+}
+
+// Zero-vtable backend contract replaced by live Wave 0-3 providers later.
+pub trait StudioBackendSeam {
+    fn provider_id(self) -> str
+    fn snapshot(self) -> StudioSnapshot
+    fn submit_prompt(mut self, text: str) -> str
+    fn resolve_gate(mut self, approve: bool) -> bool
+    fn mark_hunk(mut self, reviewed: bool) -> u32
+    fn create_worktree(mut self, name: str) -> str
+}
+
+pub struct MockStudioProvider {
+    pub ledger: Vec<LedgerEntry>,
+    pub hunks: Vec<ReviewHunkItem>,
+    pub worktrees: Vec<WorktreeItem>,
+    pub lanes: Vec<AgentLaneItem>,
+    pub pending_gates: Vec<PendingGateItem>,
+    pub project: ProjectRepoSummary,
+    pub eval_samples: Vec<i64>,
+    pub turn_seq: u32,
+}
+
+@noinline
+pub fn MockStudioProvider.seeded() -> MockStudioProvider {
+    let ledger: Vec<LedgerEntry> = Vec.new()
+    ledger.push(LedgerEntry { timestamp: "10:01:12", kind_label: "BOOT", summary: "package.ferro loaded 71 components", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "10:01:44", kind_label: "READ", summary: "src/app/ui/core/routes.ferro", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "10:02:09", kind_label: "DIFF", summary: "src/app/ui/router/app_router.ferro", added: 42u32, removed: 7u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "10:02:31", kind_label: "TEST", summary: "ferro test . (9 passed, 0 failed)", added: 18u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "10:03:05", kind_label: "GATE", summary: "Awaiting approval for providers/macos/pty_ffi.ferro", added: 24u32, removed: 2u32, state: StateGlyphKind.Wait })
+
+    let hunks: Vec<ReviewHunkItem> = Vec.new()
+    hunks.push(ReviewHunkItem { path: "src/app/ui/core/routes.ferro", added: 22u32, removed: 0u32, status: HunkStatus.Pass, summary: "47 typed routes + 3 canonical redirects" })
+    hunks.push(ReviewHunkItem { path: "src/app/ui/core/seams.ferro", added: 48u32, removed: 4u32, status: HunkStatus.Current, summary: "Zero-vtable StudioBackendSeam contract" })
+    hunks.push(ReviewHunkItem { path: "src/app/ui/server/preview_server.ferro", added: 64u32, removed: 0u32, status: HunkStatus.Pending, summary: "Interactive HTTP + bridge preview host" })
+    hunks.push(ReviewHunkItem { path: "src/app/ui/core/studio_css.ferro", added: 38u32, removed: 0u32, status: HunkStatus.Pending, summary: "Token-driven anodized CSS ladder" })
+    hunks.push(ReviewHunkItem { path: "src/app/cli/main.ferro", added: 19u32, removed: 0u32, status: HunkStatus.Deferred, summary: "serve / --html / --tui / status verbs" })
+
+    let worktrees: Vec<WorktreeItem> = Vec.new()
+    worktrees.push(WorktreeItem { branch: "feat/interactive-preview-shell", path: "~/.worktrees/ferro-ai-studio/preview-shell", added: 191u32, removed: 4u32, state: StateGlyphKind.Run })
+    worktrees.push(WorktreeItem { branch: "develop", path: "~/GitHub/helms-ai/ferro-ai-studio", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    worktrees.push(WorktreeItem { branch: "wp-01/core-contracts", path: "~/.worktrees/ferro-ai-studio/wp-01-contracts", added: 0u32, removed: 0u32, state: StateGlyphKind.Queue })
+
+    let lanes: Vec<AgentLaneItem> = Vec.new()
+    lanes.push(AgentLaneItem { name: "ui-shell", provider: "Claude", task: "Live preview server + bridge", pct: 82u32, state: StateGlyphKind.Run })
+    lanes.push(AgentLaneItem { name: "audit-gate", provider: "Codex", task: "ferro-architect AT001-AT004", pct: 100u32, state: StateGlyphKind.Pass })
+    lanes.push(AgentLaneItem { name: "wp-01-prep", provider: "Claude", task: "Branded IDs & 9-stage pipeline", pct: 18u32, state: StateGlyphKind.Queue })
+    lanes.push(AgentLaneItem { name: "ffi-review", provider: "Codex", task: "macOS PTY approval gate", pct: 60u32, state: StateGlyphKind.Wait })
+
+    let gates: Vec<PendingGateItem> = Vec.new()
+    gates.push(PendingGateItem { id: "gate_pty_01", target_path: "providers/macos/pty_ffi.ferro", summary: "Allow scoped PTY helper shim", protected_lock: true })
+
+    let eval_samples: Vec<i64> = Vec.new()
+    eval_samples.push(84i64)
+    eval_samples.push(88i64)
+    eval_samples.push(91i64)
+    eval_samples.push(94i64)
+    eval_samples.push(96i64)
+
+    MockStudioProvider {
+        ledger: ledger,
+        hunks: hunks,
+        worktrees: worktrees,
+        lanes: lanes,
+        pending_gates: gates,
+        project: ProjectRepoSummary {
+            repo_slug: "Helms-AI/ferro-ai-studio",
+            default_branch: "develop",
+            open_prs: 1u32,
+            open_issues: 26u32,
+            ci_status: "2/2 Passing",
+            quota_pct: 42u32,
+        },
+        eval_samples: eval_samples,
+        turn_seq: 6u32,
+    }
+}
+
+@noinline
+priv fn mock_next_ts(seq: u32) -> str {
+    let s: str = "10:0"
+    let mins: u32 = 3u32 + (seq / 6u32)
+    let secs: u32 = (seq * 9u32) % 60u32
+    s.push_u64(mins.to_u64())
+    s.push(":")
+    if secs < 10u32 { s.push("0") }
+    s.push_u64(secs.to_u64())
+    s
+}
+
+impl StudioBackendSeam for MockStudioProvider {
+    fn provider_id(self) -> str { "mock-studio-default" }
+
+    @noinline
+    fn snapshot(self) -> StudioSnapshot {
+        StudioSnapshot {
+            ledger: self.ledger,
+            hunks: self.hunks,
+            worktrees: self.worktrees,
+            lanes: self.lanes,
+            pending_gates: self.pending_gates,
+            project: self.project,
+            eval_samples: self.eval_samples,
+        }
+    }
+
+    @noinline
+    fn submit_prompt(mut self, text: str) -> str {
+        let trimmed: str = text.trim()
+        if trimmed.len() == 0u64 { return "Empty prompt ignored" }
+        self.turn_seq = self.turn_seq + 1u32
+        self.ledger.push(LedgerEntry {
+            timestamp: mock_next_ts(self.turn_seq),
+            kind_label: "CHAT",
+            summary: trimmed,
+            added: 0u32,
+            removed: 0u32,
+            state: StateGlyphKind.Run,
+        })
+        "Prompt queued on mock harness"
+    }
+
+    @noinline
+    fn resolve_gate(mut self, approve: bool) -> bool {
+        if self.pending_gates.len() == 0u64 { return false }
+        let g: PendingGateItem = self.pending_gates[0u64]
+        let remaining: Vec<PendingGateItem> = Vec.new()
+        let i: u64 = 1u64
+        while i < self.pending_gates.len() {
+            remaining.push(self.pending_gates[i])
+            i = i + 1u64
+        }
+        self.pending_gates = remaining
+        self.turn_seq = self.turn_seq + 1u32
+        let lbl: str = if approve { "PASS" } else { "DENY" }
+        let st: StateGlyphKind = if approve { StateGlyphKind.Pass } else { StateGlyphKind.Fail }
+        let msg: str = if approve { "Approved once: " } else { "Denied gate: " }
+        msg.push(g.target_path)
+        self.ledger.push(LedgerEntry {
+            timestamp: mock_next_ts(self.turn_seq),
+            kind_label: lbl,
+            summary: msg,
+            added: 0u32,
+            removed: 0u32,
+            state: st,
+        })
+        true
+    }
+
+    @noinline
+    fn mark_hunk(mut self, reviewed: bool) -> u32 {
+        let i: u64 = 0u64
+        let updated: bool = false
+        while i < self.hunks.len() {
+            let h: ReviewHunkItem = self.hunks[i]
+            let is_cur: bool = match h.status { .Current => true, _ => false }
+            if !updated && is_cur {
+                h.status = if reviewed { HunkStatus.Pass } else { HunkStatus.Deferred }
+                self.hunks[i] = h
+                updated = true
+            } else if updated && match h.status { .Pending => true, _ => false } {
+                h.status = HunkStatus.Current
+                self.hunks[i] = h
+                break
+            }
+            i = i + 1u64
+        }
+        let rev_count: u32 = 0u32
+        let j: u64 = 0u64
+        while j < self.hunks.len() {
+            if match self.hunks[j].status { .Pass => true, _ => false } {
+                rev_count = rev_count + 1u32
+            }
+            j = j + 1u64
+        }
+        rev_count
+    }
+
+    @noinline
+    fn create_worktree(mut self, name: str) -> str {
+        let slug: str = if name.trim().len() > 0u64 { name.trim() } else { "wp-new-task" }
+        let p: str = "~/.worktrees/ferro-ai-studio/"
+        p.push(slug)
+        self.worktrees.push(WorktreeItem {
+            branch: slug,
+            path: p,
+            added: 0u32,
+            removed: 0u32,
+            state: StateGlyphKind.Queue,
+        })
+        self.turn_seq = self.turn_seq + 1u32
+        let msg: str = "Created worktree "
+        msg.push(slug)
+        self.ledger.push(LedgerEntry {
+            timestamp: mock_next_ts(self.turn_seq),
+            kind_label: "GIT",
+            summary: msg,
+            added: 0u32,
+            removed: 0u32,
+            state: StateGlyphKind.Pass,
+        })
+        slug
+    }
+}
+
+@noinline
+pub fn dispatch_studio_action(
+    mut state: StudioState,
+    mut backend: MockStudioProvider,
+    action: str,
+    value: str,
+) {
+    if action == "deck.thread" {
+        state.active_route = RouteId.ActiveThread
+        state.palette_open = false
+        state.last_notice = "Switched to Thread deck"
+        return ()
+    }
+    if action == "deck.review" {
+        state.active_route = RouteId.PullRequests
+        state.palette_open = false
+        state.last_notice = "Switched to Review deck"
+        return ()
+    }
+    if action == "deck.fleet" {
+        state.active_route = RouteId.Home
+        state.palette_open = false
+        state.last_notice = "Switched to Fleet deck"
+        return ()
+    }
+    if action == "deck.projects" {
+        state.active_route = RouteId.ProjectOverview
+        state.palette_open = false
+        state.last_notice = "Switched to Projects deck"
+        return ()
+    }
+    if action == "deck.systems" {
+        state.active_route = RouteId.Usage
+        state.palette_open = false
+        state.last_notice = "Switched to Systems deck"
+        return ()
+    }
+    if action == "nav.route" {
+        state.active_route = canonical_route(route_from_path(value))
+        state.palette_open = false
+        state.last_notice = "Navigated"
+        return ()
+    }
+    if action == "cockpit.prompt" {
+        let res_msg: str = backend.submit_prompt(value)
+        if state.context_used_pct < 96u32 {
+            state.context_used_pct = state.context_used_pct + 2u32
+        }
+        state.last_notice = res_msg
+        return ()
+    }
+    if action == "gate.approve_once" {
+        if backend.resolve_gate(true) {
+            if state.pending_gates > 0u32 { state.pending_gates = state.pending_gates - 1u32 }
+            state.last_notice = "Approved gate once"
+        } else {
+            state.last_notice = "No pending gates"
+        }
+        return ()
+    }
+    if action == "gate.deny" {
+        if backend.resolve_gate(false) {
+            if state.pending_gates > 0u32 { state.pending_gates = state.pending_gates - 1u32 }
+            state.last_notice = "Denied pending gate"
+        } else {
+            state.last_notice = "No pending gates"
+        }
+        return ()
+    }
+    if action == "hunk.review" {
+        state.reviewed_hunks = backend.mark_hunk(true)
+        state.last_notice = "Marked hunk reviewed"
+        return ()
+    }
+    if action == "hunk.defer" {
+        state.reviewed_hunks = backend.mark_hunk(false)
+        state.last_notice = "Deferred hunk for follow-up"
+        return ()
+    }
+    if action == "project.new_worktree" {
+        let slug: str = backend.create_worktree(value)
+        state.last_notice = "Worktree ready: "
+        state.last_notice.push(slug)
+        return ()
+    }
+    if action == "cockpit.mode" {
+        if value == "fullscreen" { state.cockpit_mode = CockpitOverlayMode.FullScreen }
+        else if value == "mid-centered" { state.cockpit_mode = CockpitOverlayMode.MidCentered }
+        else if value == "docked" { state.cockpit_mode = CockpitOverlayMode.Docked }
+        else if value == "unpinned" { state.cockpit_mode = CockpitOverlayMode.Unpinned }
+        else if value == "minimized" { state.cockpit_mode = CockpitOverlayMode.Minimized }
+        state.last_notice = "Cockpit: "
+        state.last_notice.push(cockpit_mode_str(state.cockpit_mode))
+        return ()
+    }
+    if action == "cockpit.toggle" {
+        let cur: str = cockpit_mode_str(state.cockpit_mode)
+        if cur == "minimized" || cur == "unpinned" {
+            state.cockpit_mode = CockpitOverlayMode.MidCentered
+        } else {
+            state.cockpit_mode = CockpitOverlayMode.Minimized
+        }
+        state.last_notice = "Cockpit: "
+        state.last_notice.push(cockpit_mode_str(state.cockpit_mode))
+        return ()
+    }
+    if action == "dock.toggle_lock" {
+        state.dock_locked = !state.dock_locked
+        state.last_notice = if state.dock_locked { "Dock zone locked" } else { "Dock zone unlocked" }
+        return ()
+    }
+    if action == "dock.drop" {
+        if state.dock_locked {
+            state.last_notice = "Zone locked: unlock to move"
+            return ()
+        }
+        if value == "left" || value == "right" || value == "bottom" {
+            state.dock_zone = value
+            state.last_notice = "Docked panel to "
+            state.last_notice.push(value)
+        }
+        return ()
+    }
+    if action == "theme.select" {
+        if value == "ferro" || value == "ferro-light" || value == "obsidian" || value == "paper" || value == "cobalt" || value == "cobalt-light" || value == "high-contrast" {
+            state.theme_id = value
+            state.last_notice = "Theme: "
+            state.last_notice.push(value)
+        }
+        return ()
+    }
+    if action == "scope.select" {
+        if value == "all" { state.active_scope = SettingsScope.All }
+        else if value == "device" { state.active_scope = SettingsScope.Device }
+        else if value == "environment" { state.active_scope = SettingsScope.Environment }
+        else if value == "project" { state.active_scope = SettingsScope.Project }
+        else if value == "checkout" { state.active_scope = SettingsScope.Checkout }
+        state.last_notice = "Scope: "
+        state.last_notice.push(settings_scope_label(state.active_scope))
+        return ()
+    }
+    if action == "harness.effort" {
+        if value == "Low" || value == "Medium" || value == "High" || value == "Max" {
+            state.active_effort = value
+            state.last_notice = "Effort: "
+            state.last_notice.push(value)
+        }
+        return ()
+    }
+    if action == "palette.toggle" {
+        state.palette_open = !state.palette_open
+        return ()
+    }
+    if action == "palette.close" {
+        state.palette_open = false
+        return ()
+    }
+}
+
+@noinline
+pub fn studio_status_json(state: StudioState, backend: MockStudioProvider) -> str {
+    let meta: RouteMeta = route_meta(state.active_route)
+    let out: str = "{\"schema_version\":1,\"ok\":true,\"product\":\""
+    push_ui_json_esc(mut out, studio_product_name())
+    out.push("\",\"version\":\""); push_ui_json_esc(mut out, studio_version())
+    out.push("\",\"provider\":\""); push_ui_json_esc(mut out, backend.provider_id())
+    out.push("\",\"routes\":47,\"route\":\""); push_ui_json_esc(mut out, meta.path)
+    out.push("\",\"deck\":\""); push_ui_json_esc(mut out, deck_label(meta.deck))
+    out.push("\",\"theme\":\""); push_ui_json_esc(mut out, state.theme_id)
+    out.push("\",\"cockpit_mode\":\""); push_ui_json_esc(mut out, cockpit_mode_str(state.cockpit_mode))
+    out.push("\",\"dock_zone\":\""); push_ui_json_esc(mut out, state.dock_zone)
+    out.push("\",\"dock_locked\":"); out.push(if state.dock_locked { "true" } else { "false" })
+    out.push(",\"pending_gates\":"); out.push_u64(state.pending_gates.to_u64())
+    out.push(",\"reviewed_hunks\":"); out.push_u64(state.reviewed_hunks.to_u64())
+    out.push(",\"total_hunks\":"); out.push_u64(state.total_hunks.to_u64())
+    out.push(",\"context_used_pct\":"); out.push_u64(state.context_used_pct.to_u64())
+    out.push(",\"ledger_count\":"); out.push_u64(backend.ledger.len())
+    out.push("}")
+    out
+}

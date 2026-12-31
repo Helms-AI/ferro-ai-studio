@@ -28,6 +28,13 @@ priv fn rgr_render_html(mut x: ReviewGuideRail, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn rgr_audit_control(c: ReviewGuideRail) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("C107", c.base.id, "ReviewGuideRail requires title") }
+    v.violations
+}
+
 impl ReviewGuideRail {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ReviewGuideRail = self; rgr_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -42,17 +49,13 @@ impl ReviewGuideRail {
         ir_kv(mut out, "title", x.title); ir_ku(mut out, "step_count", x.step_count.to_u64())
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.title.len() == 0u64 { v.push_violation("C107", self.base.id, "ReviewGuideRail requires title") }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { rgr_audit_control(self) }
 }
 
 impl CustomControl for ReviewGuideRail {
     fn control_kind(self) -> str { "review_guide_rail" }
     fn slot_name(self) -> str { "sidebar.footer" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { rgr_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: ReviewGuideRail = self
         UiNode.Custom { kind: "review_guide_rail", id: x.base.id, slot: "sidebar.footer", props_json: x.render_ir_json(t), fallback_html: rgr_render_html(mut x, t), fallback_text: x.render_tui(t) }

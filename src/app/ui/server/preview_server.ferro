@@ -1,0 +1,570 @@
+// Ferro AI Studio — Interactive Pure-Ferro Preview Server & @ferro/ui-bridge@1 Host.
+// Serves all 47 routes, 5 decks, live Cockpit modes, dockable/lockable panels, and @ferro/charts@1.
+namespace studio.ui;
+
+@noinline
+priv fn ps_push_esc(mut out: str, s: str) {
+    push_html_esc(mut out, s)
+}
+
+@noinline
+priv fn ps_push_u32(mut out: str, v: u32) {
+    out.push_u64(v.to_u64())
+}
+
+@noinline
+priv fn ps_is_deck_active(cur: DeckKind, target: str) -> bool {
+    deck_label(cur) == target
+}
+
+@noinline
+priv fn ps_render_deck_btn(mut out: str, label: str, chord: str, action: str, active: bool) {
+    out.push("<button type=\"button\" class=\"st-deck-btn")
+    if active { out.push(" is-active") }
+    out.push("\" data-action=\""); out.push(action)
+    out.push("\">"); ps_push_esc(mut out, label)
+    out.push(" <span style=\"opacity:.65\">"); ps_push_esc(mut out, chord)
+    out.push("</span></button>")
+}
+
+@noinline
+priv fn ps_render_theme_option(mut out: str, id: str, label: str, cur: str) {
+    out.push("<option value=\""); out.push(id); out.push("\"")
+    if cur == id { out.push(" selected") }
+    out.push(">"); ps_push_esc(mut out, label); out.push("</option>")
+}
+
+@noinline
+priv fn ps_render_titlebar(mut out: str, state: StudioState, meta: RouteMeta) {
+    out.push("<header class=\"ui-studio-titlebar\">")
+    out.push("<div class=\"st-hdr-l\">")
+    out.push("<span class=\"st-brand\"><span class=\"st-brand-mark\">F</span>Ferro AI Studio</span>")
+    out.push("<nav class=\"st-deck-tabs\" aria-label=\"Primary decks\">")
+    ps_render_deck_btn(mut out, "Thread", "1", "deck.thread", ps_is_deck_active(meta.deck, "Thread"))
+    ps_render_deck_btn(mut out, "Review", "2", "deck.review", ps_is_deck_active(meta.deck, "Review"))
+    ps_render_deck_btn(mut out, "Fleet", "3", "deck.fleet", ps_is_deck_active(meta.deck, "Fleet"))
+    ps_render_deck_btn(mut out, "Projects", "4", "deck.projects", ps_is_deck_active(meta.deck, "Projects"))
+    ps_render_deck_btn(mut out, "Systems", "5", "deck.systems", ps_is_deck_active(meta.deck, "Systems"))
+    out.push("</nav></div>")
+    out.push("<div class=\"st-hdr-c\" title=\""); ps_push_esc(mut out, meta.path)
+    out.push("\">ferro-ai-studio &gt; "); ps_push_esc(mut out, state.branch)
+    out.push(" &gt; "); ps_push_esc(mut out, meta.title); out.push("</div>")
+    out.push("<div class=\"st-hdr-r\">")
+    out.push("<span class=\"st-tel-cell\">agents <strong>"); ps_push_u32(mut out, state.active_agents); out.push("</strong></span>")
+    out.push("<span class=\"st-tel-cell\">gates <strong>"); ps_push_u32(mut out, state.pending_gates); out.push("</strong></span>")
+    out.push("<span class=\"st-tel-cell\">ctx <strong>"); ps_push_u32(mut out, state.context_used_pct); out.push("%</strong></span>")
+    out.push("<select id=\"st-theme-sel\" class=\"st-theme-sel\" aria-label=\"Theme\" data-action=\"theme.select\">")
+    ps_render_theme_option(mut out, "ferro", "Ferro", state.theme_id)
+    ps_render_theme_option(mut out, "ferro-light", "Ferro Light", state.theme_id)
+    ps_render_theme_option(mut out, "obsidian", "Obsidian", state.theme_id)
+    ps_render_theme_option(mut out, "paper", "Paper", state.theme_id)
+    ps_render_theme_option(mut out, "cobalt", "Cobalt", state.theme_id)
+    ps_render_theme_option(mut out, "cobalt-light", "Cobalt Light", state.theme_id)
+    ps_render_theme_option(mut out, "high-contrast", "High Contrast", state.theme_id)
+    out.push("</select></div></header>")
+}
+
+@noinline
+priv fn ps_render_subtab(mut out: str, label: str, path: str, cur_path: str) {
+    out.push("<button type=\"button\" class=\"st-subtab")
+    if cur_path == path { out.push(" is-active") }
+    out.push("\" data-action=\"nav.route\" data-value=\""); out.push(path)
+    out.push("\">"); ps_push_esc(mut out, label); out.push("</button>")
+}
+
+@noinline
+priv fn ps_render_subbar(mut out: str, state: StudioState, meta: RouteMeta) {
+    out.push("<div class=\"st-subbar\"><div class=\"st-subtabs\">")
+    let dk: str = deck_label(meta.deck)
+    if dk == "Thread" {
+        ps_render_subtab(mut out, "Active", "/\$environmentId/\$threadId", meta.path)
+        ps_render_subtab(mut out, "New", "/new", meta.path)
+        ps_render_subtab(mut out, "Draft", "/draft/\$draftId", meta.path)
+        ps_render_subtab(mut out, "Linked", "/linked/\$viaEnvironmentId/\$linkedEnvironmentId/\$linkedThreadId", meta.path)
+    } else if dk == "Review" {
+        ps_render_subtab(mut out, "Pull Requests", "/pull-requests", meta.path)
+        ps_render_subtab(mut out, "Diffs Settings", "/settings/diffs", meta.path)
+    } else if dk == "Projects" {
+        ps_render_subtab(mut out, "Overview", "/projects/\$projectKey", meta.path)
+        ps_render_subtab(mut out, "Issues", "/issues", meta.path)
+        ps_render_subtab(mut out, "Source Control", "/settings/source-control", meta.path)
+    } else if dk == "Systems" {
+        ps_render_subtab(mut out, "Usage & Eval", "/usage", meta.path)
+        ps_render_subtab(mut out, "Appearance", "/settings/appearance", meta.path)
+        ps_render_subtab(mut out, "Providers", "/settings/providers", meta.path)
+        ps_render_subtab(mut out, "Keybindings", "/settings/keybindings", meta.path)
+        ps_render_subtab(mut out, "Access", "/settings/access", meta.path)
+    } else {
+        ps_render_subtab(mut out, "Fleet Home", "/", meta.path)
+        ps_render_subtab(mut out, "Workflows", "/workflows", meta.path)
+        ps_render_subtab(mut out, "Issues", "/issues", meta.path)
+    }
+    out.push("</div><span class=\"st-notice\">")
+    if state.last_notice.len() > 0u64 {
+        ps_push_esc(mut out, state.last_notice)
+    } else {
+        out.push("Mock provider active · ready to swap")
+    }
+    out.push("</span></div>")
+}
+
+@noinline
+priv fn ps_render_sidebar(mut out: str, state: StudioState, snap: StudioSnapshot) {
+    out.push("<aside class=\"st-sidebar\">")
+    out.push("<div class=\"st-sb-hdr\">Worktrees</div>")
+    let wi: u64 = 0u64
+    while wi < snap.worktrees.len() {
+        let wt: WorktreeItem = snap.worktrees[wi]
+        out.push("<button type=\"button\" class=\"st-nav-item")
+        if wt.branch == state.branch { out.push(" is-active") }
+        out.push("\" data-action=\"deck.fleet\"><span>"); ps_push_esc(mut out, wt.branch)
+        out.push("</span><span class=\"st-nav-cnt\">+"); ps_push_u32(mut out, wt.added); out.push("</span></button>")
+        wi = wi + 1u64
+    }
+    out.push("<div class=\"st-sb-hdr\">Quick Routes</div>")
+    out.push("<button type=\"button\" class=\"st-nav-item\" data-action=\"nav.route\" data-value=\"/welcome\"><span>Welcome Setup</span><span class=\"st-nav-cnt\">4</span></button>")
+    out.push("<button type=\"button\" class=\"st-nav-item\" data-action=\"nav.route\" data-value=\"/settings\"><span>Settings (24)</span><span class=\"st-nav-cnt\">all</span></button>")
+    out.push("<button type=\"button\" class=\"st-nav-item\" data-action=\"nav.route\" data-value=\"/wrapped\"><span>Activity Wrapped</span><span class=\"st-nav-cnt\">kpi</span></button>")
+    out.push("<button type=\"button\" class=\"st-nav-item\" data-action=\"cockpit.toggle\"><span>Cockpit Overlay</span><span class=\"st-nav-cnt\">Cmd+J</span></button>")
+    out.push("<button type=\"button\" class=\"st-nav-item\" data-action=\"palette.toggle\"><span>Command Palette</span><span class=\"st-nav-cnt\">Cmd+K</span></button>")
+    out.push("</aside>")
+}
+
+@noinline
+priv fn ps_render_ledger_rows(mut out: str, snap: StudioSnapshot) {
+    let i: u64 = 0u64
+    while i < snap.ledger.len() {
+        let row: LedgerEntry = snap.ledger[i]
+        out.push("<div class=\"st-row\"><span class=\"st-row-ts\">")
+        ps_push_esc(mut out, row.timestamp)
+        out.push("</span><span class=\"st-row-k\">"); ps_push_esc(mut out, row.kind_label)
+        out.push("</span><span class=\"st-row-msg\">"); ps_push_esc(mut out, row.summary)
+        out.push("</span>")
+        if row.added > 0u32 { out.push("<span class=\"st-add\">+"); ps_push_u32(mut out, row.added); out.push("</span>") }
+        if row.removed > 0u32 { out.push("<span class=\"st-del\">−"); ps_push_u32(mut out, row.removed); out.push("</span>") }
+        out.push("</div>")
+        i = i + 1u64
+    }
+}
+
+@noinline
+priv fn ps_render_gate_banner(mut out: str, snap: StudioSnapshot) {
+    if snap.pending_gates.len() == 0u64 { return () }
+    let g: PendingGateItem = snap.pending_gates[0u64]
+    out.push("<div class=\"st-gate\"><div class=\"st-gate-info\"><span class=\"st-gate-title\">Pending Gate · ")
+    ps_push_esc(mut out, g.target_path)
+    out.push("</span><span class=\"st-gate-sub\">"); ps_push_esc(mut out, g.summary)
+    out.push("</span></div><div class=\"st-gate-acts\">")
+    out.push("<button type=\"button\" class=\"st-btn\" data-action=\"gate.deny\">Deny</button>")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-primary\" data-action=\"gate.approve_once\">Approve once</button>")
+    out.push("</div></div>")
+}
+
+@noinline
+priv fn ps_render_eval_sparkline(snap: StudioSnapshot) -> str {
+    let sp: Sparkline = Sparkline.new("st_eval_spark", "Eval Pass Rate (%)", SparkKind.Area, ChartTone.Success)
+    sp.value_text = "96%"
+    sp.delta_text = "+12%"
+    let i: u64 = 0u64
+    while i < snap.eval_samples.len() {
+        sp.values.push(snap.eval_samples[i])
+        i = i + 1u64
+    }
+    sp.render_svg_html()
+}
+
+@noinline
+priv fn ps_render_main_deck(mut out: str, state: StudioState, snap: StudioSnapshot, meta: RouteMeta) {
+    out.push("<main class=\"st-main\">")
+    ps_render_gate_banner(mut out, snap)
+
+    // KPI strip (always clean, crisp tabular figures)
+    out.push("<section class=\"st-kpi-grid\">")
+    out.push("<div class=\"st-kpi\"><span class=\"st-kpi-lbl\">Active Deck</span><span class=\"st-kpi-val\">")
+    ps_push_esc(mut out, deck_label(meta.deck))
+    out.push("</span><span class=\"st-kpi-sub\">"); ps_push_esc(mut out, meta.title); out.push("</span></div>")
+    out.push("<div class=\"st-kpi\"><span class=\"st-kpi-lbl\">Review Hunks</span><span class=\"st-kpi-val\">")
+    ps_push_u32(mut out, state.reviewed_hunks); out.push(" / "); ps_push_u32(mut out, state.total_hunks)
+    out.push("</span><span class=\"st-kpi-sub\">C106 · Checkpoint ready</span></div>")
+    out.push("<div class=\"st-kpi\"><span class=\"st-kpi-lbl\">Context Pressure</span><span class=\"st-kpi-val\">")
+    ps_push_u32(mut out, state.context_used_pct); out.push("%</span><div class=\"st-meter\"><div class=\"st-meter-fill\" style=\"width:")
+    ps_push_u32(mut out, state.context_used_pct); out.push("%\"></div><div class=\"st-meter-tick\" style=\"left:80%\"></div></div></div>")
+    out.push("<div class=\"st-kpi\"><span class=\"st-kpi-lbl\">Routes Live</span><span class=\"st-kpi-val\">47</span><span class=\"st-kpi-sub\">1 file / component · 0 cycles</span></div>")
+    out.push("</section>")
+
+    let dk: str = deck_label(meta.deck)
+    if dk == "Review" {
+        out.push("<section class=\"st-card\"><div class=\"st-card-hdr\"><span>Hunk Review Stream (PR #27)</span><div style=\"display:flex;gap:6px\">")
+        out.push("<button type=\"button\" class=\"st-btn\" data-action=\"hunk.defer\">Defer</button>")
+        out.push("<button type=\"button\" class=\"st-btn st-btn-primary\" data-action=\"hunk.review\">Mark reviewed</button></div></div>")
+        let hi: u64 = 0u64
+        while hi < snap.hunks.len() {
+            let h: ReviewHunkItem = snap.hunks[hi]
+            let st_s: str = match h.status { .Pass => "PASS", .Current => "CUR", .Deferred => "DEF", .Pending => "PEND" }
+            out.push("<div class=\"st-row\"><span class=\"st-row-k\">"); out.push(st_s)
+            out.push("</span><span class=\"st-row-msg\">"); ps_push_esc(mut out, h.path)
+            out.push(" · "); ps_push_esc(mut out, h.summary)
+            out.push("</span><span class=\"st-add\">+"); ps_push_u32(mut out, h.added)
+            out.push("</span><span class=\"st-del\">−"); ps_push_u32(mut out, h.removed); out.push("</span></div>")
+            hi = hi + 1u64
+        }
+        out.push("</section>")
+    } else if dk == "Projects" {
+        out.push("<section class=\"st-card\"><div class=\"st-card-hdr\"><span>")
+        ps_push_esc(mut out, snap.project.repo_slug); out.push(" · "); ps_push_esc(mut out, snap.project.default_branch)
+        out.push("</span><button type=\"button\" class=\"st-btn st-btn-primary\" data-action=\"project.new_worktree\" data-value=\"wp-01-contracts\">New Worktree</button></div>")
+        out.push("<div class=\"st-row\"><span class=\"st-row-k\">CI</span><span class=\"st-row-msg\">"); ps_push_esc(mut out, snap.project.ci_status); out.push("</span></div>")
+        out.push("<div class=\"st-row\"><span class=\"st-row-k\">ISSUES</span><span class=\"st-row-msg\">"); ps_push_u32(mut out, snap.project.open_issues); out.push(" open Northstar roadmap items</span></div>")
+        out.push("<div class=\"st-row\"><span class=\"st-row-k\">QUOTA</span><span class=\"st-row-msg\">"); ps_push_u32(mut out, snap.project.quota_pct); out.push("% monthly Actions budget used</span></div>")
+        out.push("</section>")
+    } else if dk == "Systems" {
+        out.push("<section class=\"st-card\"><div class=\"st-card-hdr\"><span>Eval Benchmarks &amp; Usage (@ferro/charts@1 Slot)</span>")
+        out.push("<span class=\"st-reason\">reasoning · "); ps_push_esc(mut out, state.active_effort); out.push("</span></div>")
+        out.push("<div style=\"padding:12px\">"); out.push(ps_render_eval_sparkline(snap)); out.push("</div></section>")
+        out.push("<section class=\"st-card\"><div class=\"st-card-hdr\"><span>Settings Scope: ")
+        ps_push_esc(mut out, settings_scope_label(state.active_scope))
+        out.push("</span><div style=\"display:flex;gap:4px\">")
+        out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"scope.select\" data-value=\"all\">All</button>")
+        out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"scope.select\" data-value=\"device\">Device</button>")
+        out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"scope.select\" data-value=\"environment\">Env</button>")
+        out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"scope.select\" data-value=\"project\">Project</button>")
+        out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"scope.select\" data-value=\"checkout\">Checkout</button>")
+        out.push("</div></div><div class=\"st-row\"><span class=\"st-row-k\">THEME</span><span class=\"st-row-msg\">@ferro/theme@2 active: ")
+        ps_push_esc(mut out, state.theme_id); out.push("</span></div>")
+        out.push("<div class=\"st-row\"><span class=\"st-row-k\">SEAMS</span><span class=\"st-row-msg\">62 zero-vtable seams · mock provider swapped cleanly at build/runtime</span></div>")
+        out.push("</section>")
+    } else if dk == "Fleet" {
+        out.push("<section class=\"st-card\"><div class=\"st-card-hdr\"><span>Agent Lane Deck</span><span class=\"st-nav-cnt\">4 lanes</span></div>")
+        let li: u64 = 0u64
+        while li < snap.lanes.len() {
+            let ln: AgentLaneItem = snap.lanes[li]
+            out.push("<div class=\"st-row\"><span class=\"st-row-k\">"); ps_push_esc(mut out, ln.provider)
+            out.push("</span><span class=\"st-row-msg\">"); ps_push_esc(mut out, ln.name)
+            out.push(" · "); ps_push_esc(mut out, ln.task)
+            out.push("</span><div class=\"st-meter is-inline\"><div class=\"st-meter-fill\" style=\"width:")
+            ps_push_u32(mut out, ln.pct); out.push("%\"></div></div><span class=\"st-row-ts\">")
+            ps_push_u32(mut out, ln.pct); out.push("%</span></div>")
+            li = li + 1u64
+        }
+        out.push("</section>")
+    }
+
+    // Always show Turn Ledger below deck content
+    out.push("<section class=\"st-card\"><div class=\"st-card-hdr\"><span>Turn Ledger (Live Event Stream)</span><span class=\"st-nav-cnt\">")
+    out.push_u64(snap.ledger.len()); out.push(" events</span></div>")
+    ps_render_ledger_rows(mut out, snap)
+    out.push("</section></main>")
+}
+
+@noinline
+priv fn ps_render_dock_panel(mut out: str, state: StudioState, snap: StudioSnapshot) {
+    out.push("<aside class=\"st-dock")
+    if state.dock_zone == "left" { out.push(" is-left") }
+    else if state.dock_zone == "bottom" { out.push(" is-bottom") }
+    out.push("\"><div class=\"st-dock-hdr\"><span>Inspector · ")
+    ps_push_esc(mut out, state.dock_zone)
+    out.push("</span><div class=\"st-dock-acts\">")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"dock.drop\" data-value=\"left\">L</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"dock.drop\" data-value=\"right\">R</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"dock.drop\" data-value=\"bottom\">B</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn")
+    if state.dock_locked { out.push(" is-locked") }
+    out.push("\" data-action=\"dock.toggle_lock\">")
+    out.push(if state.dock_locked { "Locked" } else { "Lock" })
+    out.push("</button></div></div><div class=\"st-dock-body\">")
+    out.push("<div class=\"st-row\"><span class=\"st-row-k\">HARNESS</span><span class=\"st-row-msg\">")
+    ps_push_esc(mut out, state.active_provider); out.push(" / "); ps_push_esc(mut out, state.active_model)
+    out.push("</span></div>")
+    out.push("<div class=\"st-row\"><span class=\"st-row-k\">EFFORT</span><span class=\"st-row-msg\">")
+    ps_push_esc(mut out, state.active_effort); out.push("</span></div>")
+    out.push("<div class=\"st-row\"><span class=\"st-row-k\">MODE</span><span class=\"st-row-msg\">")
+    ps_push_esc(mut out, cockpit_mode_str(state.cockpit_mode)); out.push("</span></div>")
+    out.push("<div class=\"st-row\"><span class=\"st-row-k\">GATES</span><span class=\"st-row-msg\">")
+    ps_push_u32(mut out, state.pending_gates); out.push(" pending</span></div>")
+    out.push("<div class=\"st-row\"><span class=\"st-row-k\">STORE</span><span class=\"st-row-msg\">mock-studio-default</span></div>")
+    if state.dock_locked {
+        out.push("<div class=\"st-reason\">Zone locked · unlock before docking</div>")
+    }
+    if snap.eval_samples.len() > 0u64 {
+        out.push("<div style=\"margin-top:4px\">"); out.push(ps_render_eval_sparkline(snap)); out.push("</div>")
+    }
+    out.push("</div></aside>")
+}
+
+@noinline
+priv fn ps_render_cockpit(mut out: str, state: StudioState, snap: StudioSnapshot) {
+    let mode_s: str = cockpit_mode_str(state.cockpit_mode)
+    if mode_s == "minimized" {
+        out.push("<button type=\"button\" class=\"st-edge-tab is-bottom\" data-action=\"cockpit.toggle\">Terminal · ")
+        ps_push_esc(mut out, state.active_provider); out.push("</button>")
+        return ()
+    }
+    if mode_s == "unpinned" {
+        out.push("<button type=\"button\" class=\"st-edge-tab is-right\" data-action=\"cockpit.toggle\">Terminal</button>")
+        return ()
+    }
+    if mode_s == "docked" { return () }
+
+    let is_full: bool = mode_s == "fullscreen"
+    out.push("<div class=\"st-cockpit-scrim")
+    if is_full { out.push(" is-fullscreen") }
+    out.push("\"><section class=\"st-cockpit ")
+    out.push(if is_full { "is-full" } else { "is-mid" })
+    out.push("\" role=\"dialog\" aria-label=\"TUI Cockpit\">")
+    out.push("<header class=\"st-cockpit-hdr\"><span>COCKPIT · ")
+    ps_push_esc(mut out, state.active_provider); out.push(" / "); ps_push_esc(mut out, state.active_model)
+    out.push(" · "); ps_push_esc(mut out, state.active_effort); out.push("</span>")
+    out.push("<div class=\"st-cockpit-modes\">")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"cockpit.mode\" data-value=\"fullscreen\">Full</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"cockpit.mode\" data-value=\"mid-centered\">Mid</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"cockpit.mode\" data-value=\"docked\">Dock</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"cockpit.mode\" data-value=\"unpinned\">Unpin</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn\" data-action=\"cockpit.mode\" data-value=\"minimized\">Min</button>")
+    out.push("</div></header>")
+    out.push("<div class=\"st-cockpit-log\">")
+    ps_render_gate_banner(mut out, snap)
+    ps_render_ledger_rows(mut out, snap)
+    out.push("</div>")
+    out.push("<form id=\"st-prompt-form\" class=\"st-cockpit-form\">")
+    out.push("<label class=\"st-cockpit-lbl\" for=\"st-prompt-in\">Message &gt;</label>")
+    out.push("<input id=\"st-prompt-in\" class=\"st-cockpit-input\" type=\"text\" placeholder=\"Ask or steer agent…\" autocomplete=\"off\" />")
+    out.push("<button type=\"submit\" class=\"st-btn st-btn-primary\">Send</button>")
+    out.push("</form></section></div>")
+}
+
+@noinline
+priv fn ps_render_palette(mut out: str, state: StudioState) {
+    if !state.palette_open { return () }
+    out.push("<div class=\"st-pal-bg\" data-action=\"palette.close\"><div class=\"st-pal\">")
+    out.push("<div class=\"st-card-hdr\"><span>Command Palette (Cmd+K)</span><button type=\"button\" class=\"st-mini-btn\" data-action=\"palette.close\">Esc</button></div>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.thread\"><span>Thread Deck</span><span class=\"st-kbd\">Opt+Cmd+1</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.review\"><span>Review Deck</span><span class=\"st-kbd\">Opt+Cmd+2</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.fleet\"><span>Fleet Deck</span><span class=\"st-kbd\">Opt+Cmd+3</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.projects\"><span>Projects Deck</span><span class=\"st-kbd\">Opt+Cmd+4</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.systems\"><span>Systems &amp; Eval Deck</span><span class=\"st-kbd\">Opt+Cmd+5</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.mode\" data-value=\"fullscreen\"><span>Cockpit: Full Screen</span><span class=\"st-kbd\">Opt+Cmd+Space</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.mode\" data-value=\"minimized\"><span>Cockpit: Minimize to Tab</span><span class=\"st-kbd\">Esc</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"dock.toggle_lock\"><span>Toggle Inspector Zone Lock</span><span class=\"st-kbd\">Lock</span></button>")
+    out.push("</div></div>")
+}
+
+@noinline
+priv fn ps_render_footer(mut out: str, backend: MockStudioProvider) {
+    out.push("<footer class=\"st-footer\"><div class=\"st-chords\">")
+    out.push("<span><kbd class=\"st-kbd\">Opt+Cmd+1..5</kbd> Decks</span>")
+    out.push("<span><kbd class=\"st-kbd\">Cmd+J</kbd> Cockpit</span>")
+    out.push("<span><kbd class=\"st-kbd\">Cmd+K</kbd> Palette</span>")
+    out.push("</div><span>provider: "); ps_push_esc(mut out, backend.provider_id())
+    out.push(" · @ferro/theme@2 · pure Ferro</span></footer>")
+}
+
+@noinline
+priv fn ps_render_body_inner(state: StudioState, backend: MockStudioProvider) -> str {
+    let snap: StudioSnapshot = backend.snapshot()
+    let meta: RouteMeta = route_meta(state.active_route)
+    let out: str = "<div class=\"st-app\">"
+    ps_render_titlebar(mut out, state, meta)
+    ps_render_subbar(mut out, state, meta)
+    out.push("<div class=\"st-body")
+    if state.dock_zone == "bottom" { out.push(" is-dock-bottom") }
+    out.push("\">")
+    ps_render_sidebar(mut out, state, snap)
+    ps_render_main_deck(mut out, state, snap, meta)
+    ps_render_dock_panel(mut out, state, snap)
+    out.push("</div>")
+    ps_render_cockpit(mut out, state, snap)
+    ps_render_palette(mut out, state)
+    ps_render_footer(mut out, backend)
+    out.push("</div>")
+    out
+}
+
+@noinline
+priv fn ps_bridge_js() -> str {
+    let j: str = "<script>(function(){"
+    j.push("function send(a,v){fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,value:v||''})}).then(function(r){return r.text()}).then(function(h){var root=document.getElementById('st-root');if(root){root.innerHTML=h;}var sel=document.getElementById('st-theme-sel');if(sel){document.documentElement.setAttribute('data-theme',sel.value);}}).catch(function(){});}")
+    j.push("document.addEventListener('click',function(e){var el=e.target.closest('[data-action]');if(!el||el.tagName==='SELECT')return;if(el.classList.contains('st-pal-bg')&&e.target!==el)return;send(el.getAttribute('data-action'),el.getAttribute('data-value')||'');});")
+    j.push("document.addEventListener('change',function(e){if(e.target&&e.target.id==='st-theme-sel'){send('theme.select',e.target.value);location.reload();}});")
+    j.push("document.addEventListener('submit',function(e){if(e.target&&e.target.id==='st-prompt-form'){e.preventDefault();var inp=document.getElementById('st-prompt-in');if(inp&&inp.value.trim()){var v=inp.value;inp.value='';send('cockpit.prompt',v);}}});")
+    j.push("document.addEventListener('keydown',function(e){var m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerCase()==='j'){e.preventDefault();send('cockpit.toggle','');}else if(m&&e.key.toLowerCase()==='k'){e.preventDefault();send('palette.toggle','');}else if(e.key==='Escape'){send('palette.close','');}else if(m&&e.altKey&&e.key==='1'){e.preventDefault();send('deck.thread','');}else if(m&&e.altKey&&e.key==='2'){e.preventDefault();send('deck.review','');}else if(m&&e.altKey&&e.key==='3'){e.preventDefault();send('deck.fleet','');}else if(m&&e.altKey&&e.key==='4'){e.preventDefault();send('deck.projects','');}else if(m&&e.altKey&&e.key==='5'){e.preventDefault();send('deck.systems','');}});")
+    j.push("})();</script>")
+    j
+}
+
+@noinline
+pub fn render_interactive_studio_html(state: StudioState, backend: MockStudioProvider) -> str {
+    let tokens: ThemeTokens = resolve_theme_by_id(state.theme_id)
+    let tf: TokenSheetFlyweight = TokenSheetFlyweight.new()
+    let theme_css: str = tf.emit_tokens_once(tokens, "compact", CompactDensity.new().density_tokens(), SafeAreaTokens.web())
+    let out: str = "<!DOCTYPE html><html lang=\"en\" data-theme=\""
+    ps_push_esc(mut out, tokens.id)
+    out.push("\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>")
+    out.push("<title>Ferro AI Studio — Interactive Preview</title><style>")
+    out.push(theme_css)
+    out.push(studio_precision_css())
+    out.push("</style></head><body><div id=\"st-root\">")
+    out.push(ps_render_body_inner(state, backend))
+    out.push("</div>")
+    out.push(ps_bridge_js())
+    out.push("</body></html>")
+    out
+}
+
+@noinline
+priv fn ps_bytes_to_str(buf: std.bytes.Bytes) -> str {
+    let v = buf.view_of()
+    let out: str = ""
+    let i: u64 = 0u64
+    let n: u64 = v.len()
+    while i < n {
+        out.push_byte(v.byte(i))
+        i = i + 1u64
+    }
+    out
+}
+
+@noinline
+priv fn ps_send_all(fd: i32, payload: str) {
+    let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(payload.len())
+    buf.push_str(payload)
+    let sent: u64 = 0u64
+    let tries: u64 = 0u64
+    while sent < buf.len() && tries < 2048u64 {
+        match (try std.sys.Net.send_from(fd, buf, sent)) {
+            .Ok(n) => {
+                if n == 0u64 { break }
+                sent = sent + n
+            },
+            .Err(_) => { break },
+        }
+        tries = tries + 1u64
+    }
+}
+
+@noinline
+priv fn ps_http_reply(code: u16, reason: str, ctype: str, body: str) -> str {
+    let out: str = "HTTP/1.1 "
+    out.push_u64(code.to_u64()); out.push(" "); out.push(reason)
+    out.push("\r\nContent-Type: "); out.push(ctype)
+    out.push("\r\nContent-Length: "); out.push_u64(body.len())
+    out.push("\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n")
+    out.push(body)
+    out
+}
+
+@noinline
+priv fn ps_http_body(raw: str) -> str {
+    let sep: u64 = raw.find("\r\n\r\n")
+    if sep >= raw.len() { return "" }
+    let out: str = ""
+    let i: u64 = sep + 4u64
+    while i < raw.len() {
+        out.push_byte(raw.byte(i))
+        i = i + 1u64
+    }
+    out
+}
+
+@noinline
+priv fn ps_json_str(json: str, key: str) -> str {
+    let pat: str = "\""
+    pat.push(key); pat.push("\":")
+    let pos: u64 = json.find(pat)
+    if pos >= json.len() { return "" }
+    let i: u64 = pos + pat.len()
+    let n: u64 = json.len()
+    while i < n && (json.byte(i) == 32u8 || json.byte(i) == 9u8) { i = i + 1u64 }
+    if i >= n || json.byte(i) != 34u8 { return "" }
+    i = i + 1u64
+    let out: str = ""
+    while i < n {
+        let b: u8 = json.byte(i)
+        if b == 92u8 && i + 1u64 < n {
+            out.push_byte(json.byte(i + 1u64))
+            i = i + 2u64
+            continue
+        }
+        if b == 34u8 { return out }
+        out.push_byte(b)
+        i = i + 1u64
+    }
+    out
+}
+
+@noinline
+priv fn ps_routes_json() -> str {
+    let all: Vec<RouteId> = all_route_ids()
+    let out: str = "{\"schema_version\":1,\"count\":"
+    out.push_u64(all.len()); out.push(",\"routes\":[")
+    let i: u64 = 0u64
+    while i < all.len() {
+        if i > 0u64 { out.push(",") }
+        let m: RouteMeta = route_meta(all[i])
+        out.push("{\"path\":\""); push_ui_json_esc(mut out, m.path)
+        out.push("\",\"title\":\""); push_ui_json_esc(mut out, m.title)
+        out.push("\",\"deck\":\""); push_ui_json_esc(mut out, deck_label(m.deck)); out.push("\"}")
+        i = i + 1u64
+    }
+    out.push("]}")
+    out
+}
+
+@noinline
+pub fn run_studio_http_server(port: u16, initial_theme: str) -> u8 {
+    let state: StudioState = StudioState.default()
+    if initial_theme.len() > 0u64 { state.theme_id = initial_theme }
+    let backend: MockStudioProvider = MockStudioProvider.seeded()
+
+    let fd: i32 = std.sys.Net.listen(std.sys.SocketAddr.localhost(port), std.sys.ListenOptions { backlog: 64u64 }) catch {
+        _ => {
+            std.sys.Stdio.write_err("ferro-ai-studio: failed to bind localhost port\n")
+            return 1u8
+        }
+    }
+    let _ = std.sys.Net.set_nonblocking(fd, true)
+    let poller: std.sys.Poller = std.sys.Poll.open() catch {
+        _ => {
+            std.sys.Stdio.write_err("ferro-ai-studio: failed to open poller\n")
+            return 1u8
+        }
+    }
+    let _ = try std.sys.Poll.register_fd(mut poller, fd, std.sys.Token { raw: 1u64 }, std.sys.Interest.of(.Readable))
+    let events: Vec<std.sys.Event> = Vec.new()
+
+    let banner: str = "Ferro AI Studio preview listening at http://127.0.0.1:"
+    banner.push_u64(port.to_u64())
+    banner.push(" (theme="); banner.push(state.theme_id)
+    banner.push(", provider="); banner.push(backend.provider_id())
+    banner.push(", routes=47)\n")
+    std.sys.Stdio.write_out(banner)
+
+    loop {
+        let _ = try std.sys.Poll.wait(mut poller, mut events, .Some(50_000_000u64))
+        let cfd: i32 = match (try std.sys.Net.accept_nonblocking(fd)) {
+            .Ok(c) => c,
+            .Err(_) => { continue },
+        }
+        let _ = std.sys.Net.set_nonblocking(cfd, false)
+        let rx: std.bytes.Bytes = std.bytes.Bytes.new()
+        let _ = try std.sys.Net.recv_upto(cfd, mut rx, 32768u64)
+        let raw: str = ps_bytes_to_str(rx)
+        let body: str = ps_http_body(raw)
+
+        if raw.starts_with("GET / ") || raw.starts_with("GET /index.html ") {
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "text/html; charset=utf-8", render_interactive_studio_html(state, backend)))
+        } else if raw.starts_with("GET /api/state ") {
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "application/json", studio_status_json(state, backend)))
+        } else if raw.starts_with("GET /api/routes ") {
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "application/json", ps_routes_json()))
+        } else if raw.starts_with("POST /api/action") {
+            let act: str = ps_json_str(body, "action")
+            let val: str = ps_json_str(body, "value")
+            dispatch_studio_action(mut state, mut backend, act, val)
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "text/html; charset=utf-8", ps_render_body_inner(state, backend)))
+        } else {
+            ps_send_all(cfd, ps_http_reply(404u16, "Not Found", "application/json", "{\"error\":\"not found\"}"))
+        }
+        std.sys.Net.close_quiet(cfd)
+    }
+    0u8
+}

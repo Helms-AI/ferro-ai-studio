@@ -43,6 +43,15 @@ priv fn hss_render_html(mut x: HarnessSelectorStrip, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn hss_audit_control(c: HarnessSelectorStrip) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.provider.len() == 0u64 || c.model.len() == 0u64 {
+        v.push_violation("A003", c.base.id, "HarnessSelectorStrip requires provider and model")
+    }
+    v.violations
+}
+
 impl HarnessSelectorStrip {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: HarnessSelectorStrip = self; hss_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -58,19 +67,13 @@ impl HarnessSelectorStrip {
         ir_kv(mut out, "provider", x.provider); ir_kv(mut out, "model", x.model); ir_kv(mut out, "effort", x.effort)
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.provider.len() == 0u64 || self.model.len() == 0u64 {
-            v.push_violation("A003", self.base.id, "HarnessSelectorStrip requires provider and model")
-        }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { hss_audit_control(self) }
 }
 
 impl CustomControl for HarnessSelectorStrip {
     fn control_kind(self) -> str { "harness_selector_strip" }
     fn slot_name(self) -> str { "toolbar.trailing" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { hss_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: HarnessSelectorStrip = self
         UiNode.Custom { kind: "harness_selector_strip", id: x.base.id, slot: "toolbar.trailing", props_json: x.render_ir_json(t), fallback_html: hss_render_html(mut x, t), fallback_text: x.render_tui(t) }
