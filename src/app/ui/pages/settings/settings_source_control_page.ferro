@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsSourceControlPage (/settings/source-control, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsSourceControlPage { pub scope: SettingsScope }
+@noinline pub fn SettingsSourceControlPage.new(scope: SettingsScope) -> SettingsSourceControlPage { SettingsSourceControlPage { scope: scope } }
+
+impl UiPage for SettingsSourceControlPage {
+    fn page_id(self) -> str { "settings-source-control" }
+    fn page_title(self) -> str { "Source Control" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Source Control").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_scm", "Source Control & Hosts", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

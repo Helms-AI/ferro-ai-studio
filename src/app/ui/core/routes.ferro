@@ -1,0 +1,306 @@
+// Ferro AI Studio — Typed 47-Route Registry & Canonical Redirect Map (Tier 0 Core).
+namespace studio.ui;
+
+@derive(Copy)
+pub enum DeckKind {
+    Thread,
+    Review,
+    Fleet,
+    Projects,
+    Systems,
+    Onboarding,
+    ShellLess,
+    Standalone,
+}
+
+@noinline
+pub fn deck_label(d: DeckKind) -> str {
+    match d {
+        .Thread => "Thread",
+        .Review => "Review",
+        .Fleet => "Fleet",
+        .Projects => "Projects",
+        .Systems => "Systems",
+        .Onboarding => "Welcome",
+        .ShellLess => "Connect",
+        .Standalone => "Standalone",
+    }
+}
+
+@derive(Copy)
+pub enum RouteId {
+    Pair,
+    Connect,
+    ConnectAgent,
+    ApproveAgent,
+    Guest,
+    Welcome,
+    ProjectOverview,
+    StandaloneThread,
+    Wrapped,
+    Home,
+    NewThread,
+    DraftThread,
+    ActiveThread,
+    LinkedThread,
+    Issues,
+    PullRequests,
+    Workflows,
+    Usage,
+    SettingsRoot,
+    SettingsGeneral,
+    SettingsAppearance,
+    SettingsChat,
+    SettingsDiffs,
+    SettingsKeybindings,
+    SettingsVoice,
+    SettingsSnapShot,
+    SettingsProviders,
+    SettingsTools,
+    SettingsThreads,
+    SettingsBrowser,
+    SettingsDevices,
+    SettingsScheduledTasks,
+    SettingsProjects,
+    SettingsSourceControl,
+    SettingsWorktrees,
+    SettingsConnections,
+    SettingsAccess,
+    SettingsSecrets,
+    SettingsMaintenance,
+    SettingsLabs,
+    SettingsAbout,
+    SettingsArchived,
+    SettingsDiagnostics,
+    SettingsLicenses,
+    SettingsBetaRedirect,
+    SettingsIntegrationsRedirect,
+    SettingsStorageRedirect,
+}
+
+pub struct RouteMeta {
+    pub path: str,
+    pub title: str,
+    pub deck: DeckKind,
+    pub is_redirect: bool,
+}
+
+@noinline
+pub fn route_path(r: RouteId) -> str {
+    match r {
+        .Pair => "/pair",
+        .Connect => "/connect",
+        .ConnectAgent => "/connect-agent",
+        .ApproveAgent => "/approve-agent",
+        .Guest => "/guest",
+        .Welcome => "/welcome",
+        .ProjectOverview => "/projects/\$projectKey",
+        .StandaloneThread => "/threads/\$environmentId/\$threadId",
+        .Wrapped => "/wrapped",
+        .Home => "/",
+        .NewThread => "/new",
+        .DraftThread => "/draft/\$draftId",
+        .ActiveThread => "/\$environmentId/\$threadId",
+        .LinkedThread => "/linked/\$viaEnvironmentId/\$linkedEnvironmentId/\$linkedThreadId",
+        .Issues => "/issues",
+        .PullRequests => "/pull-requests",
+        .Workflows => "/workflows",
+        .Usage => "/usage",
+        .SettingsRoot => "/settings",
+        .SettingsGeneral => "/settings/general",
+        .SettingsAppearance => "/settings/appearance",
+        .SettingsChat => "/settings/chat",
+        .SettingsDiffs => "/settings/diffs",
+        .SettingsKeybindings => "/settings/keybindings",
+        .SettingsVoice => "/settings/voice",
+        .SettingsSnapShot => "/settings/snap-shot",
+        .SettingsProviders => "/settings/providers",
+        .SettingsTools => "/settings/tools",
+        .SettingsThreads => "/settings/threads",
+        .SettingsBrowser => "/settings/browser",
+        .SettingsDevices => "/settings/devices",
+        .SettingsScheduledTasks => "/settings/scheduled-tasks",
+        .SettingsProjects => "/settings/projects",
+        .SettingsSourceControl => "/settings/source-control",
+        .SettingsWorktrees => "/settings/worktrees",
+        .SettingsConnections => "/settings/connections",
+        .SettingsAccess => "/settings/access",
+        .SettingsSecrets => "/settings/secrets",
+        .SettingsMaintenance => "/settings/maintenance",
+        .SettingsLabs => "/settings/labs",
+        .SettingsAbout => "/settings/about",
+        .SettingsArchived => "/settings/archived",
+        .SettingsDiagnostics => "/settings/diagnostics",
+        .SettingsLicenses => "/settings/open-source-licenses",
+        .SettingsBetaRedirect => "/settings/beta",
+        .SettingsIntegrationsRedirect => "/settings/integrations",
+        .SettingsStorageRedirect => "/settings/storage",
+    }
+}
+
+@noinline
+pub fn canonical_route(r: RouteId) -> RouteId {
+    match r {
+        .SettingsBetaRedirect => RouteId.SettingsLabs,
+        .SettingsIntegrationsRedirect => RouteId.SettingsBrowser,
+        .SettingsStorageRedirect => RouteId.SettingsMaintenance,
+        _ => r,
+    }
+}
+
+@noinline
+pub fn route_meta(r: RouteId) -> RouteMeta {
+    match r {
+        .Pair => RouteMeta { path: "/pair", title: "Pair Device", deck: DeckKind.ShellLess, is_redirect: false },
+        .Connect => RouteMeta { path: "/connect", title: "Connect Host", deck: DeckKind.ShellLess, is_redirect: false },
+        .ConnectAgent => RouteMeta { path: "/connect-agent", title: "Connect Agent", deck: DeckKind.ShellLess, is_redirect: false },
+        .ApproveAgent => RouteMeta { path: "/approve-agent", title: "Approve Agent", deck: DeckKind.ShellLess, is_redirect: false },
+        .Guest => RouteMeta { path: "/guest", title: "Guest Viewer", deck: DeckKind.ShellLess, is_redirect: false },
+        .Welcome => RouteMeta { path: "/welcome", title: "Welcome", deck: DeckKind.Onboarding, is_redirect: false },
+        .ProjectOverview => RouteMeta { path: "/projects/\$projectKey", title: "Projects", deck: DeckKind.Projects, is_redirect: false },
+        .StandaloneThread => RouteMeta { path: "/threads/\$environmentId/\$threadId", title: "Thread Pop-Out", deck: DeckKind.Standalone, is_redirect: false },
+        .Wrapped => RouteMeta { path: "/wrapped", title: "Activity Wrapped", deck: DeckKind.Standalone, is_redirect: false },
+        .Home => RouteMeta { path: "/", title: "Fleet Home", deck: DeckKind.Fleet, is_redirect: false },
+        .NewThread => RouteMeta { path: "/new", title: "New Thread", deck: DeckKind.Thread, is_redirect: false },
+        .DraftThread => RouteMeta { path: "/draft/\$draftId", title: "Draft Thread", deck: DeckKind.Thread, is_redirect: false },
+        .ActiveThread => RouteMeta { path: "/\$environmentId/\$threadId", title: "Active Thread", deck: DeckKind.Thread, is_redirect: false },
+        .LinkedThread => RouteMeta { path: "/linked/\$viaEnvironmentId/\$linkedEnvironmentId/\$linkedThreadId", title: "Linked Thread", deck: DeckKind.Thread, is_redirect: false },
+        .Issues => RouteMeta { path: "/issues", title: "Issues", deck: DeckKind.Fleet, is_redirect: false },
+        .PullRequests => RouteMeta { path: "/pull-requests", title: "Pull Requests", deck: DeckKind.Review, is_redirect: false },
+        .Workflows => RouteMeta { path: "/workflows", title: "Workflows", deck: DeckKind.Fleet, is_redirect: false },
+        .Usage => RouteMeta { path: "/usage", title: "Usage & Quota", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsRoot => RouteMeta { path: "/settings", title: "Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsGeneral => RouteMeta { path: "/settings/general", title: "General Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsAppearance => RouteMeta { path: "/settings/appearance", title: "Appearance Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsChat => RouteMeta { path: "/settings/chat", title: "Chat Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsDiffs => RouteMeta { path: "/settings/diffs", title: "Diffs & PRs Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsKeybindings => RouteMeta { path: "/settings/keybindings", title: "Keybindings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsVoice => RouteMeta { path: "/settings/voice", title: "Voice Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsSnapShot => RouteMeta { path: "/settings/snap-shot", title: "SnapShots", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsProviders => RouteMeta { path: "/settings/providers", title: "Providers", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsTools => RouteMeta { path: "/settings/tools", title: "MCP Tools", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsThreads => RouteMeta { path: "/settings/threads", title: "Thread Defaults", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsBrowser => RouteMeta { path: "/settings/browser", title: "Browser Preview", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsDevices => RouteMeta { path: "/settings/devices", title: "Devices & Simulators", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsScheduledTasks => RouteMeta { path: "/settings/scheduled-tasks", title: "Scheduled Tasks", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsProjects => RouteMeta { path: "/settings/projects", title: "Project Settings", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsSourceControl => RouteMeta { path: "/settings/source-control", title: "Source Control", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsWorktrees => RouteMeta { path: "/settings/worktrees", title: "Worktrees", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsConnections => RouteMeta { path: "/settings/connections", title: "Environments", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsAccess => RouteMeta { path: "/settings/access", title: "Sharing & Access", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsSecrets => RouteMeta { path: "/settings/secrets", title: "Secrets", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsMaintenance => RouteMeta { path: "/settings/maintenance", title: "Maintenance", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsLabs => RouteMeta { path: "/settings/labs", title: "Labs", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsAbout => RouteMeta { path: "/settings/about", title: "About", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsArchived => RouteMeta { path: "/settings/archived", title: "Archived Threads", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsDiagnostics => RouteMeta { path: "/settings/diagnostics", title: "Diagnostics", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsLicenses => RouteMeta { path: "/settings/open-source-licenses", title: "Open-Source Licenses", deck: DeckKind.Systems, is_redirect: false },
+        .SettingsBetaRedirect => RouteMeta { path: "/settings/beta", title: "Labs Redirect", deck: DeckKind.Systems, is_redirect: true },
+        .SettingsIntegrationsRedirect => RouteMeta { path: "/settings/integrations", title: "Browser Redirect", deck: DeckKind.Systems, is_redirect: true },
+        .SettingsStorageRedirect => RouteMeta { path: "/settings/storage", title: "Maintenance Redirect", deck: DeckKind.Systems, is_redirect: true },
+    }
+}
+
+@noinline
+pub fn route_from_path(path: str) -> RouteId {
+    if path == "/pair" { return RouteId.Pair }
+    if path == "/connect" { return RouteId.Connect }
+    if path == "/connect-agent" { return RouteId.ConnectAgent }
+    if path == "/approve-agent" { return RouteId.ApproveAgent }
+    if path == "/guest" { return RouteId.Guest }
+    if path == "/welcome" { return RouteId.Welcome }
+    if path == "/projects/\$projectKey" { return RouteId.ProjectOverview }
+    if path == "/threads/\$environmentId/\$threadId" { return RouteId.StandaloneThread }
+    if path == "/wrapped" { return RouteId.Wrapped }
+    if path == "/new" { return RouteId.NewThread }
+    if path == "/draft/\$draftId" { return RouteId.DraftThread }
+    if path == "/\$environmentId/\$threadId" { return RouteId.ActiveThread }
+    if path == "/linked/\$viaEnvironmentId/\$linkedEnvironmentId/\$linkedThreadId" { return RouteId.LinkedThread }
+    if path == "/issues" { return RouteId.Issues }
+    if path == "/pull-requests" { return RouteId.PullRequests }
+    if path == "/workflows" { return RouteId.Workflows }
+    if path == "/usage" { return RouteId.Usage }
+    if path == "/settings" { return RouteId.SettingsRoot }
+    if path == "/settings/general" { return RouteId.SettingsGeneral }
+    if path == "/settings/appearance" { return RouteId.SettingsAppearance }
+    if path == "/settings/chat" { return RouteId.SettingsChat }
+    if path == "/settings/diffs" { return RouteId.SettingsDiffs }
+    if path == "/settings/keybindings" { return RouteId.SettingsKeybindings }
+    if path == "/settings/voice" { return RouteId.SettingsVoice }
+    if path == "/settings/snap-shot" { return RouteId.SettingsSnapShot }
+    if path == "/settings/providers" { return RouteId.SettingsProviders }
+    if path == "/settings/tools" { return RouteId.SettingsTools }
+    if path == "/settings/threads" { return RouteId.SettingsThreads }
+    if path == "/settings/browser" { return RouteId.SettingsBrowser }
+    if path == "/settings/devices" { return RouteId.SettingsDevices }
+    if path == "/settings/scheduled-tasks" { return RouteId.SettingsScheduledTasks }
+    if path == "/settings/projects" { return RouteId.SettingsProjects }
+    if path == "/settings/source-control" { return RouteId.SettingsSourceControl }
+    if path == "/settings/worktrees" { return RouteId.SettingsWorktrees }
+    if path == "/settings/connections" { return RouteId.SettingsConnections }
+    if path == "/settings/access" { return RouteId.SettingsAccess }
+    if path == "/settings/secrets" { return RouteId.SettingsSecrets }
+    if path == "/settings/maintenance" { return RouteId.SettingsMaintenance }
+    if path == "/settings/labs" { return RouteId.SettingsLabs }
+    if path == "/settings/about" { return RouteId.SettingsAbout }
+    if path == "/settings/archived" { return RouteId.SettingsArchived }
+    if path == "/settings/diagnostics" { return RouteId.SettingsDiagnostics }
+    if path == "/settings/open-source-licenses" { return RouteId.SettingsLicenses }
+    if path == "/settings/beta" { return RouteId.SettingsBetaRedirect }
+    if path == "/settings/integrations" { return RouteId.SettingsIntegrationsRedirect }
+    if path == "/settings/storage" { return RouteId.SettingsStorageRedirect }
+    RouteId.Home
+}
+
+@noinline
+pub fn all_route_ids() -> Vec<RouteId> {
+    let v: Vec<RouteId> = Vec.new()
+    v.push(RouteId.Pair)
+    v.push(RouteId.Connect)
+    v.push(RouteId.ConnectAgent)
+    v.push(RouteId.ApproveAgent)
+    v.push(RouteId.Guest)
+    v.push(RouteId.Welcome)
+    v.push(RouteId.ProjectOverview)
+    v.push(RouteId.StandaloneThread)
+    v.push(RouteId.Wrapped)
+    v.push(RouteId.Home)
+    v.push(RouteId.NewThread)
+    v.push(RouteId.DraftThread)
+    v.push(RouteId.ActiveThread)
+    v.push(RouteId.LinkedThread)
+    v.push(RouteId.Issues)
+    v.push(RouteId.PullRequests)
+    v.push(RouteId.Workflows)
+    v.push(RouteId.Usage)
+    v.push(RouteId.SettingsRoot)
+    v.push(RouteId.SettingsGeneral)
+    v.push(RouteId.SettingsAppearance)
+    v.push(RouteId.SettingsChat)
+    v.push(RouteId.SettingsDiffs)
+    v.push(RouteId.SettingsKeybindings)
+    v.push(RouteId.SettingsVoice)
+    v.push(RouteId.SettingsSnapShot)
+    v.push(RouteId.SettingsProviders)
+    v.push(RouteId.SettingsTools)
+    v.push(RouteId.SettingsThreads)
+    v.push(RouteId.SettingsBrowser)
+    v.push(RouteId.SettingsDevices)
+    v.push(RouteId.SettingsScheduledTasks)
+    v.push(RouteId.SettingsProjects)
+    v.push(RouteId.SettingsSourceControl)
+    v.push(RouteId.SettingsWorktrees)
+    v.push(RouteId.SettingsConnections)
+    v.push(RouteId.SettingsAccess)
+    v.push(RouteId.SettingsSecrets)
+    v.push(RouteId.SettingsMaintenance)
+    v.push(RouteId.SettingsLabs)
+    v.push(RouteId.SettingsAbout)
+    v.push(RouteId.SettingsArchived)
+    v.push(RouteId.SettingsDiagnostics)
+    v.push(RouteId.SettingsLicenses)
+    v.push(RouteId.SettingsBetaRedirect)
+    v.push(RouteId.SettingsIntegrationsRedirect)
+    v.push(RouteId.SettingsStorageRedirect)
+    v
+}

@@ -1,0 +1,41 @@
+// Ferro AI Studio — ModalWorkspaceTemplate (Tier 4 Template).
+// Preserves mounted background deck for Settings (/settings/*) and Usage (/usage).
+namespace studio.ui;
+
+pub struct ModalWorkspaceTemplate {
+    pub title: str,
+    pub min_center_width: u32,
+}
+
+@noinline
+pub fn ModalWorkspaceTemplate.new(title: str) -> ModalWorkspaceTemplate {
+    ModalWorkspaceTemplate { title: title, min_center_width: 520u32 }
+}
+
+impl UiTemplate for ModalWorkspaceTemplate {
+    fn template_id(self) -> str { "modal-workspace" }
+
+    @noinline
+    fn build_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        if self.title.trim().len() == 0u64 {
+            return Result<AppShellTemplate, str>.Err("ModalWorkspaceTemplate requires non-empty title")
+        }
+        if self.min_center_width < 480u32 {
+            return Result<AppShellTemplate, str>.Err("ModalWorkspaceTemplate min_center_width must be >= 480")
+        }
+        let b: AppShellBuilder = AppShellBuilder.new(self.title)
+        b.with_theme(tokens.id)
+        b.with_sidebar_width(216u32)
+        b.with_min_center_width(self.min_center_width)
+
+        let tb_items: Vec<UiNode> = Vec.new()
+        let hdr: StudioTitleBar = StudioTitleBar.new("mw_hdr", "Ferro AI Studio", self.title, "Overlay")
+        let hdr_n: UiNode = hdr.to_custom_node(tokens)
+        ui_push_node(mut tb_items, mut hdr_n)
+        b.add_toolbar(Toolbar { id: "mw_tb", items: tb_items })
+
+        let tab: EdgeTabHandle = EdgeTabHandle.new("mw_term", "Terminal", "bottom", false)
+        b.add_status_node(tab.to_custom_node(tokens))
+        Result<AppShellTemplate, str>.Ok(b.build())
+    }
+}

@@ -1,0 +1,88 @@
+// Ferro AI Studio — TuiCockpitOverlay Domain Organism (organisms/cockpit, Audit C115).
+// Pure-TUI cockpit driving interface composing HarnessSelectorStrip, LedgerRow,
+// ApprovalQueueDock, ContextPressureRibbon, CockpitPromptRow, and EdgeTabHandle.
+namespace studio.ui;
+
+pub struct TuiCockpitOverlay {
+    pub base: ControlBase,
+    pub mode: CockpitOverlayMode,
+    pub provider: str,
+    pub model: str,
+    pub effort: str,
+    pub context_pct: u32,
+}
+
+@noinline
+pub fn TuiCockpitOverlay.new(
+    id: str,
+    mode: CockpitOverlayMode,
+    provider: str,
+    model: str,
+    effort: str,
+    context_pct: u32,
+) -> TuiCockpitOverlay {
+    TuiCockpitOverlay {
+        base: ControlBase.default(id),
+        mode: mode,
+        provider: provider,
+        model: model,
+        effort: effort,
+        context_pct: context_pct,
+    }
+}
+
+@noinline
+priv fn tco_render_html(mut x: TuiCockpitOverlay, t: ThemeTokens) -> str {
+    let hss: HarnessSelectorStrip = HarnessSelectorStrip.new("tco_hss", x.provider, x.model, x.effort, StatusLightState.Ok)
+    let lr: LedgerRow = LedgerRow.new("tco_lr", "14:22:09", "PLAN", "src/app/ui/router/app_router.ferro", 18u32, 2u32, StateGlyphKind.Run)
+    let aqd: ApprovalQueueDock = ApprovalQueueDock.new("tco_aqd", "src/app/ui/core/routes.ferro", "Approve once", "Deny", false)
+    let cpr_meter: ContextPressureRibbon = ContextPressureRibbon.new("tco_cpr", x.context_pct, 80u32, "Context budget")
+    let prompt: CockpitPromptRow = CockpitPromptRow.new("tco_prompt", "Ask or steer…", "Enter")
+    let tab: EdgeTabHandle = EdgeTabHandle.new("tco_tab", "Terminal", "bottom", true)
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-tui-cockpit-overlay", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" data-mode=\""); push_html_esc(mut out, cockpit_mode_str(x.mode))
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_elevated)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_strong)
+    out.push("\">"); out.push(hss.render_html(t)); out.push(lr.render_html(t))
+    out.push(aqd.render_html(t)); out.push(cpr_meter.render_html(t))
+    out.push(prompt.render_html(t)); out.push(tab.render_html(t)); out.push("</section>")
+    out
+}
+
+impl TuiCockpitOverlay {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: TuiCockpitOverlay = self; tco_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.accent); out.push("COCKPIT ["); out.push(cockpit_mode_str(self.mode))
+        out.push("] "); push_ansi_fg(mut out, t.text_primary); out.push(self.provider)
+        out.push(" / "); out.push(self.model); out.push(" ("); out.push(self.effort)
+        out.push(") ctx="); out.push_u64(self.context_pct.to_u64()); out.push("%")
+        push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: TuiCockpitOverlay = self
+        let out: str = "{\"kind\":\"tui_cockpit_overlay\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "mode", cockpit_mode_str(x.mode)); ir_kv(mut out, "provider", x.provider)
+        ir_kv(mut out, "model", x.model); ir_kv(mut out, "effort", x.effort)
+        ir_ku(mut out, "context_pct", x.context_pct.to_u64())
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
+        let v: UiAuditVisitor = UiAuditVisitor.new()
+        if self.provider.len() == 0u64 { v.push_violation("C115", self.base.id, "TuiCockpitOverlay requires provider") }
+        v.violations
+    }
+}
+
+impl CustomControl for TuiCockpitOverlay {
+    fn control_kind(self) -> str { "tui_cockpit_overlay" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: TuiCockpitOverlay = self
+        UiNode.Custom { kind: "tui_cockpit_overlay", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: tco_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

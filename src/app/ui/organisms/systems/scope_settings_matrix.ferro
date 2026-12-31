@@ -1,0 +1,59 @@
+// Ferro AI Studio — ScopeSettingsMatrix Domain Organism (organisms/systems).
+// Scope-aware settings matrix across All, Device, Environment, Project, and Checkout axes.
+namespace studio.ui;
+
+pub struct ScopeSettingsMatrix {
+    pub base: ControlBase,
+    pub title: str,
+    pub scope: SettingsScope,
+}
+
+@noinline
+pub fn ScopeSettingsMatrix.new(id: str, title: str, scope: SettingsScope) -> ScopeSettingsMatrix {
+    ScopeSettingsMatrix { base: ControlBase.default(id), title: title, scope: scope }
+}
+
+@noinline
+priv fn ssm_render_html(mut x: ScopeSettingsMatrix, t: ThemeTokens) -> str {
+    let sc: str = settings_scope_label(x.scope)
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-scope-settings-matrix", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" data-scope=\""); push_html_esc(mut out, sc)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\">"); push_html_esc(mut out, x.title)
+    out.push(" · "); push_html_esc(mut out, sc); out.push("</header></section>")
+    out
+}
+
+impl ScopeSettingsMatrix {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ScopeSettingsMatrix = self; ssm_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push(self.title); out.push(" [")
+        out.push(settings_scope_label(self.scope)); out.push("]"); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: ScopeSettingsMatrix = self
+        let out: str = "{\"kind\":\"scope_settings_matrix\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "title", x.title); ir_kv(mut out, "scope", settings_scope_label(x.scope))
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
+        let v: UiAuditVisitor = UiAuditVisitor.new()
+        if self.title.len() == 0u64 { v.push_violation("A003", self.base.id, "ScopeSettingsMatrix requires title") }
+        v.violations
+    }
+}
+
+impl CustomControl for ScopeSettingsMatrix {
+    fn control_kind(self) -> str { "scope_settings_matrix" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: ScopeSettingsMatrix = self
+        UiNode.Custom { kind: "scope_settings_matrix", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: ssm_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

@@ -1,0 +1,177 @@
+// Ferro AI Studio — Layer-3 Atomic UI TDD Test Suite.
+// Covers 47 routes, 5 domain molecules, 10 domain organisms (+ @ferro/charts@1 Sparkline slot),
+// 5 Studio templates, all 47 pages across HtmlCssRenderer & TuiAnsiRenderer, and adversarial guards.
+namespace studio.ui.tests;
+
+test "studio_01_version_and_routes" {
+    assert studio_version() == "0.1.0"
+    assert studio_product_name() == "Ferro AI Studio"
+    assert studio_app_id() == "ai.ferro.studio"
+
+    let all: Vec<RouteId> = all_route_ids()
+    assert all.len() == 47u64
+
+    let i: u64 = 0u64
+    while i < all.len() {
+        let r: RouteId = all[i]
+        let p: str = route_path(r)
+        assert p.len() > 0u64
+        let round: RouteId = route_from_path(p)
+        assert route_path(round) == p
+        let meta: RouteMeta = route_meta(r)
+        assert meta.title.len() > 0u64
+        i = i + 1u64
+    }
+
+    // 3 canonical legacy redirects
+    assert route_path(canonical_route(RouteId.SettingsBetaRedirect)) == "/settings/labs"
+    assert route_path(canonical_route(RouteId.SettingsIntegrationsRedirect)) == "/settings/browser"
+    assert route_path(canonical_route(RouteId.SettingsStorageRedirect)) == "/settings/maintenance"
+}
+
+test "studio_02_five_domain_molecules" {
+    let dark: ThemeTokens = resolve_theme_by_id("ferro")
+    let light: ThemeTokens = resolve_theme_by_id("ferro-light")
+
+    let lr: LedgerRow = LedgerRow.new("m_lr", "14:22:07", "DIFF", "src/app/ui/core/routes.ferro", 42u32, 7u32, StateGlyphKind.Pass)
+    lr.base.with_radius(4u32)
+    let aqd: ApprovalQueueDock = ApprovalQueueDock.new("m_aqd", "Edit providers/macos/pty_ffi.ferro", "Approve once", "Deny", false)
+    let hc: HunkCard = HunkCard.new("m_hc", "src/app/ui/router/app_router.ferro", 12u32, 3u32, HunkStatus.Current)
+    let hss: HarnessSelectorStrip = HarnessSelectorStrip.new("m_hss", "Claude", "Fable 5.2", "High", StatusLightState.Ok)
+    let cpr: CockpitPromptRow = CockpitPromptRow.new("m_cpr", "Message…", "Enter")
+
+    assert lr.render_html(dark).contains("ui-ledger-row") && lr.render_html(light).contains("ferro-light")
+    assert lr.render_tui(dark).contains("14:22:07") && lr.render_ir_json(dark).contains("ledger_row")
+    assert lr.audit_control().len() == 0u64
+
+    assert aqd.render_html(dark).contains("Approve once") && aqd.render_tui(dark).contains("Deny")
+    assert aqd.render_ir_json(dark).contains("approval_queue_dock") && aqd.audit_control().len() == 0u64
+
+    assert hc.render_html(dark).contains("ui-hunk-card") && hc.render_tui(dark).contains("+12")
+    assert hc.render_ir_json(dark).contains("hunk_card") && hc.audit_control().len() == 0u64
+
+    assert hss.render_html(dark).contains("Claude") && hss.render_tui(dark).contains("Fable 5.2")
+    assert hss.render_ir_json(dark).contains("harness_selector_strip") && hss.audit_control().len() == 0u64
+
+    assert cpr.render_html(dark).contains("ui-cockpit-prompt") && cpr.render_tui(dark).contains("Message")
+    assert cpr.render_ir_json(dark).contains("cockpit_prompt_row") && cpr.audit_control().len() == 0u64
+}
+
+test "studio_03_ten_domain_organisms_and_charts_slot" {
+    let tok: ThemeTokens = resolve_theme_by_id("ferro")
+
+    let o1: TurnLedger = TurnLedger.new("o_tl", "Active Thread")
+    let o2: ArtifactStage = ArtifactStage.new("o_as", "Preview Stage", "src/app/ui/core/version.ferro")
+    let o3: HunkReviewStream = HunkReviewStream.new("o_hrs", "PR #142", 2u32, 5u32)
+    let o4: ReviewGuideRail = ReviewGuideRail.new("o_rgr", "Review Guide", 5u32)
+    let o5: WorktreeLaneGraph = WorktreeLaneGraph.new("o_wlg", "feat/layer3-atomic-ui", 12u32, 2u32)
+    let o6: AgentLaneDeck = AgentLaneDeck.new("o_ald", "Agent Fleet", 9u32, 2u32)
+    let o7: ProjectHostHub = ProjectHostHub.new("o_phh", "Helms-AI/ferro-ai-studio", "develop", 42u32, 61u32)
+
+    // Layer-1B @ferro/charts@1 mounted via named slot — zero peer cycle
+    let sp: Sparkline = Sparkline.new("ch_eval_spark", "Eval Pass Rate", SparkKind.Line, ChartTone.Success)
+    sp.values.push(88i64)
+    sp.values.push(92i64)
+    sp.values.push(96i64)
+    let o8: EvalBenchmarkMatrix = EvalBenchmarkMatrix.new("o_ebm", "Eval Benchmarks", sp.render_svg_html(), sp.render_tui_ansi())
+
+    let o9: ScopeSettingsMatrix = ScopeSettingsMatrix.new("o_ssm", "Settings", SettingsScope.All)
+    let o10: TuiCockpitOverlay = TuiCockpitOverlay.new("o_tco", CockpitOverlayMode.MidCentered, "Claude", "Fable 5.2", "High", 62u32)
+
+    assert o1.render_html(tok).contains("ui-turn-ledger") && o1.render_tui(tok).contains("Active Thread") && o1.audit_control().len() == 0u64
+    assert o2.render_html(tok).contains("ui-artifact-stage") && o2.render_tui(tok).contains("Preview Stage") && o2.audit_control().len() == 0u64
+    assert o3.render_html(tok).contains("ui-hunk-review-stream") && o3.render_tui(tok).contains("PR #142") && o3.audit_control().len() == 0u64
+    assert o4.render_html(tok).contains("ui-review-guide-rail") && o4.render_tui(tok).contains("Review Guide") && o4.audit_control().len() == 0u64
+    assert o5.render_html(tok).contains("ui-worktree-lane-graph") && o5.render_tui(tok).contains("feat/layer3-atomic-ui") && o5.audit_control().len() == 0u64
+    assert o6.render_html(tok).contains("ui-agent-lane-deck") && o6.render_tui(tok).contains("Agent Fleet") && o6.audit_control().len() == 0u64
+    assert o7.render_html(tok).contains("ui-project-host-hub") && o7.render_html(tok).contains("New Worktree") && o7.audit_control().len() == 0u64
+    assert o8.render_html(tok).contains("fc-spark") && o8.render_html(tok).contains("ui-eval-benchmark-matrix") && o8.audit_control().len() == 0u64
+    assert o9.render_html(tok).contains("ui-scope-settings-matrix") && o9.render_tui(tok).contains("Settings") && o9.audit_control().len() == 0u64
+    assert o10.render_html(tok).contains("ui-tui-cockpit-overlay") && o10.render_html(tok).contains("mid-centered") && o10.audit_control().len() == 0u64
+}
+
+test "studio_04_five_studio_templates_and_audit" {
+    let tok: ThemeTokens = resolve_theme_by_id("ferro")
+
+    match StudioDeckTemplate.new("Ferro AI Studio", "Thread", "feat/layer3-atomic-ui").build_shell(tok) {
+        .Ok(s) => { assert audit_app_shell(s).ok },
+        .Err(_) => { assert false },
+    }
+    match ModalWorkspaceTemplate.new("Settings").build_shell(tok) {
+        .Ok(s) => { assert audit_app_shell(s).ok },
+        .Err(_) => { assert false },
+    }
+    match OnboardingTemplate.new("Welcome to Ferro AI Studio").build_shell(tok) {
+        .Ok(s) => { assert audit_app_shell(s).ok },
+        .Err(_) => { assert false },
+    }
+    match TuiAnsiTemplate.new("Ferro AI Studio TUI").build_shell(tok) {
+        .Ok(s) => { assert audit_app_shell(s).ok },
+        .Err(_) => { assert false },
+    }
+    match MobileCompanionTemplate.new("Ferro AI Studio Mobile").build_shell(tok) {
+        .Ok(s) => { assert audit_app_shell(s).ok },
+        .Err(_) => { assert false },
+    }
+
+    // Fail-closed guards
+    match StudioDeckTemplate.new("", "Thread", "develop").build_shell(tok) {
+        .Ok(_) => { assert false },
+        .Err(_) => { assert true },
+    }
+    let narrow: StudioDeckTemplate = StudioDeckTemplate.new("Too Narrow", "Thread", "develop")
+    narrow.min_center_width = 320u32
+    match narrow.build_shell(tok) {
+        .Ok(_) => { assert false },
+        .Err(_) => { assert true },
+    }
+}
+
+test "studio_05_all_47_pages_and_multi_renderer" {
+    let state: StudioState = StudioState.default()
+    let theme: FerroTheme = FerroTheme.new()
+    let density: CompactDensity = CompactDensity.new()
+    let html_r: HtmlCssRenderer = HtmlCssRenderer.new()
+    let tui_r: TuiAnsiRenderer = TuiAnsiRenderer.new()
+    let all: Vec<RouteId> = all_route_ids()
+    assert all.len() == 47u64
+
+    let i: u64 = 0u64
+    while i < all.len() {
+        let r: RouteId = all[i]
+        match render_studio_route(r, state, theme, density, html_r) {
+            .Ok(res) => {
+                assert res.audit.ok
+                assert res.rendered.len() > 0u64
+            },
+            .Err(_) => { assert false },
+        }
+        match render_studio_route(r, state, theme, density, tui_r) {
+            .Ok(res) => {
+                assert res.audit.ok
+                assert res.rendered.len() > 0u64
+            },
+            .Err(_) => { assert false },
+        }
+        i = i + 1u64
+    }
+}
+
+test "studio_06_adversarial_theme_and_lock_guards" {
+    let tok: ThemeTokens = resolve_theme_by_id("ferro")
+    assert run_theme_tck(FerroLightTheme.new()).ok
+
+    // Low-contrast AtomThemeOverride must fail A010
+    let bad_base: ControlBase = ControlBase.default("bad_studio_ov")
+    bad_base.with_bg(Rgb { r: 20u8, g: 20u8, b: 20u8 })
+    bad_base.with_fg(Rgb { r: 28u8, g: 28u8, b: 28u8 })
+    let v_bad: UiAuditVisitor = UiAuditVisitor.new()
+    audit_control_base_theme(mut bad_base, tok, mut v_bad)
+    assert v_bad.violations.len() == 1u64 && v_bad.violations[0u64].rule == "A010"
+
+    // DockZonePolicy lock_reason > 40 chars must fail C116
+    let dpc: DockablePanelContainer = DockablePanelContainer.new("bad_dpc", "Panel", "bottom", 900u32, 240u32, "")
+    dpc.policy.locked = true
+    dpc.policy.lock_reason = "This lock reason intentionally exceeds forty characters limit"
+    assert dpc.audit_control().len() > 0u64
+}

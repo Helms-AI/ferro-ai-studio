@@ -1,0 +1,22 @@
+// Ferro AI Studio — PullRequestsPage (/pull-requests, Tier 5 Page).
+namespace studio.ui;
+
+pub struct PullRequestsPage { pub branch: str }
+@noinline pub fn PullRequestsPage.new(branch: str) -> PullRequestsPage { PullRequestsPage { branch: branch } }
+
+impl UiPage for PullRequestsPage {
+    fn page_id(self) -> str { "pull-requests" }
+    fn page_title(self) -> str { "Pull Requests" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Review", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let rgr: ReviewGuideRail = ReviewGuideRail.new("pg_pr_rgr", "Review Guide", 5u32)
+        let n1: UiNode = rgr.to_custom_node(tokens)
+        ui_push_node(mut sh.split.sidebar, mut n1)
+        let hrs: HunkReviewStream = HunkReviewStream.new("pg_pr_hrs", "Pull Request Review", 1u32, 5u32)
+        let n2: UiNode = hrs.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n2)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

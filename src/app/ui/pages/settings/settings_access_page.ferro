@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsAccessPage (/settings/access, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsAccessPage { pub scope: SettingsScope }
+@noinline pub fn SettingsAccessPage.new(scope: SettingsScope) -> SettingsAccessPage { SettingsAccessPage { scope: scope } }
+
+impl UiPage for SettingsAccessPage {
+    fn page_id(self) -> str { "settings-access" }
+    fn page_title(self) -> str { "Sharing & Access" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Sharing & Access").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_acc", "Sharing & Access", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

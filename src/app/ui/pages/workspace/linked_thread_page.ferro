@@ -1,0 +1,19 @@
+// Ferro AI Studio — LinkedThreadPage (/linked/..., Tier 5 Page).
+namespace studio.ui;
+
+pub struct LinkedThreadPage { pub branch: str }
+@noinline pub fn LinkedThreadPage.new(branch: str) -> LinkedThreadPage { LinkedThreadPage { branch: branch } }
+
+impl UiPage for LinkedThreadPage {
+    fn page_id(self) -> str { "linked-thread" }
+    fn page_title(self) -> str { "Linked Thread" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Thread", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let tl: TurnLedger = TurnLedger.new("pg_lt_tl", "Linked Remote Thread")
+        let n: UiNode = tl.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

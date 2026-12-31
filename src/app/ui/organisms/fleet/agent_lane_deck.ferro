@@ -1,0 +1,73 @@
+// Ferro AI Studio — AgentLaneDeck Domain Organism (organisms/fleet, Audit C110).
+// Multi-agent lane deck composing RulerAxis, StateGlyph, and TelemetryCell.
+namespace studio.ui;
+
+pub struct AgentLaneDeck {
+    pub base: ControlBase,
+    pub title: str,
+    pub active_agents: u32,
+    pub pending_gates: u32,
+}
+
+@noinline
+pub fn AgentLaneDeck.new(id: str, title: str, active_agents: u32, pending_gates: u32) -> AgentLaneDeck {
+    AgentLaneDeck {
+        base: ControlBase.default(id),
+        title: title,
+        active_agents: active_agents,
+        pending_gates: pending_gates,
+    }
+}
+
+@noinline
+priv fn ald_render_html(mut x: AgentLaneDeck, t: ThemeTokens) -> str {
+    let ra: RulerAxis = RulerAxis.new("ald_ruler", 60u32, 15u32, "m")
+    let a_s: str = ""
+    a_s.push_u64(x.active_agents.to_u64())
+    let g_s: str = ""
+    g_s.push_u64(x.pending_gates.to_u64())
+    let tc1: TelemetryCell = TelemetryCell.new("ald_agents", "agents", a_s, "")
+    let tc2: TelemetryCell = TelemetryCell.new("ald_gates", "gates", g_s, "")
+    let sg: StateGlyph = StateGlyph.new("ald_sg", StateGlyphKind.Run, "Live")
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-agent-lane-deck", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\">"); push_html_esc(mut out, x.title)
+    out.push(" "); out.push(sg.render_html(t)); out.push(tc1.render_html(t)); out.push(tc2.render_html(t))
+    out.push("</header>"); out.push(ra.render_html(t)); out.push("</section>")
+    out
+}
+
+impl AgentLaneDeck {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: AgentLaneDeck = self; ald_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push("AGENT LANES · "); out.push(self.title)
+        out.push(" agents="); out.push_u64(self.active_agents.to_u64())
+        out.push(" gates="); out.push_u64(self.pending_gates.to_u64()); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: AgentLaneDeck = self
+        let out: str = "{\"kind\":\"agent_lane_deck\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id); ir_kv(mut out, "title", x.title)
+        ir_ku(mut out, "active_agents", x.active_agents.to_u64()); ir_ku(mut out, "pending_gates", x.pending_gates.to_u64())
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
+        let v: UiAuditVisitor = UiAuditVisitor.new()
+        if self.title.len() == 0u64 { v.push_violation("C110", self.base.id, "AgentLaneDeck requires title") }
+        v.violations
+    }
+}
+
+impl CustomControl for AgentLaneDeck {
+    fn control_kind(self) -> str { "agent_lane_deck" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: AgentLaneDeck = self
+        UiNode.Custom { kind: "agent_lane_deck", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: ald_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

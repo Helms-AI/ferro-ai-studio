@@ -1,0 +1,39 @@
+// Ferro AI Studio — MobileCompanionTemplate (Tier 4 Template).
+// Thin companion wireframe for iOS SwiftUI 18+ and Android Compose API 24+.
+namespace studio.ui;
+
+pub struct MobileCompanionTemplate {
+    pub title: str,
+}
+
+@noinline
+pub fn MobileCompanionTemplate.new(title: str) -> MobileCompanionTemplate {
+    MobileCompanionTemplate { title: title }
+}
+
+impl UiTemplate for MobileCompanionTemplate {
+    fn template_id(self) -> str { "mobile-companion" }
+
+    @noinline
+    fn build_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        if self.title.trim().len() == 0u64 {
+            return Result<AppShellTemplate, str>.Err("MobileCompanionTemplate requires non-empty title")
+        }
+        let b: AppShellBuilder = AppShellBuilder.new(self.title)
+        b.with_theme(tokens.id)
+        b.with_sidebar_width(0u32)
+        b.with_min_center_width(480u32)
+
+        let tb_items: Vec<UiNode> = Vec.new()
+        let hdr: StudioTitleBar = StudioTitleBar.new("mc_hdr", self.title, "Companion", "Synced")
+        let hdr_n: UiNode = hdr.to_custom_node(tokens)
+        ui_push_node(mut tb_items, mut hdr_n)
+        b.add_toolbar(Toolbar { id: "mc_tb", items: tb_items })
+
+        let clr: ChordLegendRail = ChordLegendRail.new("mc_nav")
+        clr.items.push(ChordLegendItem { chord: "1", action: "Thread" })
+        clr.items.push(ChordLegendItem { chord: "2", action: "Review" })
+        b.add_status_node(clr.to_custom_node(tokens))
+        Result<AppShellTemplate, str>.Ok(b.build())
+    }
+}

@@ -1,0 +1,22 @@
+// Ferro AI Studio — UsagePage (/usage, Tier 5 Page).
+namespace studio.ui;
+
+pub struct UsagePage { pub quota_pct: u32 }
+@noinline pub fn UsagePage.new(quota_pct: u32) -> UsagePage { UsagePage { quota_pct: quota_pct } }
+
+impl UiPage for UsagePage {
+    fn page_id(self) -> str { "usage" }
+    fn page_title(self) -> str { "Usage & Quota" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Usage & Quota").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let qbg: QuotaBurnGauge = QuotaBurnGauge.new("pg_usage_qbg", "Daily Quota", "Active", self.quota_pct, 55u32)
+        let ebm: EvalBenchmarkMatrix = EvalBenchmarkMatrix.new("pg_usage_ebm", "Token & Cost Benchmarks", "", "")
+        let n1: UiNode = qbg.to_custom_node(tokens)
+        let n2: UiNode = ebm.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n1)
+        ui_push_node(mut sh.split.center, mut n2)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

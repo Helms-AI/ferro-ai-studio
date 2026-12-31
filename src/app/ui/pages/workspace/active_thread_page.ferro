@@ -1,0 +1,48 @@
+// Ferro AI Studio — ActiveThreadPage (/$environmentId/$threadId, Tier 5 Page).
+namespace studio.ui;
+
+pub struct ActiveThreadPage {
+    pub branch: str,
+    pub mode: CockpitOverlayMode,
+    pub provider: str,
+    pub model: str,
+    pub effort: str,
+    pub context_pct: u32,
+}
+@noinline pub fn ActiveThreadPage.new(
+    branch: str,
+    mode: CockpitOverlayMode,
+    provider: str,
+    model: str,
+    effort: str,
+    context_pct: u32,
+) -> ActiveThreadPage {
+    ActiveThreadPage {
+        branch: branch,
+        mode: mode,
+        provider: provider,
+        model: model,
+        effort: effort,
+        context_pct: context_pct,
+    }
+}
+
+impl UiPage for ActiveThreadPage {
+    fn page_id(self) -> str { "active-thread" }
+    fn page_title(self) -> str { "Active Thread" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Thread", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let tl: TurnLedger = TurnLedger.new("pg_at_tl", "Active Thread")
+        let tco: TuiCockpitOverlay = TuiCockpitOverlay.new("pg_at_tco", self.mode, self.provider, self.model, self.effort, self.context_pct)
+        let n1: UiNode = tl.to_custom_node(tokens)
+        let n2: UiNode = tco.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n1)
+        ui_push_node(mut sh.split.center, mut n2)
+        let ast: ArtifactStage = ArtifactStage.new("pg_at_as", "Preview Stage", "src/app/ui/core/routes.ferro")
+        let n3: UiNode = ast.to_custom_node(tokens)
+        ui_push_node(mut sh.inspector.sections, mut n3)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

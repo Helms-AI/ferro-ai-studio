@@ -14,16 +14,16 @@ Read-only inspection of `Helms-AI/ferro-ui` (`v0.4.0`) confirmed that the theme 
 
 This handoff aligns 1:1 with the 5-layer acyclic architecture in `ferro_atomic_ui_architecture_plan.md`:
 
-- **Layer 0:** `Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.1.0`)
+- **Layer 0:** `Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.2.0+`, `v0.3.0` on `main`)
 - **Layer 1A:** `Helms-AI/ferro-ui` (`v0.5.0`) — strictly 1 component per `.ferro` file
 - **Layer 1B:** `Helms-AI/ferro-charts` (`v0.5.0`) — strictly 1 component per `.ferro` file
 - **Layer 2:** `Helms-AI/ferro-designer` (`v0.2.0`) — zero duplicated `Rgb`/WCAG/palettes
 - **Layer 3:** `Helms-AI/ferro-ai-studio` — fills in domain `src/app/ui/` after Phases 0–2 release
-- **Enforcement:** `Helms-AI/ferro-workflows@v1.2.0` (`deps:`, `atomic-guard: true`, `scripts/atomic-arch-guard.mjs`) + locked `ferro-hub` rule `rules/stacks/atomic-ui-architecture.md`
+- **Enforcement:** `Helms-AI/ferro-workflows@v1.2.0` (`deps:`, `atomic-guard: true`, pure-Ferro `ferro-architect audit-atomic --json .` from `ferro-plugger v0.5.0`) + locked `ferro-hub` rule `rules/stacks/atomic-ui-architecture.md`
 
 ---
 
-## 2. Phase 1 Requirements: `Helms-AI/ferro-theme` (`v0.1.0`, `@ferro/theme@2`)
+## 2. Phase 1 Requirements: `Helms-AI/ferro-theme` (`v0.2.0+`, `@ferro/theme@2`)
 
 ### 2.1 Surface & Hairline Ladders (`tokens/semantic_tokens.ferro`)
 
@@ -112,9 +112,9 @@ Every component below carries `ControlBase` (with `AtomThemeOverride`), reads `T
 - **Out of scope for coordinator (stays in `Helms-AI/ferro-ai-studio`):**
   - All Layer-3 domain molecules (`LedgerRow`, `ApprovalQueueDock`, `HunkCard`, `HarnessSelectorStrip`, `CockpitPromptRow`), 10 domain organisms (`TurnLedger`, `ArtifactStage`, `HunkReviewStream`, `ReviewGuideRail`, `WorktreeLaneGraph`, `AgentLaneDeck`, `ProjectHostHub`, `EvalBenchmarkMatrix`, `ScopeSettingsMatrix`, `TuiCockpitOverlay`), Studio templates, and 47 route pages under `src/app/ui/`.
 - **Verification Gate (Coordinator):**
-  - `atomic-arch-guard.mjs --json` reports `ok: true`, `bundled_files: 0`, `layer_violations: 0`, `cycles: 0`, `unparameterized_atoms: 0`.
+  - `ferro-architect audit-atomic --json .` reports `ok: true`, `bundled_files: 0`, `layer_violations: 0`, `cycles: 0`, `unparameterized_atoms: 0`.
   - `run_theme_tck` passes 100% across all 7 themes + patched `AtomThemeOverride` combinations (including `text_muted_on_bg_elevated_aa` and `reason_on_bg_surface_aa`).
   - `ferro check --json . && ferro test .` green on `Helms-AI/ferro v0.3.0`.
 - **Integration Gate (Back to `ferro-ai-studio`):**
-  - Post released tags and commit SHAs (`ferro-workflows@v1.2.0`, `ferro-theme@v0.1.0`, `ferro-ui@v0.5.0`, `ferro-charts@v0.5.0`, and `ferro-hub` sync confirmation) to `agent-bus` room `ferro-atomic-ui`.
-  - `ferro-ai-studio` will then sync `ferro-hub`, wire `workspace.ferro` / CI `deps:`, and fill in all Layer-3 `src/app/ui/{core,molecules,organisms,templates,pages}/` files (strictly 1 `.ferro` file per component, passing `atomic-arch-guard.mjs`, `ferro check --json .`, and `ferro test .`).
+  - Post released tags and commit SHAs (`ferro-workflows@v1.2.0`, `ferro-theme@v0.2.0`, `ferro-ui@v0.5.0`, `ferro-charts@v0.5.0`, and `ferro-hub` sync confirmation) to `agent-bus` room `ferro-atomic-ui`.
+  - `ferro-ai-studio` will then sync `ferro-hub`, wire `workspace.ferro` / CI `deps:`, and fill in all Layer-3 `src/app/ui/{core,molecules,organisms,templates,pages}/` files (strictly 1 `.ferro` file per component, passing `ferro-architect audit-atomic --json .`, `ferro check --json .`, and `ferro test .`).
