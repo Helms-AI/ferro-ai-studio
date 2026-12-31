@@ -2,7 +2,7 @@
 Package {
     name: "ferro_ai_studio"
     version: "0.1.0"
-    caps: [.Env, .Fs, .Net, .Process, .Stdio]
+    caps: [.Env, .Fs, .Net, .Process, .Scheduler, .Stdio]
     deps: [
         Dep { name: "theme", source: .Git { url: "github:Helms-AI/ferro-theme", tag: "v0.3.1" } }
         Dep { name: "ui.pages", source: .Git { url: "github:Helms-AI/ferro-ui", tag: "v0.7.1", path: "src/ui/pages" } }

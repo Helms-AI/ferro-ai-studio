@@ -95,20 +95,39 @@ test "preview_03_interactive_html_and_json_contract" {
     assert css.len() > 200u64
     assert !css.contains("#")
 
-    // Active thread HTML includes titlebar, bridge hooks, and escapes hostile input
+    // Active thread HTML includes titlebar, bridge hooks, RFC 6455 byte inspector, and escapes hostile input
     dispatch_studio_action(mut state, mut backend, "deck.thread", "")
     dispatch_studio_action(mut state, mut backend, "cockpit.prompt", "<script>alert(1)</script>")
     let html: str = render_interactive_studio_html(state, backend)
     assert html.contains("<!DOCTYPE html>")
     assert html.contains("ui-studio-titlebar")
     assert html.contains("data-action=")
+    assert html.contains("hot-reload")
+    assert html.contains("st-bcell")
     assert !html.contains("<script>alert(1)</script>")
     assert html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")
 
-    // Systems/Usage deck embeds @ferro/charts@1 Sparkline
+    // Review deck renders diff hunks and scrubber
+    dispatch_studio_action(mut state, mut backend, "deck.review", "")
+    let rev_html: str = render_interactive_studio_html(state, backend)
+    assert rev_html.contains("st-hcard")
+    assert rev_html.contains("st-scrub")
+
+    // Fleet deck renders 9-lane Gantt timeline
+    dispatch_studio_action(mut state, mut backend, "deck.fleet", "")
+    let flt_html: str = render_interactive_studio_html(state, backend)
+    assert flt_html.contains("st-glane")
+
+    // Projects deck renders GitHub rulesets & Wave milestones
+    dispatch_studio_action(mut state, mut backend, "deck.projects", "")
+    let prj_html: str = render_interactive_studio_html(state, backend)
+    assert prj_html.contains("northstar-roadmap-protection")
+
+    // Systems/Evals deck embeds inline eval sparkline SVGs & perf budgets
     dispatch_studio_action(mut state, mut backend, "deck.systems", "")
     let sys_html: str = render_interactive_studio_html(state, backend)
-    assert sys_html.contains("fc-spark")
+    assert sys_html.contains("st-eval-svg")
+    assert sys_html.contains("st-bud-grid")
 
     // Status JSON contract
     let st_json: str = studio_status_json(state, backend)

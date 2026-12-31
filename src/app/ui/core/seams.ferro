@@ -1,4 +1,4 @@
-// Ferro AI Studio — Zero-Vtable Backend Seam, Initial Mock Provider & MVU Action Dispatcher.
+// Ferro AI Studio — Zero-Vtable Backend Seam, Rich V3/V4 Mock Provider & MVU Action Dispatcher.
 // Swapping MockStudioProvider for Wave 0-3 SQLite/Git/GitHub/ACP/PTY providers keeps UI unchanged.
 namespace studio.ui;
 
@@ -6,6 +6,7 @@ pub struct LedgerEntry {
     pub timestamp: str,
     pub kind_label: str,
     pub summary: str,
+    pub result_text: str,
     pub added: u32,
     pub removed: u32,
     pub state: StateGlyphKind,
@@ -32,6 +33,12 @@ pub struct AgentLaneItem {
     pub provider: str,
     pub task: str,
     pub pct: u32,
+    pub start_pct: u32,
+    pub ctx_pct: u32,
+    pub cost: str,
+    pub elapsed: str,
+    pub added: u32,
+    pub removed: u32,
     pub state: StateGlyphKind,
 }
 
@@ -85,39 +92,62 @@ pub struct MockStudioProvider {
 @noinline
 pub fn MockStudioProvider.seeded() -> MockStudioProvider {
     let ledger: Vec<LedgerEntry> = Vec.new()
-    ledger.push(LedgerEntry { timestamp: "10:01:12", kind_label: "BOOT", summary: "package.ferro loaded 71 components", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
-    ledger.push(LedgerEntry { timestamp: "10:01:44", kind_label: "READ", summary: "src/app/ui/core/routes.ferro", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
-    ledger.push(LedgerEntry { timestamp: "10:02:09", kind_label: "DIFF", summary: "src/app/ui/router/app_router.ferro", added: 42u32, removed: 7u32, state: StateGlyphKind.Pass })
-    ledger.push(LedgerEntry { timestamp: "10:02:31", kind_label: "TEST", summary: "ferro test . (9 passed, 0 failed)", added: 18u32, removed: 0u32, state: StateGlyphKind.Pass })
-    ledger.push(LedgerEntry { timestamp: "10:03:05", kind_label: "GATE", summary: "Awaiting approval for providers/macos/pty_ffi.ferro", added: 24u32, removed: 2u32, state: StateGlyphKind.Wait })
+    ledger.push(LedgerEntry { timestamp: "14:16:20", kind_label: "you", summary: "Cap the 64-bit extended length at 16 MiB and add a must_fail test.", result_text: "", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:16:24", kind_label: "think", summary: "Check the length before any allocation.", result_text: "3.1 s", added: 0u32, removed: 0u32, state: StateGlyphKind.Queue })
+    ledger.push(LedgerEntry { timestamp: "14:16:31", kind_label: "plan", summary: "read parser -> add cap -> add must_fail test", result_text: "3 steps", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:16:38", kind_label: "read", summary: "providers/macos/tls_ws_ffi.ferro", result_text: "150–240", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:16:52", kind_label: "find", summary: "read_len64", result_text: "4 matches", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:17:02", kind_label: "read", summary: "tests/net_pipes/ws_frame_test.ferro", result_text: "1–88", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:17:26", kind_label: "edit", summary: "providers/macos/tls_ws_ffi.ferro", result_text: "", added: 7u32, removed: 1u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:18:03", kind_label: "edit", summary: "tests/net_pipes/ws_frame_test.ferro", result_text: "", added: 62u32, removed: 8u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:18:40", kind_label: "run", summary: "ferro check --json .", result_text: "exit 0  0.61 s", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:19:12", kind_label: "run", summary: "ferro test tests/net_pipes/", result_text: "exit 1  1.42 s", added: 0u32, removed: 0u32, state: StateGlyphKind.Fail })
+    ledger.push(LedgerEntry { timestamp: "14:19:30", kind_label: "mcp", summary: "github · pull_request.get #142", result_text: "6/7 checks", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:19:44", kind_label: "mcp", summary: "atlassian · issue.get PLAT-88", result_text: "linked", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:20:15", kind_label: "ckpt", summary: "ckpt 7 · a41c9e2 · +69 −9", result_text: "saved", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
+    ledger.push(LedgerEntry { timestamp: "14:21:20", kind_label: "agent", summary: "verifier-1 · review #142 · read-only", result_text: "00:47", added: 0u32, removed: 0u32, state: StateGlyphKind.Run })
+    ledger.push(LedgerEntry { timestamp: "14:21:58", kind_label: "think", summary: "Failure is in read_ext_len, line 221.", result_text: "2.4 s", added: 0u32, removed: 0u32, state: StateGlyphKind.Queue })
+    ledger.push(LedgerEntry { timestamp: "14:22:07", kind_label: "gate", summary: "ferro test tests/net_pipes/ · terminal:operate", result_text: "waiting", added: 0u32, removed: 0u32, state: StateGlyphKind.Wait })
 
     let hunks: Vec<ReviewHunkItem> = Vec.new()
-    hunks.push(ReviewHunkItem { path: "src/app/ui/core/routes.ferro", added: 22u32, removed: 0u32, status: HunkStatus.Pass, summary: "47 typed routes + 3 canonical redirects" })
-    hunks.push(ReviewHunkItem { path: "src/app/ui/core/seams.ferro", added: 48u32, removed: 4u32, status: HunkStatus.Current, summary: "Zero-vtable StudioBackendSeam contract" })
-    hunks.push(ReviewHunkItem { path: "src/app/ui/server/preview_server.ferro", added: 64u32, removed: 0u32, status: HunkStatus.Pending, summary: "Interactive HTTP + bridge preview host" })
-    hunks.push(ReviewHunkItem { path: "src/app/ui/core/studio_css.ferro", added: 38u32, removed: 0u32, status: HunkStatus.Pending, summary: "Token-driven anodized CSS ladder" })
-    hunks.push(ReviewHunkItem { path: "src/app/cli/main.ferro", added: 19u32, removed: 0u32, status: HunkStatus.Deferred, summary: "serve / --html / --tui / status verbs" })
+    hunks.push(ReviewHunkItem { path: "providers/macos/tls_ws_ffi.ferro", added: 4u32, removed: 1u32, status: HunkStatus.Current, summary: "read_ext_len guard ahead of alloc" })
+    hunks.push(ReviewHunkItem { path: "providers/macos/tls_ws_ffi.ferro", added: 3u32, removed: 0u32, status: HunkStatus.Deferred, summary: "read_len64 failure path" })
+    hunks.push(ReviewHunkItem { path: "tests/net_pipes/ws_frame_test.ferro", added: 22u32, removed: 3u32, status: HunkStatus.Pass, summary: "masked_text_frame & boundary tests" })
+    hunks.push(ReviewHunkItem { path: "tests/net_pipes/ws_frame_test.ferro", added: 18u32, removed: 2u32, status: HunkStatus.Pass, summary: "len16_boundary assertions" })
+    hunks.push(ReviewHunkItem { path: "docs/prd/04-net-pipes.md", added: 6u32, removed: 1u32, status: HunkStatus.Pending, summary: "Document 16 MiB frame limit" })
 
     let worktrees: Vec<WorktreeItem> = Vec.new()
-    worktrees.push(WorktreeItem { branch: "feat/interactive-preview-shell", path: "~/.worktrees/ferro-ai-studio/preview-shell", added: 191u32, removed: 4u32, state: StateGlyphKind.Run })
-    worktrees.push(WorktreeItem { branch: "develop", path: "~/GitHub/helms-ai/ferro-ai-studio", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
-    worktrees.push(WorktreeItem { branch: "wp-01/core-contracts", path: "~/.worktrees/ferro-ai-studio/wp-01-contracts", added: 0u32, removed: 0u32, state: StateGlyphKind.Queue })
+    worktrees.push(WorktreeItem { branch: "wp-03 · event-store", path: "~/.worktrees/ferro-ai-studio/wp-03", added: 96u32, removed: 12u32, state: StateGlyphKind.Wait })
+    worktrees.push(WorktreeItem { branch: "wp-04 · impl", path: "~/.worktrees/ferro-ai-studio/wp-04", added: 182u32, removed: 22u32, state: StateGlyphKind.Wait })
+    worktrees.push(WorktreeItem { branch: "wp-05 · keychain", path: "~/.worktrees/ferro-ai-studio/wp-05", added: 121u32, removed: 8u32, state: StateGlyphKind.Run })
+    worktrees.push(WorktreeItem { branch: "wp-06 · pty", path: "~/.worktrees/ferro-ai-studio/wp-06", added: 74u32, removed: 6u32, state: StateGlyphKind.Run })
+    worktrees.push(WorktreeItem { branch: "wp-07 · worktree", path: "~/.worktrees/ferro-ai-studio/wp-07", added: 58u32, removed: 3u32, state: StateGlyphKind.Run })
+    worktrees.push(WorktreeItem { branch: "wp-08 · issues", path: "~/.worktrees/ferro-ai-studio/wp-08", added: 33u32, removed: 0u32, state: StateGlyphKind.Run })
+    worktrees.push(WorktreeItem { branch: "wp-09 · relay", path: "~/.worktrees/ferro-ai-studio/wp-09", added: 0u32, removed: 0u32, state: StateGlyphKind.Queue })
 
     let lanes: Vec<AgentLaneItem> = Vec.new()
-    lanes.push(AgentLaneItem { name: "ui-shell", provider: "Claude", task: "Live preview server + bridge", pct: 82u32, state: StateGlyphKind.Run })
-    lanes.push(AgentLaneItem { name: "audit-gate", provider: "Codex", task: "ferro-architect AT001-AT004", pct: 100u32, state: StateGlyphKind.Pass })
-    lanes.push(AgentLaneItem { name: "wp-01-prep", provider: "Claude", task: "Branded IDs & 9-stage pipeline", pct: 18u32, state: StateGlyphKind.Queue })
-    lanes.push(AgentLaneItem { name: "ffi-review", provider: "Codex", task: "macOS PTY approval gate", pct: 60u32, state: StateGlyphKind.Wait })
+    lanes.push(AgentLaneItem { name: "wp-03-author", provider: "wait", task: "event store replay", pct: 74u32, start_pct: 12u32, ctx_pct: 58u32, cost: "\$2.14", elapsed: "38:05", added: 96u32, removed: 12u32, state: StateGlyphKind.Wait })
+    lanes.push(AgentLaneItem { name: "wp-04-author", provider: "wait", task: "ws frame length cap", pct: 86u32, start_pct: 0u32, ctx_pct: 64u32, cost: "\$3.84", elapsed: "41:12", added: 182u32, removed: 22u32, state: StateGlyphKind.Wait })
+    lanes.push(AgentLaneItem { name: "wp-05-author", provider: "run", task: "keychain provider", pct: 56u32, start_pct: 30u32, ctx_pct: 47u32, cost: "\$2.37", elapsed: "29:40", added: 121u32, removed: 8u32, state: StateGlyphKind.Run })
+    lanes.push(AgentLaneItem { name: "wp-06-author", provider: "run", task: "pty adapter", pct: 48u32, start_pct: 38u32, ctx_pct: 41u32, cost: "\$1.92", elapsed: "24:18", added: 74u32, removed: 6u32, state: StateGlyphKind.Run })
+    lanes.push(AgentLaneItem { name: "wp-07-author", provider: "run", task: "worktree adapter", pct: 40u32, start_pct: 46u32, ctx_pct: 36u32, cost: "\$1.58", elapsed: "19:02", added: 58u32, removed: 3u32, state: StateGlyphKind.Run })
+    lanes.push(AgentLaneItem { name: "wp-08-author", provider: "run", task: "issue adapter", pct: 32u32, start_pct: 54u32, ctx_pct: 28u32, cost: "\$1.21", elapsed: "12:47", added: 33u32, removed: 0u32, state: StateGlyphKind.Run })
+    lanes.push(AgentLaneItem { name: "wp-09-author", provider: "queue", task: "relay adapter", pct: 0u32, start_pct: 86u32, ctx_pct: 0u32, cost: "\$0.00", elapsed: "00:00", added: 0u32, removed: 0u32, state: StateGlyphKind.Queue })
+    lanes.push(AgentLaneItem { name: "verifier-1", provider: "run", task: "review #142", pct: 6u32, start_pct: 80u32, ctx_pct: 22u32, cost: "\$0.62", elapsed: "00:47", added: 0u32, removed: 0u32, state: StateGlyphKind.Run })
+    lanes.push(AgentLaneItem { name: "verifier-2", provider: "pass", task: "review #141", pct: 20u32, start_pct: 66u32, ctx_pct: 31u32, cost: "\$1.68", elapsed: "06:31", added: 0u32, removed: 0u32, state: StateGlyphKind.Pass })
 
     let gates: Vec<PendingGateItem> = Vec.new()
-    gates.push(PendingGateItem { id: "gate_pty_01", target_path: "providers/macos/pty_ffi.ferro", summary: "Allow scoped PTY helper shim", protected_lock: true })
+    gates.push(PendingGateItem { id: "gate_2", target_path: "ferro test tests/net_pipes/", summary: "terminal:operate · wp-04-author", protected_lock: true })
+    gates.push(PendingGateItem { id: "gate_1", target_path: "github · rerun_failed #411", summary: "wp-04-impl · a41c9e2 · this run only", protected_lock: false })
 
     let eval_samples: Vec<i64> = Vec.new()
-    eval_samples.push(84i64)
     eval_samples.push(88i64)
     eval_samples.push(91i64)
     eval_samples.push(94i64)
+    eval_samples.push(92i64)
     eval_samples.push(96i64)
+    eval_samples.push(95i64)
+    eval_samples.push(98i64)
 
     MockStudioProvider {
         ledger: ledger,
@@ -128,21 +158,21 @@ pub fn MockStudioProvider.seeded() -> MockStudioProvider {
         project: ProjectRepoSummary {
             repo_slug: "Helms-AI/ferro-ai-studio",
             default_branch: "develop",
-            open_prs: 1u32,
+            open_prs: 6u32,
             open_issues: 26u32,
-            ci_status: "2/2 Passing",
-            quota_pct: 42u32,
+            ci_status: "CI 6/7",
+            quota_pct: 84u32,
         },
         eval_samples: eval_samples,
-        turn_seq: 6u32,
+        turn_seq: 17u32,
     }
 }
 
 @noinline
 priv fn mock_next_ts(seq: u32) -> str {
-    let s: str = "10:0"
-    let mins: u32 = 3u32 + (seq / 6u32)
-    let secs: u32 = (seq * 9u32) % 60u32
+    let s: str = "14:"
+    let mins: u32 = 22u32 + (seq / 6u32)
+    let secs: u32 = (seq * 7u32) % 60u32
     s.push_u64(mins.to_u64())
     s.push(":")
     if secs < 10u32 { s.push("0") }
@@ -173,13 +203,14 @@ impl StudioBackendSeam for MockStudioProvider {
         self.turn_seq = self.turn_seq + 1u32
         self.ledger.push(LedgerEntry {
             timestamp: mock_next_ts(self.turn_seq),
-            kind_label: "CHAT",
+            kind_label: "you",
             summary: trimmed,
+            result_text: "queued",
             added: 0u32,
             removed: 0u32,
             state: StateGlyphKind.Run,
         })
-        "Prompt queued on mock harness"
+        "Prompt queued on harness"
     }
 
     @noinline
@@ -194,7 +225,7 @@ impl StudioBackendSeam for MockStudioProvider {
         }
         self.pending_gates = remaining
         self.turn_seq = self.turn_seq + 1u32
-        let lbl: str = if approve { "PASS" } else { "DENY" }
+        let lbl: str = if approve { "run" } else { "deny" }
         let st: StateGlyphKind = if approve { StateGlyphKind.Pass } else { StateGlyphKind.Fail }
         let msg: str = if approve { "Approved once: " } else { "Denied gate: " }
         msg.push(g.target_path)
@@ -202,6 +233,7 @@ impl StudioBackendSeam for MockStudioProvider {
             timestamp: mock_next_ts(self.turn_seq),
             kind_label: lbl,
             summary: msg,
+            result_text: if approve { "exit 0" } else { "blocked" },
             added: 0u32,
             removed: 0u32,
             state: st,
@@ -240,7 +272,7 @@ impl StudioBackendSeam for MockStudioProvider {
 
     @noinline
     fn create_worktree(mut self, name: str) -> str {
-        let slug: str = if name.trim().len() > 0u64 { name.trim() } else { "wp-new-task" }
+        let slug: str = if name.trim().len() > 0u64 { name.trim() } else { "wp-10-live" }
         let p: str = "~/.worktrees/ferro-ai-studio/"
         p.push(slug)
         self.worktrees.push(WorktreeItem {
@@ -255,8 +287,9 @@ impl StudioBackendSeam for MockStudioProvider {
         msg.push(slug)
         self.ledger.push(LedgerEntry {
             timestamp: mock_next_ts(self.turn_seq),
-            kind_label: "GIT",
+            kind_label: "ckpt",
             summary: msg,
+            result_text: "saved",
             added: 0u32,
             removed: 0u32,
             state: StateGlyphKind.Pass,
@@ -274,30 +307,35 @@ pub fn dispatch_studio_action(
 ) {
     if action == "deck.thread" {
         state.active_route = RouteId.ActiveThread
+        state.active_subtab = ""
         state.palette_open = false
         state.last_notice = "Switched to Thread deck"
         return ()
     }
     if action == "deck.review" {
         state.active_route = RouteId.PullRequests
+        state.active_subtab = ""
         state.palette_open = false
         state.last_notice = "Switched to Review deck"
         return ()
     }
     if action == "deck.fleet" {
         state.active_route = RouteId.Home
+        state.active_subtab = ""
         state.palette_open = false
         state.last_notice = "Switched to Fleet deck"
         return ()
     }
     if action == "deck.projects" {
         state.active_route = RouteId.ProjectOverview
+        state.active_subtab = ""
         state.palette_open = false
         state.last_notice = "Switched to Projects deck"
         return ()
     }
     if action == "deck.systems" {
         state.active_route = RouteId.Usage
+        state.active_subtab = ""
         state.palette_open = false
         state.last_notice = "Switched to Systems deck"
         return ()
@@ -306,6 +344,19 @@ pub fn dispatch_studio_action(
         state.active_route = canonical_route(route_from_path(value))
         state.palette_open = false
         state.last_notice = "Navigated"
+        return ()
+    }
+    if action == "subtab.select" {
+        state.active_subtab = value
+        state.last_notice = value
+        return ()
+    }
+    if action == "left_tab.select" {
+        state.active_left_tab = value
+        return ()
+    }
+    if action == "right_tab.select" {
+        state.active_right_tab = value
         return ()
     }
     if action == "cockpit.prompt" {
@@ -335,12 +386,13 @@ pub fn dispatch_studio_action(
         return ()
     }
     if action == "hunk.review" {
-        state.reviewed_hunks = backend.mark_hunk(true)
+        let rev: u32 = backend.mark_hunk(true)
+        state.reviewed_hunks = if state.reviewed_hunks < state.total_hunks { state.reviewed_hunks + 1u32 } else { rev }
         state.last_notice = "Marked hunk reviewed"
         return ()
     }
     if action == "hunk.defer" {
-        state.reviewed_hunks = backend.mark_hunk(false)
+        let _ = backend.mark_hunk(false)
         state.last_notice = "Deferred hunk for follow-up"
         return ()
     }
@@ -353,11 +405,48 @@ pub fn dispatch_studio_action(
     if action == "cockpit.mode" {
         if value == "fullscreen" { state.cockpit_mode = CockpitOverlayMode.FullScreen }
         else if value == "mid-centered" { state.cockpit_mode = CockpitOverlayMode.MidCentered }
-        else if value == "docked" { state.cockpit_mode = CockpitOverlayMode.Docked }
-        else if value == "unpinned" { state.cockpit_mode = CockpitOverlayMode.Unpinned }
+        else if value == "docked" { state.cockpit_mode = CockpitOverlayMode.Docked; state.cockpit_pinned = true }
+        else if value == "unpinned" { state.cockpit_mode = CockpitOverlayMode.Unpinned; state.cockpit_pinned = false }
         else if value == "minimized" { state.cockpit_mode = CockpitOverlayMode.Minimized }
+        state.harness_picker_open = false
         state.last_notice = "Cockpit: "
         state.last_notice.push(cockpit_mode_str(state.cockpit_mode))
+        return ()
+    }
+    if action == "cockpit.dock_edge" {
+        if value == "left" || value == "right" || value == "bottom" {
+            state.cockpit_dock_edge = value
+            state.cockpit_mode = CockpitOverlayMode.Docked
+            state.cockpit_pinned = true
+            state.harness_picker_open = false
+            state.last_notice = "Cockpit docked "
+            state.last_notice.push(value)
+        }
+        return ()
+    }
+    if action == "cockpit.pin_toggle" {
+        state.cockpit_pinned = !state.cockpit_pinned
+        state.cockpit_mode = if state.cockpit_pinned { CockpitOverlayMode.Docked } else { CockpitOverlayMode.Unpinned }
+        state.last_notice = if state.cockpit_pinned { "Cockpit pinned" } else { "Cockpit unpinned" }
+        return ()
+    }
+    if action == "cockpit.picker_toggle" {
+        state.harness_picker_open = !state.harness_picker_open
+        return ()
+    }
+    if action == "cockpit.select_provider" {
+        if value == "claudeAgent" { state.active_provider = "claudeAgent"; state.active_model = "claude-opus-5-6"; state.active_effort = "max" }
+        else if value == "codex" { state.active_provider = "codex"; state.active_model = "gpt-5.3-codex"; state.active_effort = "high" }
+        else if value == "antigravity" { state.active_provider = "antigravity"; state.active_model = "gemini-3.8-flash"; state.active_effort = "med" }
+        else if value == "opencode" { state.active_provider = "opencode"; state.active_model = "qwen3.8:27b"; state.active_effort = "high" }
+        else if value == "cursor" { state.active_provider = "cursor"; state.active_model = "claude-sonnet-5-6"; state.active_effort = "med" }
+        state.harness_picker_open = false
+        state.last_notice = "Harness: "
+        state.last_notice.push(state.active_provider)
+        return ()
+    }
+    if action == "cockpit.toggle_tools" {
+        state.tools_expanded = !state.tools_expanded
         return ()
     }
     if action == "cockpit.toggle" {
@@ -367,6 +456,7 @@ pub fn dispatch_studio_action(
         } else {
             state.cockpit_mode = CockpitOverlayMode.Minimized
         }
+        state.harness_picker_open = false
         state.last_notice = "Cockpit: "
         state.last_notice.push(cockpit_mode_str(state.cockpit_mode))
         return ()
@@ -407,11 +497,15 @@ pub fn dispatch_studio_action(
         return ()
     }
     if action == "harness.effort" {
-        if value == "Low" || value == "Medium" || value == "High" || value == "Max" {
+        if value == "low" || value == "med" || value == "high" || value == "max" || value == "Low" || value == "Medium" || value == "High" || value == "Max" {
             state.active_effort = value
             state.last_notice = "Effort: "
             state.last_notice.push(value)
         }
+        return ()
+    }
+    if action == "eval.run_all" {
+        state.last_notice = "Eval suite queued (8/8)"
         return ()
     }
     if action == "palette.toggle" {
@@ -420,6 +514,7 @@ pub fn dispatch_studio_action(
     }
     if action == "palette.close" {
         state.palette_open = false
+        state.harness_picker_open = false
         return ()
     }
 }
@@ -435,6 +530,7 @@ pub fn studio_status_json(state: StudioState, backend: MockStudioProvider) -> st
     out.push("\",\"deck\":\""); push_ui_json_esc(mut out, deck_label(meta.deck))
     out.push("\",\"theme\":\""); push_ui_json_esc(mut out, state.theme_id)
     out.push("\",\"cockpit_mode\":\""); push_ui_json_esc(mut out, cockpit_mode_str(state.cockpit_mode))
+    out.push("\",\"cockpit_dock_edge\":\""); push_ui_json_esc(mut out, state.cockpit_dock_edge)
     out.push("\",\"dock_zone\":\""); push_ui_json_esc(mut out, state.dock_zone)
     out.push("\",\"dock_locked\":"); out.push(if state.dock_locked { "true" } else { "false" })
     out.push(",\"pending_gates\":"); out.push_u64(state.pending_gates.to_u64())
