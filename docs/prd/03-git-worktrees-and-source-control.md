@@ -3,7 +3,7 @@
 **Product:** Ferro AI Studio (pure-Ferro ecosystem; Workshop-aligned naming)
 **Status:** Specification Ready for Implementation
 **Traceability Prefix:** `SCM-001` – `SCM-056`
-**SPI Contract:** `@ferro/source-control@1`
+**SPI Contracts:** `@ferro/source-control@1`, `@ferro/project-host@1`, `@ferro/roadmap-provider@1`
 **Source Baseline:** `t3code` commit `37fa649a4332d91a379a3fe9ad9f8edc3600a360` + `ferro` `0.2.0` / `ferro-plugger` `0.2.0`
 
 ---
@@ -466,6 +466,8 @@ Zero inbound webhook receivers exist inside `@ferro/source-control@1` host adapt
     - Ship `FakeSourceControlDriver` (full-capability PR provider defaults, configurable `pull_requests: None` for readless hosts, scripted errors/rate-limits/SSE streams) and executable `run_source_control_tck<D: SourceControlDriver>` verifying URL round-trips, error sanitization, rate-limit backoff, capability honesty, and checkout/diff contracts.
 
 ### 6.4 Native GitHub Project Management (`GitHubProjectService`)
+
+> **Pluggable Seam Boundary (`PRD 00 §4.3`):** `GitHubProjectService` is the **initial built-in default provider** for **`@ferro/project-host@1`** (`ProjectHostProvider`), and Northstar is the initial default for **`@ferro/roadmap-provider@1`** (`RoadmapProvider`). GitLab, Forgejo/Gitea, Bitbucket Cloud/DC, Azure DevOps, local Git, or external MCP/CLI plugins can replace or run alongside GitHub per scope (`providers.toml`) behind explicit capability flags with zero hard-coded UI coupling.
 
 Extends the GitHub adapter from pull-request operations into a full native project control surface backing the **`Projects ⌥⌘4`** deck ([`docs/DESIGN-VISION-V3.md`](../DESIGN-VISION-V3.md)):
 

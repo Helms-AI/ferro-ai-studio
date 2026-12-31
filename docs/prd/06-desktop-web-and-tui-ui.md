@@ -35,6 +35,7 @@ Ferro AI Studio separates UI state, layout, auditing, and rendering completely f
 - All plugin/custom UI cards (MCP apps, HTML renders, workflow widgets, GenUI A2UI 0.9 / OpenUI 1.0 surfaces) enter through `ExtensionRegistry` named slots (`UiNode.Custom`, `CustomControl`, `NodeDecorator`, `ThemePatch`).
 - Every rendered surface and GenUI frame MUST pass `UiAuditVisitor` (`A001`–`A009`) before reaching any renderer; violations fail closed to a safe diagnostic card (never blank frames or unescaped script execution).
 - Host-provided system controls are diffed via `SysControlDiffVisitor` and routed by `DocumentRouter`.
+- **Pluggable V3/V4 UI & Workspace Seams (`PRD 00 §4.3`):** The UI binds generically to `@ferro/project-host@1`, `@ferro/roadmap-provider@1`, `@ferro/cockpit-driver@1`, `@ferro/dock-layout@1`, `@ferro/window-manager@1`, `@ferro/browser-preview@1`, `@ferro/device-stream@1`, `@ferro/code-intel@1`, `@ferro/search-index@1`, and `@ferro/notification-sink@1`. All mocked-up GitHub, Northstar, Simulator, Browser Lab, and Cockpit backends are **initial built-in defaults** that can be swapped per scope with honest capability-gated degradation.
 
 ---
 

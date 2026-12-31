@@ -3,7 +3,7 @@
 **Product:** Ferro AI Studio (pure-Ferro ecosystem; Workshop-aligned naming)
 **Status:** Specification Ready for Implementation
 **Traceability Prefix:** `INT-001` – `INT-044`
-**SPI Contracts:** `@ferro/issue-tracker@1`, `@ferro/secret-provider@1`, `@ferro/secret-store@1`, `@ferro/workflow-runtime@1`
+**SPI Contracts:** `@ferro/issue-tracker@1`, `@ferro/secret-provider@1`, `@ferro/secret-store@1`, `@ferro/workflow-runtime@1`, `@ferro/roadmap-provider@1`, `@ferro/notification-sink@1`
 **Source Baseline:** `t3code` commit `37fa649a4332d91a379a3fe9ad9f8edc3600a360` + `ferro` `0.2.0` / `ferro-plugger` `0.2.0`
 
 ---
@@ -23,6 +23,18 @@ This PRD specifies the complete integrations plane for **Ferro AI Studio**:
 | `t3code` `apps/server` secret storage | Uses unencrypted `0o600` files in `secretsDir`; OS keychain (`ElectronSafeStorage`) existed only in Electron desktop. | Store secrets encrypted in OS Keychain / Credential Manager by default, with an explicit owner-only `0o600` sealed-file fallback only for headless Linux daemons without D-Bus/libsecret (sealed with a host-bound master key and clearly surfaced as degraded security). |
 | `t3code` SCM webhooks | Zero inbound webhook receivers in SCM adapters; webhook ingress exists only in `scheduledTasks`. | Centralize all inbound webhook ingress at `/api/hooks/:hookId/:token` with replay protection, dedupe queue, and `60 req/min` rate limiting, feeding workflows and scheduled tasks uniformly. |
 | `ferro/pkg/tls` & `std.ws` | No TLS 1.3 or WebSocket in pure-Ferro stdlib. | Route Linear GraphQL, Jira REST v3, and outbound webhook/relay traffic over the native host TLS/HTTP bridge (`@ferro/http-client@1`). |
+
+### 1.2 Pluggable Integrations & Built-In Defaults (`PRD 00 §4.3`)
+
+Every integration in this domain resolves through the 4-scope `providers.toml` registry (`Checkout` > `Project` > `Environment` > `Device`) and accepts out-of-process MCP/CLI plugin replacements without recompiling Binary 1:
+
+| Seam Contract | Initial Built-In Default(s) | Replaceable Via |
+| :--- | :--- | :--- |
+| `@ferro/issue-tracker@1` | Linear, Jira Cloud, SCM-hosted issues (GitHub) | Multi-instance registry + MCP/CLI plugin |
+| `@ferro/secret-provider@1` | 1Password (`op`), OS Keychain / `libsecret` / DPAPI | Multi-instance registry + MCP/CLI plugin (e.g., Vault, AWS Secrets Manager, SOPS) |
+| `@ferro/workflow-runtime@1` | Ferro TOML DAG (`workflows/*.toml`, SQLite outbox, cron, webhooks) | `plugger.lock` + MCP/CLI plugin (e.g., Temporal, GitHub Actions, Dagger) |
+| `@ferro/roadmap-provider@1` | Northstar (`refs/heads/northstar-roadmap`, Wiki, Milestones) | Multi-instance registry + MCP/CLI plugin (e.g., GitHub Projects v2, Linear Roadmaps) |
+| `@ferro/notification-sink@1` | OS Native Notifications + CoreAudio / Web Audio Chimes | Multi-instance registry + MCP/CLI plugin (e.g., Slack, Discord, `agent-bus`, PagerDuty) |
 
 ---
 
