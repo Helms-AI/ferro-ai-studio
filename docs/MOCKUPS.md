@@ -1,6 +1,22 @@
 # Ferro AI Studio — UI View Concept Mockups
 
-## V3 — Uniform-Header Tabbed, Nested-Subtab, Native GitHub & Multi-Window Suite (12 Screens)
+## V4 — Pure-TUI Cockpit-First & Universal Dockable Responsive Panels (7 Screens)
+
+Seven precision-instrument showcase screens co-designed with **Claude Fable 5.2 (`--effort high`)** and rendered in a **single pass** in Nano Banana proving the **Pure-TUI Cockpit-First** model (`FullScreen`, `MidCentered 60%×75%`, `Docked Right/Bottom`, draggable `Unpinned` & `Minimized` `"Terminal"` edge-tabs) plus **universal dockable, lockable, auto-tabbed, container-responsive panels** (`C115`–`C116`). Full contracts live in [`docs/DESIGN-VISION-V4.md`](DESIGN-VISION-V4.md).
+
+| # | File | State / Surface | Key Proof Points |
+| :-: | :--- | :--- | :--- |
+| **01** | [`screen-01-cockpit-fullscreen.png`](../mockups/v4/screen-01-cockpit-fullscreen.png) | **Full-Screen Pure-TUI Cockpit** (`⌥⌘Space`) | 100% window interior beneath uniform 40px header, inline `@ferro/harness-discovery@1` `provider / model / effort` selectors, minimal chat + collapsed tool line + `y Approve once` gate + `Message >` |
+| **02** | [`screen-02-cockpit-mid-centered.png`](../mockups/v4/screen-02-cockpit-mid-centered.png) | **Mid-Screen Centered (`60% × 75%`)** (`⌥⌘C`) | Centered floating Cockpit over dimmed live `Projects ⌥⌘4 → GitHub` deck with open inline `@ferro/harness-discovery@1` provider/model/effort picker |
+| **03** | [`screen-03-cockpit-docked-right-pinned.png`](../mockups/v4/screen-03-cockpit-docked-right-pinned.png) | **Docked Right (Pinned)** (`⌥⌘→`, `Pin ●`) | True-flow 58/42 split pairing live `Review ⌥⌘2 → Code & Hunks` (`PR #142`) with pinned right pure-TUI Cockpit |
+| **04** | [`screen-04-cockpit-docked-bottom-pinned.png`](../mockups/v4/screen-04-cockpit-docked-bottom-pinned.png) | **Docked Bottom (Pinned)** (`⌥⌘↓`, `Pin ●`) | True-flow 56/44 vertical split pairing `Projects ⌥⌘4 → GitHub` (`northstar-roadmap-protection` ID `30923297`, Actions, Waves) above pinned bottom Cockpit console |
+| **05** | [`screen-05-cockpit-unpinned-right-tab.png`](../mockups/v4/screen-05-cockpit-unpinned-right-tab.png) | **Unpinned Right Edge-Tab (`Terminal`)** (`⌥⌘P`) | Full uncluttered `Fleet ⌥⌘3` deck with vertical machined `"Terminal"` handle protruding from right edge (`⋮⋮`, `>_`, `◆`, `↕`, `⌥⌘P` / `⌘J`) — slides up/down |
+| **06** | [`screen-06-cockpit-minimized-bottom-tab.png`](../mockups/v4/screen-06-cockpit-minimized-bottom-tab.png) | **Minimized Bottom Overlay Tab (`Terminal`)** (`⌘J`) | Full uncluttered `Review ⌥⌘2` deck with sleek horizontal `"Terminal"` handle rising at bottom edge (`⋯ F>_ Terminal claude-opus-5-6 · max ◆ gate ↔ ⌘J`) — slides left/right |
+| **07** | [`screen-07-dockable-responsive-panels.png`](../mockups/v4/screen-07-dockable-responsive-panels.png) | **Dockable, Lockable & Responsive Panels** (`C116`) | Left rail honest dock lock (`Left rail locked · Browser Lab requires ≥ 480px`), Right merged 3-panel tab container (`Browser Lab \| Checks 6/7 \| Terminal`, `StandardPane · 740 px`), Bottom merged 2-panel `ShortStrip` (`GitHub Actions \| Tool Calls 8` reflowed into 4 horizontal columns) |
+
+---
+
+## V3 — Uniform-Header Tabbed, Nested-Subtab, Native GitHub & Multi-Window Suite (`mockups/v3/`)
 
 Twelve precision-instrument screens co-designed with **Claude Fable 5.2 (`--effort max`)** and rendered in a **single pass** in Nano Banana adopting your **uniform 40px header bar** (`StudioTitleBar`), **3-level Tab & Nested-Subtab IA** (`<= 2` full-width chrome bars), **Projects & Native GitHub Deck (`⌥⌘4`)**, and **Multi-Window Tear-Off / `↙ Dock` Support**. Full contracts (`NestedTabBar` `C113`, `GitHubProjectHub` `C114`, `WindowSession` / `WindowRegistry`) live in [`docs/DESIGN-VISION-V3.md`](DESIGN-VISION-V3.md).
 

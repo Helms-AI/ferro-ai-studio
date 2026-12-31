@@ -138,6 +138,29 @@ All native desktop windows connect concurrently to the single local `ferro-ai-st
   - `window.cycleNext` — ``mod+` `` (``⌘` ``)
   - `window.focusMonitor` — `mod+alt+shift+f` (`⌥⇧⌘F`)
 
+### 2.6 Cockpit-First Pure-TUI Architecture (`TuiCockpitOverlay`, `C115`)
+
+The pure monospace **TUI Cockpit** is the primary driving and chat interface across Ferro AI Studio ([`docs/DESIGN-VISION-V4.md`](../DESIGN-VISION-V4.md)), keeping visual chrome calm and minimal while driving the live system decks behind it:
+
+- **Inline `@ferro/harness-discovery@1` selector:** Inside the Cockpit strip, users pick their available **Provider** (`claudeAgent`, `codex`, `antigravity`, `opencode`, `cursor`, `acpRegistry`), **Model**, and **Effort** (`low` / `medium` / `high` / `max`) directly without opening Settings. `NeedsSignIn` entries render `sign in` and cannot become active.
+- **Essential interior only:** No nested sidebars or chat bubbles inside the Cockpit — concise `you ›` / `assistant ›` prose, one collapsed tool-call summary line (`▸ N tool calls · expand [e]`), single-row gate prompt (`n Deny` / `y Approve once`), context meter, and `Message >` prompt.
+- **5 Spatial Modes (`CockpitMode`):**
+  1. `FullScreen`: Fills `100%` of the window interior beneath `StudioTitleBar`.
+  2. `MidCentered` *(default mid-screen mode)*: Centered **`60%` wide × `75%` tall** floating over the dimmed live underlying System Deck (`1px #3e4860` border + elevation).
+  3. `Docked(Left | Right | Bottom)` *(pinned)*: Claims true layout flow (`>= 480px` deck width preserved per `A005`; auto-unpins if violated).
+  4. `Unpinned(Left | Right | Bottom)`: Collapses to a draggable **`Terminal`** handle tab sticking out from that edge (drags **up/down** on Left/Right, **left/right** on Bottom).
+  5. `Minimized`: Hides the Cockpit behind a draggable bottom **`Terminal`** overlay tab (drags **left/right** along the bottom edge).
+- **Explicit `A007` intentional-overlay boundary:** `TuiCockpitOverlay` is the sole permitted user-controlled overlay (`MidCentered`, `Unpinned`, `Minimized`); edge-axis drag ensures `"Terminal"` tabs never trap underlying controls.
+- **Conflict-free Cockpit keybindings:** `cockpit.toggleMinimize` (`mod+j`), `cockpit.toggleFullScreen` (`mod+alt+space`), `cockpit.centerMid` (`mod+alt+c`), `cockpit.dockLeft/Right/Bottom` (`mod+alt+arrowleft/right/down`), `cockpit.togglePin` (`mod+alt+p`), `cockpit.provider` (`mod+shift+u`), reusing `modelPicker.toggle` (`mod+shift+m`) and `composer.effort` (`mod+shift+e`).
+
+### 2.7 Universal Dockable, Lockable & Container-Responsive Panels (`DockablePanelContainer`, `C116`)
+
+Every workspace panel supports position-based docking, auto-tabbed grouping, per-position locks, and true container-driven responsiveness:
+
+- **Auto-tabbed zone merging:** Panels dock into `Left`, `Right`, `Bottom`, `Center`, or `Floating`. When **`2+` panels** dock into the same zone, `DockGroup` automatically combines them into a single tabbed container powered by `NestedTabBar` (`C113`). Single-panel groups omit redundant tab bars.
+- **Per-panel dock-position locks (`DockZonePolicy`):** Each panel declares inherent `allowed_zones` (`InherentMinWidth`, `InherentLayout`) plus user/workspace locks (`UserPinned`, `WorkspacePolicy`) with human-readable reasons (`<= 40` chars). Dragging a panel over a locked/disallowed zone leaves `DockLayoutTree` unchanged, emits `RejectLockedDrop`, displays an inline padlock + reason + quiet `allowed_zones` list, and refuses the drop honestly (`S014`).
+- **Container-responsive reflow (`ResponsivePanel`):** Panels adapt strictly to their **own container box (`ContainerMetrics`: `width_px × height_px`)**, never window width, across 5 size classes: `CompactRail (< 280px)`, `NarrowPane (280–479px)`, `StandardPane (480–899px)`, `WideStage (>= 900px)`, and `ShortStrip (height < 220px, horizontal multi-column reflow)`. Panels maintain `>= 75%` content fill with zero mid-word clipping (`A008`).
+
 ---
 
 ## 3. Feature-by-Feature UI Specification
@@ -380,7 +403,7 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 
 ---
 
-## 9. Verifiable Requirements (`UI-001` – `UI-040`)
+## 9. Verifiable Requirements (`UI-001` – `UI-046`)
 
 | ID | Requirement | Acceptance Criteria |
 | --- | --- | --- |
@@ -424,3 +447,9 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 | `UI-038` | `GitHubProjectHub` (`C114`) deck | `/projects/$projectKey/*` renders `Overview`, `Branches & Rules`, `Actions & CI`, `Issues & Wave`, `Releases`, and `Hooks & Secrets` sub-views with single crimson `New Worktree & Thread ⌘N` CTA, ruleset inspection, quota reserve ticks, and zero secret values. |
 | `UI-039` | Tab & deck keybinding suite | `deck.thread/review/fleet/projects/systems` (`mod+alt+1..5`), `subtab.next/previous`, and `paneTab.1..6` operate cleanly across desktop and TUI without conflicting with PRD §4.1's 102 bindings. |
 | `UI-040` | Multi-window & tear-off (`WindowRegistry`) | Native hosts support multiple synchronized windows on one daemon, zero-loss `↗` tear-off / `↙ Dock` re-docking for tearable surfaces, transient single-window containment, persisted geometry/tab state, and conflict-free shortcuts (`mod+alt+shift+n/o/d/f`, ``mod+` ``) with single-window fallback on web/TUI/mobile. |
+| `UI-041` | Pure-TUI Cockpit primary interface (`C115`) | `TuiCockpitOverlay` drives primary chat/steering inside a minimal pure-TUI surface with inline `@ferro/harness-discovery@1` Provider, Model, and Effort selectors, collapsed tool summary, single-row gate approval, context meter, and `Message >` prompt. |
+| `UI-042` | Cockpit 5 spatial modes & keybindings | `FullScreen`, `MidCentered` (`60% × 75%` floating over dimmed live deck), `Docked(Left/Right/Bottom)` (enforcing `A005 >= 480px`), `Unpinned(Left/Right/Bottom)`, and `Minimized` switch deterministically via `⌘J`, `⌥⌘Space`, `⌥⌘C`, `⌥⌘←/→/↓`, `⌥⌘P`, `⇧⌘U/M/E`. |
+| `UI-043` | Draggable `"Terminal"` edge-tabs | Unpinned (`Left`/`Right`/`Bottom`) and `Minimized` (`Bottom`) modes expose a sleek `"Terminal"` overlay handle tab draggable along the docked axis (vertical on Left/Right, horizontal on Bottom), persisted per window (`offset_permille`). |
+| `UI-044` | Universal dockable auto-tab merging (`C116`) | Docking `2+` panels into the same zone merges them into a single `DockGroup` with `NestedTabBar` (`C113`); single-panel groups emit no tab bar; `active_panel` invariant and `Center >= 480px` hold across all transitions. |
+| `UI-045` | Per-panel dock-position locks | `DockZonePolicy` enforces inherent and user/workspace zone locks; disallowed drops leave `DockLayoutTree` unchanged, emit `RejectLockedDrop`, and show inline padlock + reason + `allowed_zones` inside the refused drop zone. |
+| `UI-046` | Container-responsive `ResponsivePanel` reflow | Every panel adapts solely to `ContainerMetrics` (`CompactRail`, `NarrowPane`, `StandardPane`, `WideStage`, `ShortStrip` horizontal multi-column layout), maintaining `>= 75%` fill with zero mid-word clipping. |
