@@ -1,0 +1,81 @@
+// Ferro AI Studio — HarnessSelectorStrip Domain Molecule (molecules/cockpit).
+// Inline provider, model, and effort selector strip backed by @ferro/harness-discovery@1.
+namespace studio.ui;
+
+pub struct HarnessSelectorStrip {
+    pub base: ControlBase,
+    pub provider: str,
+    pub model: str,
+    pub effort: str,
+    pub readiness: StatusLightState,
+}
+
+@noinline
+pub fn HarnessSelectorStrip.new(
+    id: str,
+    provider: str,
+    model: str,
+    effort: str,
+    readiness: StatusLightState,
+) -> HarnessSelectorStrip {
+    HarnessSelectorStrip {
+        base: ControlBase.default(id),
+        provider: provider,
+        model: model,
+        effort: effort,
+        readiness: readiness,
+    }
+}
+
+@noinline
+priv fn hss_render_html(mut x: HarnessSelectorStrip, t: ThemeTokens) -> str {
+    let sl: StatusLight = StatusLight.new("hss_sl", "Harness", x.readiness, "Ready", "")
+    let out: str = ""
+    emit_control_base_open(mut out, "div", "ui-harness-selector-strip", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_rail)
+    out.push(";border-bottom:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\">"); out.push(sl.render_html(t))
+    out.push("<span class=\"ui-hss-val\">"); push_html_esc(mut out, x.provider)
+    out.push("</span><span class=\"ui-hss-val\">"); push_html_esc(mut out, x.model)
+    out.push("</span><span class=\"ui-hss-val\">"); push_html_esc(mut out, x.effort)
+    out.push("</span><kbd class=\"ui-kbd\">Shift+Cmd+U/M/E</kbd></div>")
+    out
+}
+
+@noinline
+priv fn hss_audit_control(c: HarnessSelectorStrip) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.provider.len() == 0u64 || c.model.len() == 0u64 {
+        v.push_violation("A003", c.base.id, "HarnessSelectorStrip requires provider and model")
+    }
+    v.violations
+}
+
+impl HarnessSelectorStrip {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: HarnessSelectorStrip = self; hss_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.accent); out.push("● "); push_ansi_fg(mut out, t.text_primary)
+        out.push(self.provider); out.push(" / "); out.push(self.model); out.push(" / "); out.push(self.effort)
+        push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: HarnessSelectorStrip = self
+        let out: str = "{\"kind\":\"harness_selector_strip\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "provider", x.provider); ir_kv(mut out, "model", x.model); ir_kv(mut out, "effort", x.effort)
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { hss_audit_control(self) }
+}
+
+impl CustomControl for HarnessSelectorStrip {
+    fn control_kind(self) -> str { "harness_selector_strip" }
+    fn slot_name(self) -> str { "toolbar.trailing" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { hss_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: HarnessSelectorStrip = self
+        UiNode.Custom { kind: "harness_selector_strip", id: x.base.id, slot: "toolbar.trailing", props_json: x.render_ir_json(t), fallback_html: hss_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

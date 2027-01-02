@@ -1,0 +1,66 @@
+// Ferro AI Studio — WorktreeLaneGraph Domain Organism (organisms/fleet, Audit C109).
+// Branch/worktree lane view composing StateGlyph, MonoDiffStat, and MiddleTruncatePath.
+namespace studio.ui;
+
+pub struct WorktreeLaneGraph {
+    pub base: ControlBase,
+    pub branch: str,
+    pub added: u32,
+    pub removed: u32,
+}
+
+@noinline
+pub fn WorktreeLaneGraph.new(id: str, branch: str, added: u32, removed: u32) -> WorktreeLaneGraph {
+    WorktreeLaneGraph { base: ControlBase.default(id), branch: branch, added: added, removed: removed }
+}
+
+@noinline
+priv fn wlg_render_html(mut x: WorktreeLaneGraph, t: ThemeTokens) -> str {
+    let sg: StateGlyph = StateGlyph.new("wlg_sg", StateGlyphKind.Run, "Active")
+    let ds: MonoDiffStat = MonoDiffStat.new("wlg_ds", x.added, x.removed)
+    let mtp: MiddleTruncatePath = MiddleTruncatePath.new("wlg_p", "~/.worktrees/ferro-ai-studio/layer3-atomic-ui", 40u32)
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-worktree-lane-graph", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\">"); out.push(sg.render_html(t))
+    out.push("<span class=\"ui-wlg-br\">"); push_html_esc(mut out, x.branch); out.push("</span>")
+    out.push(ds.render_html(t)); out.push(mtp.render_html(t)); out.push("</section>")
+    out
+}
+
+@noinline
+priv fn wlg_audit_control(c: WorktreeLaneGraph) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.branch.len() == 0u64 { v.push_violation("C109", c.base.id, "WorktreeLaneGraph requires branch") }
+    v.violations
+}
+
+impl WorktreeLaneGraph {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: WorktreeLaneGraph = self; wlg_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.accent); out.push("◐ "); push_ansi_fg(mut out, t.text_primary)
+        out.push(self.branch); out.push(" +"); out.push_u64(self.added.to_u64()); out.push(" −")
+        out.push_u64(self.removed.to_u64()); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: WorktreeLaneGraph = self
+        let out: str = "{\"kind\":\"worktree_lane_graph\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id); ir_kv(mut out, "branch", x.branch)
+        ir_ku(mut out, "added", x.added.to_u64()); ir_ku(mut out, "removed", x.removed.to_u64())
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { wlg_audit_control(self) }
+}
+
+impl CustomControl for WorktreeLaneGraph {
+    fn control_kind(self) -> str { "worktree_lane_graph" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { wlg_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: WorktreeLaneGraph = self
+        UiNode.Custom { kind: "worktree_lane_graph", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: wlg_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

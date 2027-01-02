@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Ferro AI Studio tray icon (active)">
+  <!-- Outer forged frame (upper-right yields to active agent indicator) -->
+  <path d="M15.5 3H7.5A4.5 4.5 0 0 0 3 7.5v9A4.5 4.5 0 0 0 7.5 21h9a4.5 4.5 0 0 0 4.5-4.5v-6"/>
+  <!-- Minimalist geometric F -->
+  <path d="M7.5 17V7.25h6"/>
+  <path d="M7.5 12h4.75"/>
+  <!-- Active crimson command chevron -->
+  <path d="M13.25 13.75l2.5 2-2.5 2" stroke="#dc2626"/>
+  <!-- Active agent pulse indicator -->
+  <circle cx="18.75" cy="5.25" r="3.6" fill="#dc2626" fill-opacity="0.24" stroke="none"/>
+  <circle cx="18.75" cy="5.25" r="2.2" fill="#dc2626" stroke="none"/>
+</svg>

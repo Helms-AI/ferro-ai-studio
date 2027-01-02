@@ -1,0 +1,70 @@
+// Ferro AI Studio — CockpitPromptRow Domain Molecule (molecules/cockpit).
+// Minimal TUI cockpit input row with persistent label, <= 40-char placeholder, and send keycap.
+namespace studio.ui;
+
+pub struct CockpitPromptRow {
+    pub base: ControlBase,
+    pub placeholder: str,
+    pub key_hint: str,
+}
+
+@noinline
+pub fn CockpitPromptRow.new(id: str, placeholder: str, key_hint: str) -> CockpitPromptRow {
+    CockpitPromptRow {
+        base: ControlBase.default(id),
+        placeholder: placeholder,
+        key_hint: key_hint,
+    }
+}
+
+@noinline
+priv fn cpr_render_html(mut x: CockpitPromptRow, t: ThemeTokens) -> str {
+    let out: str = ""
+    emit_control_base_open(mut out, "div", "ui-cockpit-prompt", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border-top:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><label class=\"ui-cpr-lbl\" for=\""); push_html_esc(mut out, x.base.id)
+    out.push("_in\">Message &gt;</label><input id=\""); push_html_esc(mut out, x.base.id)
+    out.push("_in\" type=\"text\" placeholder=\""); push_html_esc(mut out, x.placeholder)
+    out.push("\" /><kbd class=\"ui-kbd\">"); push_html_esc(mut out, x.key_hint)
+    out.push("</kbd></div>")
+    out
+}
+
+@noinline
+priv fn cpr_audit_control(c: CockpitPromptRow) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.placeholder.len() > 40u64 {
+        v.push_violation("A006", c.base.id, "CockpitPromptRow placeholder exceeds 40 chars")
+    }
+    v.violations
+}
+
+impl CockpitPromptRow {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: CockpitPromptRow = self; cpr_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.accent); out.push("Message > "); push_ansi_fg(mut out, t.text_muted)
+        out.push(self.placeholder); out.push(" ["); out.push(self.key_hint); out.push("]")
+        push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: CockpitPromptRow = self
+        let out: str = "{\"kind\":\"cockpit_prompt_row\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "placeholder", x.placeholder); ir_kv(mut out, "key_hint", x.key_hint)
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { cpr_audit_control(self) }
+}
+
+impl CustomControl for CockpitPromptRow {
+    fn control_kind(self) -> str { "cockpit_prompt_row" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { cpr_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: CockpitPromptRow = self
+        UiNode.Custom { kind: "cockpit_prompt_row", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: cpr_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

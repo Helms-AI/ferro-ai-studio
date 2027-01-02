@@ -2,8 +2,8 @@
 
 **Product:** Ferro AI Studio (pure-Ferro ecosystem; Workshop-aligned naming)
 **Status:** Specification Ready for Implementation
-**Traceability Prefix:** `SCM-001` – `SCM-048`
-**SPI Contract:** `@ferro/source-control@1`
+**Traceability Prefix:** `SCM-001` – `SCM-056`
+**SPI Contracts:** `@ferro/source-control@1`, `@ferro/project-host@1`, `@ferro/roadmap-provider@1`
 **Source Baseline:** `t3code` commit `37fa649a4332d91a379a3fe9ad9f8edc3600a360` + `ferro` `0.2.0` / `ferro-plugger` `0.2.0`
 
 ---
@@ -465,9 +465,24 @@ Zero inbound webhook receivers exist inside `@ferro/source-control@1` host adapt
     - Ship pure-Ferro `TestSourceControlHost` (in-memory settings ref, configurable process/Git handlers that fail loudly when unexpected, plus `with_real_git` mode running real `git` with `1 MB` cap and truncation marker).
     - Ship `FakeSourceControlDriver` (full-capability PR provider defaults, configurable `pull_requests: None` for readless hosts, scripted errors/rate-limits/SSE streams) and executable `run_source_control_tck<D: SourceControlDriver>` verifying URL round-trips, error sanitization, rate-limit backoff, capability honesty, and checkout/diff contracts.
 
+### 6.4 Native GitHub Project Management (`GitHubProjectService`)
+
+> **Pluggable Seam Boundary (`PRD 00 §4.3`):** `GitHubProjectService` is the **initial built-in default provider** for **`@ferro/project-host@1`** (`ProjectHostProvider`), and Northstar is the initial default for **`@ferro/roadmap-provider@1`** (`RoadmapProvider`). GitLab, Forgejo/Gitea, Bitbucket Cloud/DC, Azure DevOps, local Git, or external MCP/CLI plugins can replace or run alongside GitHub per scope (`providers.toml`) behind explicit capability flags with zero hard-coded UI coupling.
+
+Extends the GitHub adapter from pull-request operations into a full native project control surface backing the **`Projects ⌥⌘4`** deck ([`docs/DESIGN-VISION-V3.md`](../DESIGN-VISION-V3.md)):
+
+- **Multi-repo portfolio discovery:** Enumerate authenticated user and organization repositories (`Orgs` / `Repos` / `Local`) with visibility, default branch, latest CI rollup, open PR/issue counts, topics, and local checkout correlation.
+- **GitFlow provisioning & CoW clone-to-project:** Create repositories (with optional private/public policy, default GitFlow branches, and topic metadata) or clone existing GitHub repositories directly into managed Studio projects using `clonefile(2)` CoW worktree roots (`~/.worktrees/<repo>/<task>-<slug>`) and one-click `New Worktree & Thread`.
+- **Branches, tags & GitHub Rulesets:** List and inspect branch roles (`main`, `develop`, `feat/*`, `release/*`, orphan `northstar-roadmap`), tags, and active branch rulesets (displaying ID, target ref, deletion/non-fast-forward blocks, PR requirement, required status checks, and bypass actors — e.g., `northstar-roadmap-protection`).
+- **GitHub Actions CI/CD control:** Inspect workflow runs for thin-caller `.github/workflows/ferro.yml` (`Helms-AI/ferro-workflows@v1`) and project workflows, tail step logs (capped at `32_000` chars), trigger `workflow_dispatch`, and rerun failed jobs.
+- **Issues, Milestones, Projects v2, Discussions & Northstar sync:** Unified read/write access to repository issues, Wave/release milestones (`Wave 0`–`Wave 5`), Projects v2 item statuses, Discussions enablement, and `/wiki/Trajectory` sync indicator without editing sibling repositories.
+- **SemVer Releases:** List releases, draft release notes from merged PRs, and inspect attached checksum assets (`SHA256SUMS.txt`).
+- **Webhooks & Actions secret-names inventory:** Display configured repository topics, webhook delivery statuses, and **secret names only** (never values, headers, or tokens).
+- **Auth, quota & SSE telemetry:** Surface GitHub App OAuth device-flow state (`5 min` pre-expiry refresh), repo-scoped `GH_TOKEN` injection state, REST core / GraphQL quota meters with `10%` reserve tick, ETag 304 hit rate, and live outbound SSE event stream health (`review.submitted`, `check_suite.status.changed`, `head.changed`, `push`).
+
 ---
 
-## 7. Requirements & Acceptance Criteria (`SCM-001` – `SCM-048`)
+## 7. Requirements & Acceptance Criteria (`SCM-001` – `SCM-056`)
 
 ### 7.1 Git Process, Worktrees & Isolation
 - **`SCM-001`** *(Must)*: Strip inherited `GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`, `GIT_INDEX_FILE`, `GIT_OBJECT_DIRECTORY`, and `GIT_ALTERNATE_OBJECT_DIRECTORIES`; inject `LANGUAGE=C`, `safe.bareRepository=explicit`, `maintenance.auto=false`, `gc.auto=0`, `fetch.hideRefs=worktrees`, and `GIT_CEILING_DIRECTORIES` on every Git spawn.
@@ -524,6 +539,16 @@ Zero inbound webhook receivers exist inside `@ferro/source-control@1` host adapt
 - **`SCM-046`** *(Must)*: Implement GitCafe adapter (closed 2-host allowlist, stdin git-credential helper, 307/308 renumber redirects, revision-fenced review drafts, read-only issue search) and Cursor Origin adapter (split git/web hostnames, keep-alive REST, `session_epoch`-guarded token refresh).
 - **`SCM-047`** *(Must)*: Implement TanStack Source adapter unconditionally registered (no dead beta flag), `@owner` and `.private` companion repo normalization, non-immutable media fetch, merged open/closed watermark cursor pagination, and custom-framed SSE `changeRequestEvents`.
 - **`SCM-048`** *(Must)*: Ship `source-control-testing` (`TestSourceControlHost`, `FakeSourceControlDriver`, `run_source_control_tck`) and pass 100% of TCK checks for all 9 host adapters plus `ferro check --json .`, `ferro test .`, and `ferro-architect governance --json`.
+
+### 7.5 Native GitHub Project Management (`GitHubProjectService`)
+- **`SCM-049`** *(Must)*: Discover user and organization GitHub repositories with visibility, default branch, CI rollup, PR/issue counts, topics, and local checkout correlation.
+- **`SCM-050`** *(Must)*: Provision or clone GitHub repositories directly into managed Ferro AI Studio projects with GitFlow defaults, managed CoW worktree roots, and one-click `New Worktree & Thread` launch.
+- **`SCM-051`** *(Must)*: List and inspect GitFlow branches, tags, and active GitHub Rulesets (ID, target ref, deletion/non-fast-forward blocks, required checks, bypass policy) cleanly in typed structs.
+- **`SCM-052`** *(Must)*: List GitHub Actions runs (including thin-caller `.github/workflows/ferro.yml`), inspect capped failure logs, trigger `workflow_dispatch`, and rerun failed jobs with rate-limit awareness.
+- **`SCM-053`** *(Must)*: Synchronize GitHub Issues, Wave/release Milestones, Projects v2 item states, Discussions enablement, and Northstar `/wiki/Trajectory` status into the `Projects` deck.
+- **`SCM-054`** *(Should)*: List SemVer Releases, draft release notes from merged PRs, and inspect checksum/asset metadata (`SHA256SUMS.txt`).
+- **`SCM-055`** *(Must)*: Inventory repository topics, webhook statuses, and Actions **secret names only** — never reading, caching, logging, or returning secret values.
+- **`SCM-056`** *(Must)*: Surface live GitHub App OAuth connection status, repo-scoped `GH_TOKEN` injection state, REST core / GraphQL quota meters with `10%` reserve tick, ETag 304 hit rate, and outbound SSE health.
 
 ---
 

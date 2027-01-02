@@ -1,0 +1,73 @@
+// Ferro AI Studio — HunkReviewStream Domain Organism (organisms/review, Audit C106).
+// Composes HunkCell strip, HunkCard, CheckpointScrubber, and NestedTabBar.
+namespace studio.ui;
+
+pub struct HunkReviewStream {
+    pub base: ControlBase,
+    pub label: str,
+    pub current_hunk: u32,
+    pub total_hunks: u32,
+}
+
+@noinline
+pub fn HunkReviewStream.new(id: str, label: str, current_hunk: u32, total_hunks: u32) -> HunkReviewStream {
+    HunkReviewStream {
+        base: ControlBase.default(id),
+        label: label,
+        current_hunk: current_hunk,
+        total_hunks: total_hunks,
+    }
+}
+
+@noinline
+priv fn hrs_render_html(mut x: HunkReviewStream, t: ThemeTokens) -> str {
+    let ntb: NestedTabBar = NestedTabBar.new("hrs_tabs", true)
+    ntb.tabs.push(NestedTabItem { id: "t_code", label: "Code", count: x.total_hunks, active: true })
+    ntb.tabs.push(NestedTabItem { id: "t_guide", label: "Guide", count: 1u32, active: false })
+    let cks: CheckpointScrubber = CheckpointScrubber.new("hrs_scrub", x.current_hunk, x.total_hunks, 28u32, 6u32)
+    let hc: HunkCard = HunkCard.new("hrs_card", "src/app/ui/router/app_router.ferro", 14u32, 3u32, HunkStatus.Current)
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-hunk-review-stream", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\">"); push_html_esc(mut out, x.label)
+    out.push("</header>"); out.push(ntb.render_html(t))
+    out.push(cks.render_html(t)); out.push(hc.render_html(t)); out.push("</section>")
+    out
+}
+
+@noinline
+priv fn hrs_audit_control(c: HunkReviewStream) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.total_hunks == 0u32 { v.push_violation("C106", c.base.id, "HunkReviewStream requires total_hunks > 0") }
+    v.violations
+}
+
+impl HunkReviewStream {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: HunkReviewStream = self; hrs_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push("REVIEW STREAM · "); out.push(self.label)
+        out.push(" ["); out.push_u64(self.current_hunk.to_u64()); out.push("/")
+        out.push_u64(self.total_hunks.to_u64()); out.push("]"); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: HunkReviewStream = self
+        let out: str = "{\"kind\":\"hunk_review_stream\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "label", x.label); ir_ku(mut out, "current_hunk", x.current_hunk.to_u64())
+        ir_ku(mut out, "total_hunks", x.total_hunks.to_u64()); push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { hrs_audit_control(self) }
+}
+
+impl CustomControl for HunkReviewStream {
+    fn control_kind(self) -> str { "hunk_review_stream" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { hrs_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: HunkReviewStream = self
+        UiNode.Custom { kind: "hunk_review_stream", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: hrs_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

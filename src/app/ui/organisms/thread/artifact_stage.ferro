@@ -1,0 +1,64 @@
+// Ferro AI Studio — ArtifactStage Domain Organism (organisms/thread, Audit C104).
+// Preview stage composing RulerAxis, ByteCell, and MiddleTruncatePath.
+namespace studio.ui;
+
+pub struct ArtifactStage {
+    pub base: ControlBase,
+    pub title: str,
+    pub artifact_path: str,
+}
+
+@noinline
+pub fn ArtifactStage.new(id: str, title: str, artifact_path: str) -> ArtifactStage {
+    ArtifactStage { base: ControlBase.default(id), title: title, artifact_path: artifact_path }
+}
+
+@noinline
+priv fn as_render_html(mut x: ArtifactStage, t: ThemeTokens) -> str {
+    let mtp: MiddleTruncatePath = MiddleTruncatePath.new("as_path", x.artifact_path, 42u32)
+    let ra: RulerAxis = RulerAxis.new("as_ruler", 1280u32, 320u32, "px")
+    let bc: ByteCell = ByteCell.new("as_byte", 129u8, "hdr", true)
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-artifact-stage", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\">"); push_html_esc(mut out, x.title)
+    out.push(" "); out.push(mtp.render_html(t)); out.push("</header>")
+    out.push(ra.render_html(t)); out.push(bc.render_html(t)); out.push("</section>")
+    out
+}
+
+@noinline
+priv fn as_audit_control(c: ArtifactStage) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("C104", c.base.id, "ArtifactStage requires title") }
+    v.violations
+}
+
+impl ArtifactStage {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ArtifactStage = self; as_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push("ARTIFACT STAGE · "); out.push(self.title)
+        out.push(" "); out.push(middle_truncate_str(self.artifact_path, 32u32)); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: ArtifactStage = self
+        let out: str = "{\"kind\":\"artifact_stage\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "title", x.title); ir_kv(mut out, "artifact_path", x.artifact_path)
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { as_audit_control(self) }
+}
+
+impl CustomControl for ArtifactStage {
+    fn control_kind(self) -> str { "artifact_stage" }
+    fn slot_name(self) -> str { "inspector.extra" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { as_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: ArtifactStage = self
+        UiNode.Custom { kind: "artifact_stage", id: x.base.id, slot: "inspector.extra", props_json: x.render_ir_json(t), fallback_html: as_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

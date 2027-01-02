@@ -1,0 +1,61 @@
+// Ferro AI Studio — TurnLedger Domain Organism (organisms/thread, Audit C101).
+// Composes LedgerRow and CommandBlockGutter inside a virtualized event-store surface.
+namespace studio.ui;
+
+pub struct TurnLedger {
+    pub base: ControlBase,
+    pub title: str,
+}
+
+@noinline
+pub fn TurnLedger.new(id: str, title: str) -> TurnLedger {
+    TurnLedger { base: ControlBase.default(id), title: title }
+}
+
+@noinline
+priv fn tl_render_html(mut x: TurnLedger, t: ThemeTokens) -> str {
+    let r1: LedgerRow = LedgerRow.new("tl_r1", "14:22:07", "READ", "src/app/ui/core/routes.ferro", 12u32, 0u32, StateGlyphKind.Pass)
+    let g1: CommandBlockGutter = CommandBlockGutter.new("tl_g1", StateGlyphKind.Pass, 0i32, 42u64, "Cmd+O")
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-turn-ledger", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\">"); push_html_esc(mut out, x.title)
+    out.push("</header>"); out.push(r1.render_html(t)); out.push(g1.render_html(t))
+    out.push("</section>")
+    out
+}
+
+@noinline
+priv fn tl_audit_control(c: TurnLedger) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("C101", c.base.id, "TurnLedger requires title") }
+    v.violations
+}
+
+impl TurnLedger {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: TurnLedger = self; tl_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push("TURN LEDGER · "); out.push(self.title)
+        push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: TurnLedger = self
+        let out: str = "{\"kind\":\"turn_ledger\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id); ir_kv(mut out, "title", x.title)
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { tl_audit_control(self) }
+}
+
+impl CustomControl for TurnLedger {
+    fn control_kind(self) -> str { "turn_ledger" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { tl_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: TurnLedger = self
+        UiNode.Custom { kind: "turn_ledger", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: tl_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

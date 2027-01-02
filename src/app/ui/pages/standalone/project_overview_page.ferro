@@ -1,0 +1,21 @@
+// Ferro AI Studio — ProjectOverviewPage (/projects/$projectKey, Tier 5 Page).
+namespace studio.ui;
+
+pub struct ProjectOverviewPage { pub title: str, pub repo_slug: str, pub branch: str }
+@noinline pub fn ProjectOverviewPage.new(title: str, repo_slug: str, branch: str) -> ProjectOverviewPage {
+    ProjectOverviewPage { title: title, repo_slug: repo_slug, branch: branch }
+}
+
+impl UiPage for ProjectOverviewPage {
+    fn page_id(self) -> str { "project-overview" }
+    fn page_title(self) -> str { self.title }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Projects", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let hub: ProjectHostHub = ProjectHostHub.new("pg_proj_hub", self.repo_slug, self.branch, 26u32, 42u32)
+        let n: UiNode = hub.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

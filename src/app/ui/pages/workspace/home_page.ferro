@@ -1,0 +1,24 @@
+// Ferro AI Studio — HomePage (/, Fleet Home, Tier 5 Page).
+namespace studio.ui;
+
+pub struct HomePage { pub branch: str, pub agents: u32, pub gates: u32 }
+@noinline pub fn HomePage.new(branch: str, agents: u32, gates: u32) -> HomePage {
+    HomePage { branch: branch, agents: agents, gates: gates }
+}
+
+impl UiPage for HomePage {
+    fn page_id(self) -> str { "home" }
+    fn page_title(self) -> str { "Fleet Home" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Fleet", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let ald: AgentLaneDeck = AgentLaneDeck.new("pg_home_ald", "Agent Fleet", self.agents, self.gates)
+        let wlg: WorktreeLaneGraph = WorktreeLaneGraph.new("pg_home_wlg", self.branch, 48u32, 6u32)
+        let n1: UiNode = ald.to_custom_node(tokens)
+        let n2: UiNode = wlg.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n1)
+        ui_push_node(mut sh.split.center, mut n2)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

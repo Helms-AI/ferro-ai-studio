@@ -1,0 +1,74 @@
+// Ferro AI Studio — EvalBenchmarkMatrix Domain Organism (organisms/systems).
+// Mounts external @ferro/charts@1 SVG/TUI output via slot content — zero peer cycle.
+namespace studio.ui;
+
+pub struct EvalBenchmarkMatrix {
+    pub base: ControlBase,
+    pub title: str,
+    pub chart_slot_html: str,
+    pub chart_slot_tui: str,
+}
+
+@noinline
+pub fn EvalBenchmarkMatrix.new(
+    id: str,
+    title: str,
+    chart_slot_html: str,
+    chart_slot_tui: str,
+) -> EvalBenchmarkMatrix {
+    EvalBenchmarkMatrix {
+        base: ControlBase.default(id),
+        title: title,
+        chart_slot_html: chart_slot_html,
+        chart_slot_tui: chart_slot_tui,
+    }
+}
+
+@noinline
+priv fn ebm_render_html(mut x: EvalBenchmarkMatrix, t: ThemeTokens) -> str {
+    let rtb: ReserveTickBar = ReserveTickBar.new("ebm_rtb", 96u32, 90u32, "Pass Rate")
+    let out: str = ""
+    emit_control_base_open(mut out, "section", "ui-eval-benchmark-matrix", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"background:"); push_rgb_hex(mut out, t.bg_surface)
+    out.push(";border:1px solid "); push_rgb_hex(mut out, t.border_subtle)
+    out.push("\"><header class=\"ui-org-hdr\">"); push_html_esc(mut out, x.title)
+    out.push("</header>"); out.push(rtb.render_html(t))
+    out.push("<div class=\"ui-ebm-chart-slot\" data-slot=\"dashboard.chart\">")
+    out.push(x.chart_slot_html); out.push("</div></section>")
+    out
+}
+
+@noinline
+priv fn ebm_audit_control(c: EvalBenchmarkMatrix) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("A003", c.base.id, "EvalBenchmarkMatrix requires title") }
+    v.violations
+}
+
+impl EvalBenchmarkMatrix {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: EvalBenchmarkMatrix = self; ebm_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_primary); out.push("EVAL MATRIX · "); out.push(self.title)
+        if self.chart_slot_tui.len() > 0u64 { out.push(" | "); out.push(self.chart_slot_tui) }
+        push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: EvalBenchmarkMatrix = self
+        let out: str = "{\"kind\":\"eval_benchmark_matrix\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id); ir_kv(mut out, "title", x.title)
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { ebm_audit_control(self) }
+}
+
+impl CustomControl for EvalBenchmarkMatrix {
+    fn control_kind(self) -> str { "eval_benchmark_matrix" }
+    fn slot_name(self) -> str { "dashboard.chart" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { ebm_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: EvalBenchmarkMatrix = self
+        UiNode.Custom { kind: "eval_benchmark_matrix", id: x.base.id, slot: "dashboard.chart", props_json: x.render_ir_json(t), fallback_html: ebm_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

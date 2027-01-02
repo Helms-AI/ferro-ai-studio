@@ -2,7 +2,7 @@
 
 - **Product:** Ferro AI Studio
 - **Document Status:** Authoritative Specification (v1.0)
-- **Target Stack:** Pure Ferro (`0.2.0+`), `ferro-ui` (`0.3.0+`), `ferro-plugger` (`0.2.0+`), `ferro-charts` (`0.1.0+`), native OS shells via `@ferro/shell@1` and `@ferro/sys-controls@1` (zero Electron, zero React, zero Node.js runtime)
+- **Target Stack:** Pure Ferro (`0.3.0+`), `ferro-theme` (`0.2.0+`, `@ferro/theme@2`), `ferro-ui` (`0.5.0+`), `ferro-charts` (`0.5.0+`), `ferro-plugger` (`0.5.0+`), native OS shells via `@ferro/shell@1` and `@ferro/sys-controls@1` (zero Electron, zero React, zero Node.js runtime)
 - **Reference Baseline:** `t3code` commit `37fa649a4332d91a379a3fe9ad9f8edc3600a360` (`apps/web`, `apps/desktop`, `apps/docs`, `apps/marketing`, `docs/user`)
 - **Branding & Clean-Room Identity:** **Ferro AI Studio** (`ai.ferro.studio`, URL scheme `ferro-studio://`, dev scheme `ferro-studio-dev://`). Zero reuse of `T3 Code`, `T3 Connect`, `T3Wordmark`, `t3code://`, `com.t3tools.*`, or third-party logos/trade dress.
 
@@ -12,15 +12,17 @@
 
 Ferro AI Studio separates UI state, layout, auditing, and rendering completely from OS APIs and transports using `ferro-ui`'s pure-Ferro MVU pipeline (`@ferro/template@1` → decorate → `UiAuditVisitor` → `SysControlDiffVisitor` → `@ferro/renderer@1`).
 
-### 1.1 Atomic Design Layers (`src/ui/` on `ferro-ui`)
+### 1.1 Atomic Design Layers (`src/app/ui/` — 1 Component = 1 `.ferro` File on `ferro-theme v0.2.0+` + `ferro-ui v0.5.0`)
 
-| Layer | Responsibility | Concrete Modules / Primitives |
+Verified read-only against `Helms-AI/ferro-ui v0.4.0` (`18` core `UiNode` primitives + `235` `CustomControl`s) and released on the 5-layer acyclic stack with **`Helms-AI/ferro-theme` (`@ferro/theme@2`, `v0.2.0+`, `v0.3.0` on `main`)**, **`Helms-AI/ferro-ui` (`v0.5.0`)**, and **`Helms-AI/ferro-charts` (`v0.5.0`)** per [`docs/HANDOFF-ATOMIC-UI.md`](../HANDOFF-ATOMIC-UI.md). Full 5-layer decomposition, exact 1-component-per-file paths, theme tokenization, and cross-repo boundary live in [`docs/DESIGN-ATOMIC-MAP.md`](../DESIGN-ATOMIC-MAP.md). Every component lives in its own `.ferro` file, carries `AtomThemeOverride` parameterization via `@ferro/theme@2` (zero hardcoded hex colors, zero ignored `_t`), and passes `ferro-architect audit-atomic --json .` (`0` bundled files, `0` layer violations, `0` cycles, `0` unparameterized atoms):
+
+| Layer | Responsibility | `ferro-ui v0.5.0` Reuse & Studio Composition (1 `.ferro` File Each) |
 | --- | --- | --- |
-| **Atoms** | Token-driven leaf controls inheriting `@ferro/theme@1` and `@ferro/icons@1` | `Button` (single `Primary` per surface, `Quiet`, `Secondary`, `Destructive`), `StatusDot` (semantic indicator), `CategoryTag` (non-interactive passive pill), `Badge` (capped), `Input` (persistent label, `<= 40`-char placeholder), `Switch` (live settings), `Checkbox` (multi-select), `SegmentedControl` (binary/mode choices where `Off` isn't self-evident), `IconButton` (requires `aria_label`), `KbdHint`, `MiddleTruncate`, `InlineCode`, `Spinner`, `Tooltip`, `ScrollArea`, `Divider`. |
-| **Molecules** | Composed single-task groups with inline validation slots | `LabeledField`, `ChipTokenInput` (structured multi-value input replacing comma-delimited text), `SearchBar`, `FilterMenu` (disclosure chevron `▾`, never sort arrows `⇅`), `MetricCard` (via `@ferro/charts@1`), `ThreadRow`, `BranchSelector`, `ModelEffortPicker`, `RuntimeModePicker`, `AttachmentChip`, `ContextChip` (file, PR, thread, environment, terminal, model), `SmartPaginator`, `InlineConfirm`, `ToastNotice`, `EmptyState`. |
-| **Organisms** | Domain-complete sections bound to MVU messages | `ProjectSidebar`, `SettingsSidebarNav`, `ChatHeader`, `BannerLane`, `MessagesTimeline`, `TimelineMinimap`, `WorkLogGroup`, `SubagentCard`, `ApprovalCard`, `ProposedPlanCard`, `DiffViewerPane`, `FileExplorerPane`, `TerminalDrawer`, `BrowserPreviewPane`, `DeviceStreamPane`, `CommandPalette`, `ProjectContentSearch`, `WorkflowEditorPane`, `PullRequestDetailPane`, `IssueDetailPane`, `ThreadDetailsInspector`, `ComposerSurface`. |
-| **Templates** | Pure layout wireframes defining docking, rails, chrome ceilings, and breakpoints | `MainWorkspaceTemplate` (left rail + center stage `>= 480px` + collapsible right panel + bottom terminal drawer), `ModalWorkspaceTemplate` (Settings / Usage over preserved background thread), `ShellLessRouteTemplate` (pairing, connect, guest share), `StandaloneUtilityTemplate` (PRs, Issues, Workflows, Wrapped), `CompactRailTemplate` (`< 260px` / `< 360px` rail adaptation). |
-| **Pages** | Route-bound MVU views connecting core state projections to templates | All 47 routes specified in §2.1, compiled identically across desktop, web, and TUI renderers. |
+| **Atoms** | Theme-parameterized leaf controls reading `@ferro/theme@2` + `AtomThemeOverride` and `@ferro/icons@1` | **Reused (1-file split):** `UiText`, `UiButton`, `UiBadge`, `UiInput`, `UiToggle` (`protected_lock`), `UiDivider`, `UiProgress`, `StatusLight`, `KindChip`, `SectionLabel`, `SignalNode`, `RouteMarker`, `StatCounter`, `BrandMark`, `ProductMark`, `FingerprintBadge`, `Kbd`, `Chip`, `Spinner`, `Skeleton`, `ChunkProgressBar`. **New Precision Atoms (10, upstream `ferro-ui`):** `TelemetryCell`, `StateGlyph`, `MonoDiffStat`, `MiddleTruncatePath`, `RulerAxis`, `ByteCell`, `HunkCell`, `ReserveTickBar`, `EdgeTabHandle`, `ZoneLockIndicator`. |
+| **Molecules** | Composed single-task groups with inline validation slots (from `atoms/` only) | **Reused:** `FormField`, `MetricCard`, `ListRow`, `Toolbar`, `StatusBanner`, `TabStrip`, `Breadcrumbs`, `Stepper`, `InlineConfirm`, `PageHeader`, `CommandBar`, `LayoutPresetBar`, `ActionFooterBar`, `SelectionActionBar`, `SpeechVoiceInputBar`, `ChipInput`, `EmptyState`, `Accordion`, `SegmentedControl`, `UiPicker`, `OtpCodeInput`. **Composed (12):** `StudioTitleBar`, `NestedTabBar` (`C113`), `ContextPressureRibbon` (`C102`), `CommandBlockGutter` (`C105`), `CheckpointScrubber` (`C108`), `QuotaBurnGauge` (`C111`), `ChordLegendRail` (`C112`), `LedgerRow`, `ApprovalQueueDock` (`C103`), `HunkCard`, `HarnessSelectorStrip`, `CockpitPromptRow`. |
+| **Organisms** | Domain-complete sections bound to MVU messages & pluggable seams | **Reused:** `AppBarHeader`, `BottomNavBar`, `CommandPalette`, `Drawer`, `DiffViewer`, `CodeView`, `FileTreeDiff`, `NotificationCenter`, `StatusMatrix`, `VirtualScrollList`, `RichTextEditor`, `GanttChartPanel`, `TimelineFeed`, `LogViewer`, `AuditLogTable`, `JsonTreeInspector`, `TreeView`, `SlideOverDrawer`, `SheetModal`. **Composed (10, `src/app/ui/organisms/`):** `TurnLedger` (`C101`), `ArtifactStage` (`C104`), `HunkReviewStream` (`C106`), `ReviewGuideRail` (`C107`), `WorktreeLaneGraph` (`C109`), `AgentLaneDeck` (`C110`), `ProjectHostHub` (`C114`), `EvalBenchmarkMatrix`, `ScopeSettingsMatrix`, `TuiCockpitOverlay` (`C115`). |
+| **Templates** | Pure layout wireframes defining docking, rails, chrome ceilings, and breakpoints | **Reused / Upstream `ferro-ui v0.5.0`:** `AppShellTemplate`, `DockSplitTree`, `DockTabGroup`, `DockOverlayHost`, `ConsoleDock`, `DraggableWindowHost`, `WindowSurface`, `ResponsiveDrawerHost`, `ResizableSplitPane`, `DockablePanelContainer` (`C116`), `CockpitHostTemplate`, `MultiWindowHostTemplate`. **Studio Templates:** `StudioDeckTemplate`, `ModalWorkspaceTemplate`, `OnboardingTemplate`, `TuiAnsiTemplate`, `MobileCompanionTemplate`. |
+| **Pages** | Route-bound MVU views connecting core state projections to templates | All 47 routes specified in §2.1 (1 `.ferro` file per page under `src/app/ui/pages/`), compiled identically across desktop, web, and TUI renderers. |
 
 ### 1.2 Multi-Renderer Strategy (`@ferro/renderer@1`)
 
@@ -35,6 +37,7 @@ Ferro AI Studio separates UI state, layout, auditing, and rendering completely f
 - All plugin/custom UI cards (MCP apps, HTML renders, workflow widgets, GenUI A2UI 0.9 / OpenUI 1.0 surfaces) enter through `ExtensionRegistry` named slots (`UiNode.Custom`, `CustomControl`, `NodeDecorator`, `ThemePatch`).
 - Every rendered surface and GenUI frame MUST pass `UiAuditVisitor` (`A001`–`A009`) before reaching any renderer; violations fail closed to a safe diagnostic card (never blank frames or unescaped script execution).
 - Host-provided system controls are diffed via `SysControlDiffVisitor` and routed by `DocumentRouter`.
+- **Pluggable V3/V4 UI & Workspace Seams (`PRD 00 §4.3`):** The UI binds generically to `@ferro/project-host@1`, `@ferro/roadmap-provider@1`, `@ferro/cockpit-driver@1`, `@ferro/dock-layout@1`, `@ferro/window-manager@1`, `@ferro/browser-preview@1`, `@ferro/device-stream@1`, `@ferro/code-intel@1`, `@ferro/search-index@1`, and `@ferro/notification-sink@1`. All mocked-up GitHub, Northstar, Simulator, Browser Lab, and Cockpit backends are **initial built-in defaults** that can be swapped per scope with honest capability-gated degradation.
 
 ---
 
@@ -112,6 +115,54 @@ Modal return history tracks the underlying main-app href and history index in se
 - **Workspace empty states:** Home no-active-thread launch state, No-projects onboarding hero, Hosted/offline environment banner (search/filter toolbars hidden or disabled when offline/unconfigured; zero leaked template placeholders like `#ROOM` or `#none`).
 - **Feature empty/unavailable states:** Diff clean state, Preview empty / unreachable state, PR list/diff/activity unavailable & ghost loaders, Issue detail ghost, Workflows empty with starter template button, Settings loading notice, Settings scope mismatch notice (`Choose its owning scope to continue` with direct scope-switch CTA).
 - **Disabled primary CTAs:** Every disabled primary CTA MUST show an adjacent inline reason or missing-input cue.
+
+### 2.4 V3 Uniform 40px Header & 5-Deck Tab / Nested-Subtab Architecture
+
+Adopts the precision-instrument 3-level tab hierarchy documented in [`docs/DESIGN-VISION-V3.md`](../DESIGN-VISION-V3.md) while strictly enforcing **`<= 2` full-width horizontal chrome bars** above content (`A004`):
+
+- **Uniform 40px Header (`StudioTitleBar`):** Solid `#101319` bar (`#f1f5f9` in `ferro-light`) with `1px` bottom hairline containing macOS traffic lights → `20px` Concept A2 icon → solid `#f1f5f9` (`#0f172a` light) bold `Ferro AI Studio` wordmark → **one** hairline-bordered segmented tab container (`#1c212e` active fill + `2px #dc2626` bottom accent) → center monospaced breadcrumb → right borderless pipe-separated telemetry cells (`win N | agents N | ◆ gates N | 5h N% | ● relay N | HH:MM:SS`).
+- **Level 1 Decks (`⌥⌘1–5`):** `Thread ⌥⌘1`, `Review ⌥⌘2`, `Fleet ⌥⌘3`, `Projects ⌥⌘4`, `Systems ⌥⌘5` (commands: `deck.thread`, `deck.review`, `deck.fleet`, `deck.projects`, `deck.systems`).
+- **Level 2 Deck Subtab Strip (`28px`):** Contextual full-width strip directly below `StudioTitleBar` (`Thread`: `Ledger | Plan | Knowledge | History`; `Review`: `Code & Hunks | AI Guide | Pull Requests | Stack | Checks`; `Fleet`: `Lanes | Worktrees | Workflows | Schedules | Quotas`; `Projects`: `Portfolio | GitHub | Worktrees | Roadmap | Settings`; `Systems`: `Evals | MCP & Providers | Supply Chain | Telemetry | Settings`).
+- **Level 3 `NestedTabBar` (`24px`, `C113`):** Pane-scoped nested tabs inside rails, center stages, inspectors, and terminal drawers. Zero label duplication with Level 2, plain muted count text (never bordered pills), overflow collapse into `⌄` beyond 7 tabs, and `/projects/$projectKey/{overview,github,branches,actions,issues,releases,roadmap,settings}` sub-views.
+- **Tab/Subtab navigation commands:** `subtab.next`, `subtab.previous`, and `paneTab.1..6` navigate within the focused deck/pane without stealing terminal input.
+
+### 2.5 Multi-Window & Tear-Off Workspace Architecture
+
+All native desktop windows connect concurrently to the single local `ferro-ai-studio` daemon over `@ferro/ipc@1` (`AF_UNIX` / Named Pipes) and `@ferro/sys-controls@1` `WindowChrome` via `WindowRegistry` (`schema_version: 1`):
+
+- **Tearable surfaces (`is_tearable == true`):** Threads (`/threads/$environmentId/$threadId`), Review Diff / PR Code (`Diff`), Integrated Terminals (`Terminal`), Browser Lab & Device Stream (`BrowserLab`), Fleet Monitors (`Lanes`), Previews (`Preview`), and Repo Hubs (`RepoHub`). A single quiet `↗` button in the `NestedTabBar` header detaches the live surface handle (preserving scroll position, selection, PTY session, and browser page).
+- **Zero-loss re-docking (`↙ Dock`):** Detached pop-outs use the same uniform `40px` `StudioTitleBar` with window-scoped segmented subtabs and a quiet `↙ Dock` control returning the tab to `origin.index` (falling back to the main window's matching pane if the origin window closed).
+- **Single-window / transient only (`is_tearable == false`):** Settings (`⌘,`), Command Palette (`⌘K`), quick pickers, Approval Sheet, `/welcome`, `--tui`, and Mobile Companion (which gracefully fall back to in-window tabs/routes).
+- **Persisted window state:** `WindowRegistry` persists monitor, bounds, deck, subtab, and per-pane `active_id` across restarts.
+- **Conflict-free multi-window shortcuts** (added alongside §4.1's 102 bindings without collision):
+  - `window.new` — `mod+alt+shift+n` (`⌥⇧⌘N`) *(avoids `chat.newLocal`'s `mod+shift+n`)*
+  - `window.tearOffTab` — `mod+alt+shift+o` (`⌥⇧⌘O`)
+  - `window.dockBack` — `mod+alt+shift+d` (`⌥⇧⌘D`)
+  - `window.cycleNext` — ``mod+` `` (``⌘` ``)
+  - `window.focusMonitor` — `mod+alt+shift+f` (`⌥⇧⌘F`)
+
+### 2.6 Cockpit-First Pure-TUI Architecture (`TuiCockpitOverlay`, `C115`)
+
+The pure monospace **TUI Cockpit** is the primary driving and chat interface across Ferro AI Studio ([`docs/DESIGN-VISION-V4.md`](../DESIGN-VISION-V4.md)), keeping visual chrome calm and minimal while driving the live system decks behind it:
+
+- **Inline `@ferro/harness-discovery@1` selector:** Inside the Cockpit strip, users pick their available **Provider** (`claudeAgent`, `codex`, `antigravity`, `opencode`, `cursor`, `acpRegistry`), **Model**, and **Effort** (`low` / `medium` / `high` / `max`) directly without opening Settings. `NeedsSignIn` entries render `sign in` and cannot become active.
+- **Essential interior only:** No nested sidebars or chat bubbles inside the Cockpit — concise `you ›` / `assistant ›` prose, one collapsed tool-call summary line (`▸ N tool calls · expand [e]`), single-row gate prompt (`n Deny` / `y Approve once`), context meter, and `Message >` prompt.
+- **5 Spatial Modes (`CockpitMode`):**
+  1. `FullScreen`: Fills `100%` of the window interior beneath `StudioTitleBar`.
+  2. `MidCentered` *(default mid-screen mode)*: Centered **`60%` wide × `75%` tall** floating over the dimmed live underlying System Deck (`1px #3e4860` border + elevation).
+  3. `Docked(Left | Right | Bottom)` *(pinned)*: Claims true layout flow (`>= 480px` deck width preserved per `A005`; auto-unpins if violated).
+  4. `Unpinned(Left | Right | Bottom)`: Collapses to a draggable **`Terminal`** handle tab sticking out from that edge (drags **up/down** on Left/Right, **left/right** on Bottom).
+  5. `Minimized`: Hides the Cockpit behind a draggable bottom **`Terminal`** overlay tab (drags **left/right** along the bottom edge).
+- **Explicit `A007` intentional-overlay boundary:** `TuiCockpitOverlay` is the sole permitted user-controlled overlay (`MidCentered`, `Unpinned`, `Minimized`); edge-axis drag ensures `"Terminal"` tabs never trap underlying controls.
+- **Conflict-free Cockpit keybindings:** `cockpit.toggleMinimize` (`mod+j`), `cockpit.toggleFullScreen` (`mod+alt+space`), `cockpit.centerMid` (`mod+alt+c`), `cockpit.dockLeft/Right/Bottom` (`mod+alt+arrowleft/right/down`), `cockpit.togglePin` (`mod+alt+p`), `cockpit.provider` (`mod+shift+u`), reusing `modelPicker.toggle` (`mod+shift+m`) and `composer.effort` (`mod+shift+e`).
+
+### 2.7 Universal Dockable, Lockable & Container-Responsive Panels (`DockablePanelContainer`, `C116`)
+
+Every workspace panel supports position-based docking, auto-tabbed grouping, per-position locks, and true container-driven responsiveness:
+
+- **Auto-tabbed zone merging:** Panels dock into `Left`, `Right`, `Bottom`, `Center`, or `Floating`. When **`2+` panels** dock into the same zone, `DockGroup` automatically combines them into a single tabbed container powered by `NestedTabBar` (`C113`). Single-panel groups omit redundant tab bars.
+- **Per-panel dock-position locks (`DockZonePolicy`):** Each panel declares inherent `allowed_zones` (`InherentMinWidth`, `InherentLayout`) plus user/workspace locks (`UserPinned`, `WorkspacePolicy`) with human-readable reasons (`<= 40` chars). Dragging a panel over a locked/disallowed zone leaves `DockLayoutTree` unchanged, emits `RejectLockedDrop`, displays an inline padlock + reason + quiet `allowed_zones` list, and refuses the drop honestly (`S014`).
+- **Container-responsive reflow (`ResponsivePanel`):** Panels adapt strictly to their **own container box (`ContainerMetrics`: `width_px × height_px`)**, never window width, across 5 size classes: `CompactRail (< 280px)`, `NarrowPane (280–479px)`, `StandardPane (480–899px)`, `WideStage (>= 900px)`, and `ShortStrip (height < 220px, horizontal multi-column reflow)`. Panels maintain `>= 75%` content fill with zero mid-word clipping (`A008`).
 
 ---
 
@@ -355,7 +406,7 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 
 ---
 
-## 9. Verifiable Requirements (`UI-001` – `UI-034`)
+## 9. Verifiable Requirements (`UI-001` – `UI-047`)
 
 | ID | Requirement | Acceptance Criteria |
 | --- | --- | --- |
@@ -393,3 +444,16 @@ To ensure complete parity with `t3code`'s `apps/docs`, `apps/marketing`, and `do
 | `UI-032` | Auto-updater across release tracks | Supports `stable`, `beta`, `nightly` tracks, 15s startup check, hourly poll, retry caps, signed updates, Linux AppImage in-place update / `.deb` link fallback. |
 | `UI-033` | Multi-OS packaging & signing | Automated macOS (`.dmg`/`.zip` notarized), Linux (`AppImage` FUSE 3 + `.deb`), and Windows (signed differential installer) builds with clean-room `ai.ferro.studio` IDs. |
 | `UI-034` | Docs & marketing site parity | Static user guide (`docs/user/`, 47 guides in 7 groups) and 12-locale landing/download/legal site ship with zero T3 trademarks or assets. |
+| `UI-035` | Uniform canonical `StudioTitleBar` | All desktop decks, pop-outs, onboarding, TUI, and mobile sheets share the uniform `40px` header structure (solid wordmark, hairline segmented tabs, center mono breadcrumb, right pipe-separated telemetry cells) with single-row priority collapse. |
+| `UI-036` | 5-Deck & Level-2 subtab architecture | All 5 decks (`Thread ⌥⌘1`, `Review ⌥⌘2`, `Fleet ⌥⌘3`, `Projects ⌥⌘4`, `Systems ⌥⌘5`) and contextual `28px` Level-2 subtabs switch cleanly via keyboard and pointer while keeping `<= 2` full-width chrome bars (`A004`). |
+| `UI-037` | `NestedTabBar` (`C113`) pane tabs | Panes expose `24px` nested tabs with zero label duplication against Level 2, plain muted counts (no pills), overflow collapse into `⌄` beyond 7 tabs, and quiet `↗` tear-off solely on tearable surfaces. |
+| `UI-038` | `GitHubProjectHub` (`C114`) deck | `/projects/$projectKey/*` renders `Overview`, `Branches & Rules`, `Actions & CI`, `Issues & Wave`, `Releases`, and `Hooks & Secrets` sub-views with single crimson `New Worktree & Thread ⌘N` CTA, ruleset inspection, quota reserve ticks, and zero secret values. |
+| `UI-039` | Tab & deck keybinding suite | `deck.thread/review/fleet/projects/systems` (`mod+alt+1..5`), `subtab.next/previous`, and `paneTab.1..6` operate cleanly across desktop and TUI without conflicting with PRD §4.1's 102 bindings. |
+| `UI-040` | Multi-window & tear-off (`WindowRegistry`) | Native hosts support multiple synchronized windows on one daemon, zero-loss `↗` tear-off / `↙ Dock` re-docking for tearable surfaces, transient single-window containment, persisted geometry/tab state, and conflict-free shortcuts (`mod+alt+shift+n/o/d/f`, ``mod+` ``) with single-window fallback on web/TUI/mobile. |
+| `UI-041` | Pure-TUI Cockpit primary interface (`C115`) | `TuiCockpitOverlay` drives primary chat/steering inside a minimal pure-TUI surface with inline `@ferro/harness-discovery@1` Provider, Model, and Effort selectors, collapsed tool summary, single-row gate approval, context meter, and `Message >` prompt. |
+| `UI-042` | Cockpit 5 spatial modes & keybindings | `FullScreen`, `MidCentered` (`60% × 75%` floating over dimmed live deck), `Docked(Left/Right/Bottom)` (enforcing `A005 >= 480px`), `Unpinned(Left/Right/Bottom)`, and `Minimized` switch deterministically via `⌘J`, `⌥⌘Space`, `⌥⌘C`, `⌥⌘←/→/↓`, `⌥⌘P`, `⇧⌘U/M/E`. |
+| `UI-043` | Draggable `"Terminal"` edge-tabs | Unpinned (`Left`/`Right`/`Bottom`) and `Minimized` (`Bottom`) modes expose a sleek `"Terminal"` overlay handle tab draggable along the docked axis (vertical on Left/Right, horizontal on Bottom), persisted per window (`offset_permille`). |
+| `UI-044` | Universal dockable auto-tab merging (`C116`) | Docking `2+` panels into the same zone merges them into a single `DockGroup` with `NestedTabBar` (`C113`); single-panel groups emit no tab bar; `active_panel` invariant and `Center >= 480px` hold across all transitions. |
+| `UI-045` | Per-panel dock-position locks | `DockZonePolicy` enforces inherent and user/workspace zone locks; disallowed drops leave `DockLayoutTree` unchanged, emit `RejectLockedDrop`, and show inline padlock + reason + `allowed_zones` inside the refused drop zone. |
+| `UI-046` | Container-responsive `ResponsivePanel` reflow | Every panel adapts solely to `ContainerMetrics` (`CompactRail`, `NarrowPane`, `StandardPane`, `WideStage`, `ShortStrip` horizontal multi-column layout), maintaining `>= 75%` fill with zero mid-word clipping. |
+| `UI-047` | Strict 1-file Atomic Design, `@ferro/theme@2` & zero-cycle gate | Every atom, molecule, organism, template, and page lives in its own `.ferro` file under the 5-layer acyclic stack (`ferro-theme v0.2.0+` `@ferro/theme@2` → peer `ferro-ui v0.5.0` & `ferro-charts v0.5.0` → `ferro-ai-studio` `src/app/ui/`) per [`docs/DESIGN-ATOMIC-MAP.md`](../DESIGN-ATOMIC-MAP.md) & [`docs/HANDOFF-ATOMIC-UI.md`](../HANDOFF-ATOMIC-UI.md). Every atom carries `AtomThemeOverride` parameterization (zero hardcoded colors, zero ignored `_t`), `ferro-light` passes `text_muted_on_bg_elevated_aa`, and `ferro-architect audit-atomic --json .` reports `0` bundled files, `0` layer violations, `0` cycles, and `0` unparameterized atoms. |

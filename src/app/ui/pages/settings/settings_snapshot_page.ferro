@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsSnapShotPage (/settings/snap-shot, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsSnapShotPage { pub scope: SettingsScope }
+@noinline pub fn SettingsSnapShotPage.new(scope: SettingsScope) -> SettingsSnapShotPage { SettingsSnapShotPage { scope: scope } }
+
+impl UiPage for SettingsSnapShotPage {
+    fn page_id(self) -> str { "settings-snap-shot" }
+    fn page_title(self) -> str { "SnapShots" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("SnapShots").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_snap", "Screen Capture", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

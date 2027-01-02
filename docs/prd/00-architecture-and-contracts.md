@@ -688,6 +688,193 @@ pub trait RelayTransport {
 | `@ferro/tls-ws@1` | `TlsWsTransport` (`https_request_stream`, `ws_connect`, `ws_accept`, `ws_send_frame`, `ws_recv_frame`, `ws_close`) | Real TLS 1.3 client/server + RFC 6455 WebSocket framing layered over `ferro/pkg/http` + OS TLS (`Network.framework` / OpenSSL / Schannel) |
 | `@ferro/e2e-crypto@1` | `E2eCryptoProvider` (`csprng_bytes`, `ed25519_keypair`, `ed25519_sign`, `ed25519_verify`, `x25519_dh`, `aead_seal`, `aead_open`) | Production asymmetric signatures, key agreement, AEAD, and CSPRNG for pairing, relay E2EE, and Synapse airlock |
 
+### 4.3 Complete Pluggable Service, Platform & UI Seams (16 Domain/UI Seams + 7 Supporting Bridge Seams — 62 Total)
+
+Every service, provider, runtime, and UI subsystem in **Ferro AI Studio** is replaceable behind a typed, zero-vtable `@ferro/*@1` contract (`25` reused ecosystem + `14` baseline core/OS + `16` pluggable domain/UI + `7` supporting bridge seams = **`62` total seams**). Our original GitHub, Northstar, SQLite, Linear/Jira, 1Password, 11 agent drivers, Ghostty/PTY, Apple Speech, SSH/Tailscale, E2EE Relay, and V4 Cockpit/Dockable UI services are **initial built-in default implementations** — never hard-coded dependencies.
+
+#### Pluggable Domain, Runtime & UI Seams (16 Seams)
+
+| # | Contract ID | Trait | Initial Built-In Default Implementation | Binding Mode | Drop-In Replacements |
+| :-: | :--- | :--- | :--- | :--- | :--- |
+| 1 | `@ferro/project-host@1` | `ProjectHostProvider` | GitHub (`GitHubProjectService`, `SCM-049`–`SCM-056`) | Multi-instance + MCP/CLI | GitLab, Forgejo/Gitea, Bitbucket Cloud/DC, Azure DevOps, Local Git |
+| 2 | `@ferro/roadmap-provider@1` | `RoadmapProvider` | Northstar (`refs/heads/northstar-roadmap`, Wiki, Milestones, Discussions) | Multi-instance + MCP/CLI | GitHub Projects v2, Linear Roadmaps, Jira Plans, Local Markdown/JSON |
+| 3 | `@ferro/workflow-runtime@1` | `WorkflowRuntime` | Ferro TOML DAG (`workflows/*.toml`, SQLite outbox, cron, webhooks) | `plugger.lock` + MCP/CLI | Temporal, GitHub Actions remote, Dagger, custom script DAG |
+| 4 | `@ferro/sandbox-runtime@1` | `SandboxRuntime` | Local APFS `clonefile`/Git Worktree + SSH (`forge-01`) + Cloud (`sbx-7f3a`) | Multi-instance + MCP/CLI | Apple Virtualization/Container, Docker/Podman, Firecracker, E2B, Modal, Daytona |
+| 5 | `@ferro/auth@1` | `AuthProvider` | Local Pairing + DPoP ES256 + GitHub App OAuth | `plugger.lock` + Multi-instance | Enterprise OIDC/SSO (Okta, Google Workspace, Entra ID), Tailscale identity, mTLS |
+| 6 | `@ferro/browser-preview@1` | `BrowserPreviewProvider` | Native Embedded WebView + CDP Bridge | `plugger.lock` + MCP/CLI | Headless Chromium / Chrome DevTools MCP, Playwright remote, Safari WebDriver |
+| 7 | `@ferro/device-stream@1` | `DeviceStreamProvider` | Apple `simctl` iOS Simulator + Android `adb`/scrcpy | Multi-instance + MCP/CLI | Physical USB iOS/Android, BrowserStack, AWS Device Farm |
+| 8 | `@ferro/code-intel@1` | `CodeIntelProvider` | Tree-Sitter Highlight + Pure-Ferro Patch Mapper + `LlmTransport` AI Review Guide | Multi-instance + MCP/CLI | LSP servers (`ferro-lsp`, `rust-analyzer`, `tsserver`), Sourcegraph/Zoekt, custom analyzers |
+| 9 | `@ferro/search-index@1` | `SearchIndexProvider` | SQLite FTS5 (`threads_fts`, `messages_fts`) + native `Fs.list_dir` workspace scan | `plugger.lock` + Multi-instance | Tantivy/BM25F (`@ferro/memories@1`), Meilisearch, LanceDB/hybrid vector |
+| 10 | `@ferro/cockpit-driver@1` | `CockpitDriver` | Studio Pure-TUI Orchestrator (`ferro-ai-studio --tui`) + Direct Harness PTYs (`claude`, `codex`, `opencode`, `zsh`) | Multi-instance | tmux/zellij remote multiplexer, Neovim terminal driver, custom REPL |
+| 11 | `@ferro/dock-layout@1` | `DockLayoutProvider` | Studio `DockLayoutManager` (`NestedTabBar` `C113` + `DockablePanelContainer` `C116`) | `plugger.lock` | BSP tiling layout engine, persisted team layout presets, compact mobile/TUI adapter |
+| 12 | `@ferro/window-manager@1` | `WindowManagerProvider` | Native OS `WindowChrome` (`WindowRegistry`) | `plugger.lock` | Single-window `wasm32` tab shell, Wayland tiling compositor bridge |
+| 13 | `@ferro/notification-sink@1` | `NotificationSink` | OS Native Notifications + CoreAudio/Web Audio Chimes | Multi-instance + MCP/CLI | Slack, Discord, `agent-bus`, PagerDuty, Pushover, APNs/FCM push relays |
+| 14 | `@ferro/eval-runner@1` | `EvalRunnerProvider` | Built-In `ferro-eval` Runner (8 baseline suites) | `plugger.lock` + MCP/CLI | Promptfoo, Braintrust, Inspect AI, custom benchmark suites |
+| 15 | `@ferro/updater@1` | `UpdaterProvider` | GitHub Releases Signed Updater (`SHA256SUMS.txt` + notarized `.dmg`/AppImage/MSI) | `plugger.lock` | Homebrew Cask, Nix flake, Sparkle/WinGet, enterprise artifact server |
+| 16 | `@ferro/audit-guard@1` | `AuditGuardProvider` | Studio Strict Policy Pack (`GuardChain.strict`, `RedactorChain`, `UiAuditVisitor A001–C116`, `ferro-architect`) | `plugger.lock` + MCP/CLI | Enterprise DLP, OPA/Rego policy engine, custom org Rulebook packs |
+
+#### Supporting Protocol & Native Bridge Seams (7 Formalized Seams)
+
+| # | Contract ID | Owning PRD | Initial Built-In Implementation | Replacement / Alternate Targets |
+| :-: | :--- | :--- | :--- | :--- |
+| 1 | `@ferro/client-sync@1` | PRD 01 | `ConnectionSupervisor` (snapshot + cursor-seq delta + offline outbox) | Alternate sync transports / local-only loopback adapter |
+| 2 | `@ferro/ws-rpc@1` | PRD 01 | RFC 6455 JSON-RPC 2.0 mux (285 methods, 35 streams) | Alternate binary/framed RPC transports |
+| 3 | `@ferro/http-client@1` | PRD 03, 05 | Native OS TLS/HTTPS + SSE client (`Network.framework`/OpenSSL/Schannel) | Proxy-aware corporate TLS client / mock replay client |
+| 4 | `@ferro/hotkey-chord@1` | PRD 04, 06 | Native OS global & window-level chord capture | Wayland portal / accessibility-scoped capture |
+| 5 | `@ferro/resource-monitor@1` | PRD 04, 08 | Native CPU / RSS / ELU / disk host sampler | Container cgroup / remote sandbox telemetry feed |
+| 6 | `@ferro/window-capture@1` | PRD 04 | macOS ScreenCaptureKit / Linux portal / optional `ferro-capture` | Alternate region/accessibility capture backends |
+| 7 | `@ferro/mobile-bridge@1` | PRD 07 | iOS SwiftUI 18+ & Android Compose API 24+ native bridge | Alternate companion client bridges speaking `@ferro/relay-protocol@1` |
+
+#### Key Zero-Vtable Pluggable Trait Signatures (`src/core/contracts/`)
+
+All contract IDs export via `pub fn ..._contract_id() -> str` (avoiding cross-namespace `pub const` string codegen bugs), with explicit named structs/enums and zero untyped maps:
+
+```ferro
+namespace studio.contracts;
+
+pub fn project_host_contract_id() -> str { "@ferro/project-host@1" }
+pub trait ProjectHostProvider {
+    fn host_id(self) -> str
+    fn capabilities(self) -> ProjectHostCapabilities
+    fn list_repositories(self, query: RepoQuery) -> Result<Vec<RepoSummary>, StudioError>
+    fn list_branches_and_rulesets(self, repo: RepoRef) -> Result<BranchRulesetSnapshot, StudioError>
+    fn list_ci_runs(self, repo: RepoRef, limit: u32) -> Result<Vec<CiRunSummary>, StudioError>
+    fn dispatch_ci(mut self, req: CiDispatchRequest) -> Result<CiRunRef, StudioError>
+    fn list_releases(self, repo: RepoRef) -> Result<Vec<ReleaseSummary>, StudioError>
+    fn list_secret_names(self, repo: RepoRef) -> Result<Vec<SecretNameEntry>, StudioError>
+}
+
+pub fn roadmap_provider_contract_id() -> str { "@ferro/roadmap-provider@1" }
+pub trait RoadmapProvider {
+    fn provider_id(self) -> str
+    fn list_milestones(self, repo: RepoRef) -> Result<Vec<MilestoneSummary>, StudioError>
+    fn list_roadmap_steps(self, repo: RepoRef, milestone: str) -> Result<Vec<RoadmapStep>, StudioError>
+    fn update_step_status(mut self, req: StepStatusUpdate) -> Result<bool, StudioError>
+    fn sync_projection(mut self, repo: RepoRef) -> Result<SyncSummary, StudioError>
+}
+
+pub fn workflow_runtime_contract_id() -> str { "@ferro/workflow-runtime@1" }
+pub trait WorkflowRuntime {
+    fn runtime_id(self) -> str
+    fn validate_definition(self, source: str) -> Result<WorkflowPlan, StudioError>
+    fn start_run(mut self, req: WorkflowStartRequest) -> Result<WorkflowRunRef, StudioError>
+    fn get_run(self, run: WorkflowRunRef) -> Result<WorkflowRunSnapshot, StudioError>
+    fn signal_run(mut self, run: WorkflowRunRef, signal: WorkflowSignal) -> Result<bool, StudioError>
+}
+
+pub fn sandbox_runtime_contract_id() -> str { "@ferro/sandbox-runtime@1" }
+pub trait SandboxRuntime {
+    fn runtime_id(self) -> str
+    fn capabilities(self) -> SandboxCapabilities
+    fn provision(mut self, spec: SandboxSpec) -> Result<SandboxHandle, StudioError>
+    fn exec_piped(mut self, handle: SandboxHandle, spec: PtySpawnSpec) -> Result<str, StudioError>
+    fn probe_stats(self, handle: SandboxHandle) -> Result<SandboxTelemetry, StudioError>
+    fn destroy(mut self, handle: SandboxHandle) -> Result<bool, StudioError>
+}
+
+pub fn auth_contract_id() -> str { "@ferro/auth@1" }
+pub trait AuthProvider {
+    fn auth_id(self) -> str
+    fn authenticate(mut self, req: AuthChallenge) -> Result<AuthSession, StudioError>
+    fn authorize(self, session: AuthSession, scope: AuthScope) -> Result<bool, StudioError>
+    fn revoke(mut self, session_id: str) -> Result<bool, StudioError>
+}
+
+pub fn browser_preview_contract_id() -> str { "@ferro/browser-preview@1" }
+pub trait BrowserPreviewProvider {
+    fn backend_id(self) -> str
+    fn navigate(mut self, target_url: str, viewport: ViewportSpec) -> Result<bool, StudioError>
+    fn capture_frame(self, tab_id: str) -> Result<Bytes, StudioError>
+    fn read_console(mut self, tab_id: str, limit: u32) -> Result<Vec<ConsoleEntry>, StudioError>
+}
+
+pub fn device_stream_contract_id() -> str { "@ferro/device-stream@1" }
+pub trait DeviceStreamProvider {
+    fn backend_id(self) -> str
+    fn list_devices(self) -> Result<Vec<DeviceTarget>, StudioError>
+    fn start_stream(mut self, device_id: str) -> Result<str, StudioError>
+    fn send_input(mut self, stream_id: str, event: DeviceInputEvent) -> Result<bool, StudioError>
+    fn stop_stream(mut self, stream_id: str) -> Result<bool, StudioError>
+}
+
+pub fn code_intel_contract_id() -> str { "@ferro/code-intel@1" }
+pub trait CodeIntelProvider {
+    fn intel_id(self) -> str
+    fn highlight(self, path: str, source: str) -> Result<Vec<HighlightSpan>, StudioError>
+    fn build_review_guide(self, diff: str, repo: RepoRef) -> Result<Vec<GuideStep>, StudioError>
+    fn resolve_symbol(self, path: str, line: u32, col: u32) -> Result<Option<SymbolLocation>, StudioError>
+}
+
+pub fn search_index_contract_id() -> str { "@ferro/search-index@1" }
+pub trait SearchIndexProvider {
+    fn index_id(self) -> str
+    fn index_batch(mut self, docs: Vec<SearchDocument>) -> Result<u32, StudioError>
+    fn search(self, req: SearchQuery) -> Result<Vec<SearchHit>, StudioError>
+    fn delete_by_scope(mut self, scope_id: str) -> Result<u32, StudioError>
+}
+
+pub fn cockpit_driver_contract_id() -> str { "@ferro/cockpit-driver@1" }
+pub trait CockpitDriver {
+    fn driver_id(self) -> str
+    fn capabilities(self) -> CockpitCapabilities
+    fn attach(mut self, session_id: str, mode: CockpitMode) -> Result<bool, StudioError>
+    fn send_prompt(mut self, session_id: str, prompt: str) -> Result<bool, StudioError>
+    fn switch_harness(mut self, session_id: str, sel: HarnessSelection) -> Result<bool, StudioError>
+}
+
+pub fn dock_layout_contract_id() -> str { "@ferro/dock-layout@1" }
+pub trait DockLayoutProvider {
+    fn layout_id(self) -> str
+    fn load_tree(self, window_id: str) -> Result<DockLayoutTree, StudioError>
+    fn apply_event(mut self, event: DockEvent) -> Result<DockLayoutTree, StudioError>
+    fn persist_tree(mut self, window_id: str, tree: DockLayoutTree) -> Result<bool, StudioError>
+}
+
+pub fn window_manager_contract_id() -> str { "@ferro/window-manager@1" }
+pub trait WindowManagerProvider {
+    fn manager_id(self) -> str
+    fn open_window(mut self, spec: WindowSpec) -> Result<str, StudioError>
+    fn dock_back(mut self, window_id: str) -> Result<bool, StudioError>
+    fn list_windows(self) -> Result<Vec<WindowState>, StudioError>
+}
+
+pub fn notification_sink_contract_id() -> str { "@ferro/notification-sink@1" }
+pub trait NotificationSink {
+    fn sink_id(self) -> str
+    fn deliver(mut self, notice: NotificationEnvelope) -> Result<bool, StudioError>
+    fn set_badge_count(mut self, unread: u32) -> Result<bool, StudioError>
+}
+
+pub fn eval_runner_contract_id() -> str { "@ferro/eval-runner@1" }
+pub trait EvalRunnerProvider {
+    fn runner_id(self) -> str
+    fn list_suites(self) -> Result<Vec<EvalSuiteMeta>, StudioError>
+    fn run_suite(mut self, suite_id: str, baseline: Option<str>) -> Result<EvalRunReport, StudioError>
+}
+
+pub fn updater_contract_id() -> str { "@ferro/updater@1" }
+pub trait UpdaterProvider {
+    fn updater_id(self) -> str
+    fn check_for_update(self, track: ReleaseTrack) -> Result<Option<UpdateManifest>, StudioError>
+    fn verify_and_stage(mut self, manifest: UpdateManifest) -> Result<str, StudioError>
+}
+
+pub fn audit_guard_contract_id() -> str { "@ferro/audit-guard@1" }
+pub trait AuditGuardProvider {
+    fn guard_id(self) -> str
+    fn evaluate(self, env: StudioEnvelope) -> GuardDecision
+    fn redact(self, input: str) -> RedactedText
+}
+```
+
+### 4.4 Pluggability & Replacement Mechanics (`plugger.lock`, 4-Scope `providers.toml` & Out-of-Process Plugin Bridge)
+
+1. **Compile-time replacement (`plugger.lock`, `schema_version: 1`):** Infrastructure, persistence, transport, windowing, layout, crypto, and OS shims swap per target at compile time with mandatory `ferro-architect` `G004` SHA-256 verification before build.
+2. **Simultaneous multi-instance typed registries:** Domain seams run multiple concrete providers side-by-side inside closed-enum monomorphized registries (e.g., GitHub + GitLab repositories, Claude + Codex + Antigravity agents, Linear + Jira + GitHub issues, Local + SSH + Cloud sandboxes, Keychain + 1Password secrets). Every provider declares explicit capability flags so the UI degrades cleanly rather than showing broken actions.
+3. **Out-of-process external plugin bridge (`MCP / CLI subprocess`):** Third-party adapters plug into `project-host`, `roadmap-provider`, `issue-tracker`, `secret-provider`, `sandbox-runtime`, `workflow-runtime`, `eval-runner`, `notification-sink`, `browser-preview`, `device-stream`, `code-intel`, `audit-guard`, and custom UI control slots **without recompiling Binary 1**. All external plugin calls flow through the 9-stage `GuardChain` + `RedactorChain` + `DeadLetterSink` with fail-closed timeouts and zero secret exposure.
+4. **4-Scope provider binding (`~/.config/ferro-ai-studio/providers.toml`):** Matches the Settings scope matrix — most-specific scope wins (`Checkout` > `Project` > `Environment` > `Device`), allowing, for example, GitHub + Northstar on `Helms-AI/ferro-ai-studio` and GitLab + Jira + Docker on a separate work project inside the same Studio window.
+5. **Mandatory fake/mock & swap-test parity:** Every Studio-authored seam (`14` core/OS + `16` domain/UI = `30` seams) ships a deterministic in-memory fake, an executable `run_<seam>_tck`, and a swapped-provider test proving zero hidden coupling to GitHub, Northstar, SQLite, or any other initial default provider.
+
 ---
 
 ## 5. Reality-Check & Gap Mitigation Matrix
@@ -811,7 +998,7 @@ jobs:
 
 ---
 
-## 8. Traceable Architecture Requirements (`ARC-001` – `ARC-026`)
+## 8. Traceable Architecture Requirements (`ARC-001` – `ARC-032`)
 
 | ID | Requirement | Verifiable Acceptance Criterion |
 | :--- | :--- | :--- |
@@ -841,3 +1028,9 @@ jobs:
 | `ARC-024` | Compiler-pitfall compliance | Exported string constants use `pub fn ...() -> str`; directory scans use `std.sys.Fs.list_dir`; perf assertions gate on `CI`. |
 | `ARC-025` | Single thin CI caller & Rulebook sync | `.github/workflows/ferro.yml` passes `workflow-policy-guard.mjs` with `@v1.0.1` pin; `node .rules/sync.mjs --check` exits `0`. |
 | `ARC-026` | Mobile companion boundary | iOS SwiftUI & Android Compose clients connect via `@ferro/relay-protocol@1` / WSS JSON-RPC without requiring non-existent `ios-arm64`/`android-arm64` Ferro compiler targets. |
+| `ARC-027` | Complete 62-seam pluggable catalog | All 62 typed zero-vtable seams (`25` reused + `14` core/OS + `16` domain/UI + `7` bridge) are declared with `pub fn ..._contract_id() -> str` and zero concrete bypasses. |
+| `ARC-028` | Initial providers bound solely via traits | GitHub, Northstar, SQLite WAL+FTS5, Ferro TOML, Local/SSH/Cloud sandboxes, Linear/Jira, 1Password, 11 agent drivers, and V4 Cockpit/Dockable surfaces compile strictly as initial default providers replaceable via `plugger.lock` or `providers.toml`. |
+| `ARC-029` | 4-scope `providers.toml` resolution & degradation | Provider selection resolves `Checkout` > `Project` > `Environment` > `Device`, honors declared capability flags, and disables unsupported actions honestly with inline reasons. |
+| `ARC-030` | Out-of-process MCP/CLI plugin bridge | External adapters can implement pluggable domain seams without recompiling Binary 1, strictly gated by `GuardChain`, `RedactorChain`, and `DeadLetterSink`. |
+| `ARC-031` | Zero-provider & swapped-mock TCK verification | All 30 Studio-authored seams ship deterministic fakes, executable `run_<seam>_tck` suites, and swapped-provider tests proving zero hidden coupling to initial defaults. |
+| `ARC-032` | Generic UI, Cockpit, Docking & Windowing | `Projects ⌥⌘4`, `TuiCockpitOverlay`, `DockablePanelContainer`, and `WindowRegistry` consume `@ferro/project-host@1`, `@ferro/roadmap-provider@1`, `@ferro/cockpit-driver@1`, `@ferro/dock-layout@1`, and `@ferro/window-manager@1` generically. |

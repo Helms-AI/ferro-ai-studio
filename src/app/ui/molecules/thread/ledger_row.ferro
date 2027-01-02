@@ -1,0 +1,91 @@
+// Ferro AI Studio — LedgerRow Domain Molecule (molecules/thread).
+// Dense ledger row composing mono timestamp, KindChip, MiddleTruncatePath, MonoDiffStat, and StateGlyph.
+namespace studio.ui;
+
+pub struct LedgerRow {
+    pub base: ControlBase,
+    pub timestamp: str,
+    pub kind_label: str,
+    pub path: str,
+    pub added: u32,
+    pub removed: u32,
+    pub state: StateGlyphKind,
+}
+
+@noinline
+pub fn LedgerRow.new(
+    id: str,
+    timestamp: str,
+    kind_label: str,
+    path: str,
+    added: u32,
+    removed: u32,
+    state: StateGlyphKind,
+) -> LedgerRow {
+    LedgerRow {
+        base: ControlBase.default(id),
+        timestamp: timestamp,
+        kind_label: kind_label,
+        path: path,
+        added: added,
+        removed: removed,
+        state: state,
+    }
+}
+
+@noinline
+priv fn lr_render_html(mut x: LedgerRow, t: ThemeTokens) -> str {
+    let kc: KindChip = KindChip.new("lr_kind", x.kind_label, KindChipTone.Neutral, "")
+    let mtp: MiddleTruncatePath = MiddleTruncatePath.new("lr_path", x.path, 42u32)
+    let ds: MonoDiffStat = MonoDiffStat.new("lr_diff", x.added, x.removed)
+    let sg: StateGlyph = StateGlyph.new("lr_state", x.state, "")
+    let out: str = ""
+    emit_control_base_open(mut out, "div", "ui-ledger-row", mut x.base)
+    out.push(" data-theme=\""); push_html_esc(mut out, t.id)
+    out.push("\" style=\"border-bottom:1px solid "); push_rgb_hex(mut out, t.border_row)
+    out.push("\"><span class=\"ui-lr-ts\" style=\"color:"); push_rgb_hex(mut out, t.text_muted)
+    out.push("\">"); push_html_esc(mut out, x.timestamp)
+    out.push("</span>"); out.push(kc.render_html(t))
+    out.push(mtp.render_html(t))
+    out.push(ds.render_html(t))
+    out.push(sg.render_html(t))
+    out.push("</div>")
+    out
+}
+
+@noinline
+priv fn lr_audit_control(c: LedgerRow) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.path.len() == 0u64 { v.push_violation("A003", c.base.id, "LedgerRow missing path") }
+    v.violations
+}
+
+impl LedgerRow {
+    @noinline fn render_html(self, t: ThemeTokens) -> str { let x: LedgerRow = self; lr_render_html(mut x, t) }
+    @noinline fn render_tui(self, t: ThemeTokens) -> str {
+        let out: str = ""
+        push_ansi_fg(mut out, t.text_muted); out.push(self.timestamp); out.push(" ")
+        push_ansi_fg(mut out, t.text_primary); out.push("["); out.push(self.kind_label); out.push("] ")
+        out.push(middle_truncate_str(self.path, 36u32)); out.push(" +"); out.push_u64(self.added.to_u64())
+        out.push("/-"); out.push_u64(self.removed.to_u64()); push_ansi_reset(mut out); out
+    }
+    @noinline fn render_ir_json(self, t: ThemeTokens) -> str {
+        let x: LedgerRow = self
+        let out: str = "{\"kind\":\"ledger_row\""
+        ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id)
+        ir_kv(mut out, "timestamp", x.timestamp); ir_kv(mut out, "kind_label", x.kind_label)
+        ir_kv(mut out, "path", x.path); ir_ku(mut out, "added", x.added.to_u64()); ir_ku(mut out, "removed", x.removed.to_u64())
+        push_control_base_ir(mut out, mut x.base); out.push("}"); out
+    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { lr_audit_control(self) }
+}
+
+impl CustomControl for LedgerRow {
+    fn control_kind(self) -> str { "ledger_row" }
+    fn slot_name(self) -> str { "center.main" }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { lr_audit_control(self) }
+    @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
+        let x: LedgerRow = self
+        UiNode.Custom { kind: "ledger_row", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: lr_render_html(mut x, t), fallback_text: x.render_tui(t) }
+    }
+}

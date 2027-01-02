@@ -1,0 +1,21 @@
+// Ferro AI Studio — IssuesPage (/issues, Tier 5 Page).
+namespace studio.ui;
+
+pub struct IssuesPage { pub repo_slug: str, pub branch: str }
+@noinline pub fn IssuesPage.new(repo_slug: str, branch: str) -> IssuesPage {
+    IssuesPage { repo_slug: repo_slug, branch: branch }
+}
+
+impl UiPage for IssuesPage {
+    fn page_id(self) -> str { "issues" }
+    fn page_title(self) -> str { "Issues" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match StudioDeckTemplate.new("Ferro AI Studio", "Fleet", self.branch).build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let hub: ProjectHostHub = ProjectHostHub.new("pg_is_hub", self.repo_slug, self.branch, 26u32, 42u32)
+        let n: UiNode = hub.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

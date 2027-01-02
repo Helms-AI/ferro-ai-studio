@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsVoicePage (/settings/voice, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsVoicePage { pub scope: SettingsScope }
+@noinline pub fn SettingsVoicePage.new(scope: SettingsScope) -> SettingsVoicePage { SettingsVoicePage { scope: scope } }
+
+impl UiPage for SettingsVoicePage {
+    fn page_id(self) -> str { "settings-voice" }
+    fn page_title(self) -> str { "Voice Settings" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Voice Settings").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_voice", "Voice & Dictation", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}

@@ -1,0 +1,19 @@
+// Ferro AI Studio — SettingsKeybindingsPage (/settings/keybindings, Tier 5 Page).
+namespace studio.ui;
+
+pub struct SettingsKeybindingsPage { pub scope: SettingsScope }
+@noinline pub fn SettingsKeybindingsPage.new(scope: SettingsScope) -> SettingsKeybindingsPage { SettingsKeybindingsPage { scope: scope } }
+
+impl UiPage for SettingsKeybindingsPage {
+    fn page_id(self) -> str { "settings-keybindings" }
+    fn page_title(self) -> str { "Keybindings" }
+    @noinline fn build_page_shell(self, tokens: ThemeTokens) -> Result<AppShellTemplate, str> {
+        let sh: AppShellTemplate = match ModalWorkspaceTemplate.new("Keybindings").build_shell(tokens) {
+            .Ok(s) => s, .Err(e) => { return Result<AppShellTemplate, str>.Err(e) },
+        }
+        let m: ScopeSettingsMatrix = ScopeSettingsMatrix.new("pg_set_keys", "Keybindings", self.scope)
+        let n: UiNode = m.to_custom_node(tokens)
+        ui_push_node(mut sh.split.center, mut n)
+        Result<AppShellTemplate, str>.Ok(sh)
+    }
+}
