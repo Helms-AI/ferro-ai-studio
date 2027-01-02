@@ -27,6 +27,13 @@ priv fn tl_render_html(mut x: TurnLedger, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn tl_audit_control(c: TurnLedger) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("C101", c.base.id, "TurnLedger requires title") }
+    v.violations
+}
+
 impl TurnLedger {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: TurnLedger = self; tl_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -40,17 +47,13 @@ impl TurnLedger {
         ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id); ir_kv(mut out, "title", x.title)
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.title.len() == 0u64 { v.push_violation("C101", self.base.id, "TurnLedger requires title") }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { tl_audit_control(self) }
 }
 
 impl CustomControl for TurnLedger {
     fn control_kind(self) -> str { "turn_ledger" }
     fn slot_name(self) -> str { "center.main" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { tl_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: TurnLedger = self
         UiNode.Custom { kind: "turn_ledger", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: tl_render_html(mut x, t), fallback_text: x.render_tui(t) }

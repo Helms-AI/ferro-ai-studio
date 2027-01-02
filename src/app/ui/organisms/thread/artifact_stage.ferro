@@ -29,6 +29,13 @@ priv fn as_render_html(mut x: ArtifactStage, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn as_audit_control(c: ArtifactStage) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("C104", c.base.id, "ArtifactStage requires title") }
+    v.violations
+}
+
 impl ArtifactStage {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: ArtifactStage = self; as_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -43,17 +50,13 @@ impl ArtifactStage {
         ir_kv(mut out, "title", x.title); ir_kv(mut out, "artifact_path", x.artifact_path)
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.title.len() == 0u64 { v.push_violation("C104", self.base.id, "ArtifactStage requires title") }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { as_audit_control(self) }
 }
 
 impl CustomControl for ArtifactStage {
     fn control_kind(self) -> str { "artifact_stage" }
     fn slot_name(self) -> str { "inspector.extra" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { as_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: ArtifactStage = self
         UiNode.Custom { kind: "artifact_stage", id: x.base.id, slot: "inspector.extra", props_json: x.render_ir_json(t), fallback_html: as_render_html(mut x, t), fallback_text: x.render_tui(t) }

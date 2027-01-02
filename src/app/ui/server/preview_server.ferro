@@ -1,0 +1,506 @@
+// Ferro AI Studio — Interactive Pure-Ferro Hot-Reload Preview Server & Workstation Host.
+// Serves all 5 V3 decks, 5 V4 Cockpit spatial modes, 47 routes, 7 themes, and live /api/version reload.
+namespace studio.ui;
+
+@noinline
+priv fn ps_push_esc(mut out: str, s: str) { push_html_esc(mut out, s) }
+
+@noinline
+priv fn ps_push_u32(mut out: str, v: u32) { out.push_u64(v.to_u64()) }
+
+@noinline
+priv fn ps_is_deck_active(cur: DeckKind, target: str) -> bool { deck_label(cur) == target }
+
+@noinline
+priv fn ps_render_deck_btn(mut out: str, label: str, chord: str, action: str, active: bool) {
+    out.push("<button type=\"button\" class=\"st-deck-btn")
+    if active { out.push(" is-active") }
+    out.push("\" data-action=\""); out.push(action)
+    out.push("\">"); ps_push_esc(mut out, label)
+    out.push(" <span class=\"st-chord\">"); ps_push_esc(mut out, chord)
+    out.push("</span></button>")
+}
+
+@noinline
+priv fn ps_render_theme_option(mut out: str, id: str, label: str, cur: str) {
+    out.push("<option value=\""); out.push(id); out.push("\"")
+    if cur == id { out.push(" selected") }
+    out.push(">"); ps_push_esc(mut out, label); out.push("</option>")
+}
+
+@noinline
+priv fn ps_render_titlebar(mut out: str, state: StudioState, meta: RouteMeta) {
+    out.push("<header class=\"ui-studio-titlebar\"><div class=\"st-hdr-l\">")
+    out.push("<span class=\"st-dots\" aria-hidden=\"true\"><span class=\"st-dot st-dot-r\"></span><span class=\"st-dot st-dot-y\"></span><span class=\"st-dot st-dot-g\"></span></span>")
+    out.push("<span class=\"st-brand\"><span class=\"st-brand-mark\">F</span>Ferro AI Studio</span>")
+    out.push("<nav class=\"st-deck-tabs\" aria-label=\"Primary decks\">")
+    ps_render_deck_btn(mut out, "Thread", "⌥⌘1", "deck.thread", ps_is_deck_active(meta.deck, "Thread"))
+    ps_render_deck_btn(mut out, "Review", "⌥⌘2", "deck.review", ps_is_deck_active(meta.deck, "Review"))
+    ps_render_deck_btn(mut out, "Fleet", "⌥⌘3", "deck.fleet", ps_is_deck_active(meta.deck, "Fleet"))
+    ps_render_deck_btn(mut out, "Projects", "⌥⌘4", "deck.projects", ps_is_deck_active(meta.deck, "Projects"))
+    ps_render_deck_btn(mut out, "Systems", "⌥⌘5", "deck.systems", ps_is_deck_active(meta.deck, "Systems"))
+    out.push("</nav></div>")
+    out.push("<div class=\"st-hdr-c\" title=\""); ps_push_esc(mut out, meta.path)
+    out.push("\">"); ps_push_esc(mut out, state.branch)
+    out.push(" &gt; "); ps_push_esc(mut out, meta.title); out.push("</div>")
+    out.push("<div class=\"st-hdr-r\"><div class=\"st-tel\">")
+    out.push("<span class=\"st-tel-cell\">win <strong>"); ps_push_u32(mut out, state.window_count); out.push("</strong></span>")
+    out.push("<span class=\"st-tel-cell\">agents <strong>"); ps_push_u32(mut out, state.active_agents); out.push("</strong></span>")
+    out.push("<span class=\"st-tel-cell\"><span class=\"st-g-warn\">◆</span> gates <strong>"); ps_push_u32(mut out, state.pending_gates); out.push("</strong></span>")
+    out.push("<span class=\"st-tel-cell\">5h <strong>"); ps_push_u32(mut out, state.quota_used_pct); out.push("%</strong></span>")
+    out.push("<span class=\"st-tel-cell\"><span class=\"st-g-ok\">●</span> relay <strong>2</strong></span>")
+    out.push("</div><select id=\"st-theme-sel\" class=\"st-theme-sel\" aria-label=\"Theme\" data-action=\"theme.select\">")
+    ps_render_theme_option(mut out, "ferro", "Ferro", state.theme_id)
+    ps_render_theme_option(mut out, "ferro-light", "Ferro Light", state.theme_id)
+    ps_render_theme_option(mut out, "obsidian", "Obsidian", state.theme_id)
+    ps_render_theme_option(mut out, "paper", "Paper", state.theme_id)
+    ps_render_theme_option(mut out, "cobalt", "Cobalt", state.theme_id)
+    ps_render_theme_option(mut out, "cobalt-light", "Cobalt Light", state.theme_id)
+    ps_render_theme_option(mut out, "high-contrast", "High Contrast", state.theme_id)
+    out.push("</select></div></header>")
+}
+
+@noinline
+priv fn ps_render_subtab(mut out: str, label: str, val: str, active: bool) {
+    out.push("<button type=\"button\" class=\"st-subtab")
+    if active { out.push(" is-active") }
+    out.push("\" data-action=\"subtab.select\" data-value=\""); ps_push_esc(mut out, val)
+    out.push("\">"); ps_push_esc(mut out, label); out.push("</button>")
+}
+
+@noinline
+priv fn ps_render_subbar(mut out: str, state: StudioState, meta: RouteMeta) {
+    let dk: str = deck_label(meta.deck)
+    out.push("<div class=\"st-subbar\"><div class=\"st-subtabs\">")
+    if dk == "Thread" {
+        let a: str = if state.active_subtab.len() > 0u64 { state.active_subtab } else { "Ledger" }
+        ps_render_subtab(mut out, "Ledger", "Ledger", a == "Ledger")
+        ps_render_subtab(mut out, "Plan", "Plan", a == "Plan")
+        ps_render_subtab(mut out, "Knowledge", "Knowledge", a == "Knowledge")
+        ps_render_subtab(mut out, "History", "History", a == "History")
+    } else if dk == "Review" {
+        let a: str = if state.active_subtab.len() > 0u64 { state.active_subtab } else { "Code & Hunks" }
+        ps_render_subtab(mut out, "Code & Hunks", "Code & Hunks", a == "Code & Hunks")
+        ps_render_subtab(mut out, "AI Guide", "AI Guide", a == "AI Guide")
+        ps_render_subtab(mut out, "Pull Requests", "Pull Requests", a == "Pull Requests")
+        ps_render_subtab(mut out, "Stack", "Stack", a == "Stack")
+        ps_render_subtab(mut out, "Checks", "Checks", a == "Checks")
+    } else if dk == "Projects" {
+        let a: str = if state.active_subtab.len() > 0u64 { state.active_subtab } else { "GitHub" }
+        ps_render_subtab(mut out, "Portfolio", "Portfolio", a == "Portfolio")
+        ps_render_subtab(mut out, "GitHub", "GitHub", a == "GitHub")
+        ps_render_subtab(mut out, "Worktrees", "Worktrees", a == "Worktrees")
+        ps_render_subtab(mut out, "Roadmap", "Roadmap", a == "Roadmap")
+        ps_render_subtab(mut out, "Settings", "Settings", a == "Settings")
+    } else if dk == "Systems" {
+        let a: str = if state.active_subtab.len() > 0u64 { state.active_subtab } else { "Evals" }
+        ps_render_subtab(mut out, "Evals", "Evals", a == "Evals")
+        ps_render_subtab(mut out, "MCP & Providers", "MCP & Providers", a == "MCP & Providers")
+        ps_render_subtab(mut out, "Supply Chain", "Supply Chain", a == "Supply Chain")
+        ps_render_subtab(mut out, "Telemetry", "Telemetry", a == "Telemetry")
+        ps_render_subtab(mut out, "Settings", "Settings", a == "Settings")
+    } else {
+        let a: str = if state.active_subtab.len() > 0u64 { state.active_subtab } else { "Lanes" }
+        ps_render_subtab(mut out, "Lanes", "Lanes", a == "Lanes")
+        ps_render_subtab(mut out, "Worktrees", "Worktrees", a == "Worktrees")
+        ps_render_subtab(mut out, "Workflows", "Workflows", a == "Workflows")
+        ps_render_subtab(mut out, "Schedules", "Schedules", a == "Schedules")
+        ps_render_subtab(mut out, "Quotas", "Quotas", a == "Quotas")
+    }
+    out.push("</div><div class=\"st-submeta\">")
+    if state.last_notice.len() > 0u64 {
+        ps_push_esc(mut out, state.last_notice)
+    } else if dk == "Thread" {
+        out.push("turn 7 · 41:12 · 286.4k tok · \$3.84")
+    } else if dk == "Review" {
+        out.push("#142 feat/wp-04-impl → develop · 3 hunks left")
+    } else if dk == "Projects" {
+        out.push("github.com/Helms-AI · 6 repos · SSE live")
+    } else if dk == "Systems" {
+        out.push("8 suites · 9/9 perf · G004 verified")
+    } else {
+        out.push("9 agents · 5 run · 2 gate · 1 queue · 1 pass · \$15.36")
+    }
+    out.push("</div></div>")
+}
+
+@noinline
+priv fn ps_render_palette(mut out: str, state: StudioState) {
+    if !state.palette_open { return () }
+    out.push("<div class=\"st-pal-bg\" data-action=\"palette.close\"><div class=\"st-pal\">")
+    out.push("<div class=\"st-pal-hdr\"><span>Command Palette (⌘K)</span><button type=\"button\" class=\"st-mini-btn\" data-action=\"palette.close\">Esc</button></div>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.thread\"><span>Thread Deck</span><span class=\"st-kbd\">⌥⌘1</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.review\"><span>Review Deck</span><span class=\"st-kbd\">⌥⌘2</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.fleet\"><span>Fleet Deck</span><span class=\"st-kbd\">⌥⌘3</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.projects\"><span>Projects &amp; GitHub Deck</span><span class=\"st-kbd\">⌥⌘4</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"deck.systems\"><span>Systems &amp; Evals Deck</span><span class=\"st-kbd\">⌥⌘5</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.mode\" data-value=\"fullscreen\"><span>Cockpit: Full Screen</span><span class=\"st-kbd\">⌥⌘Space</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.mode\" data-value=\"mid-centered\"><span>Cockpit: Mid Centered (60% × 75%)</span><span class=\"st-kbd\">⌥⌘C</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.dock_edge\" data-value=\"right\"><span>Cockpit: Dock Right</span><span class=\"st-kbd\">⌥⌘→</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.dock_edge\" data-value=\"bottom\"><span>Cockpit: Dock Bottom</span><span class=\"st-kbd\">⌥⌘↓</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.mode\" data-value=\"unpinned\"><span>Cockpit: Unpin Right Edge-Tab</span><span class=\"st-kbd\">⌥⌘P</span></button>")
+    out.push("<button type=\"button\" class=\"st-pal-item\" data-action=\"cockpit.mode\" data-value=\"minimized\"><span>Cockpit: Minimize to Tab</span><span class=\"st-kbd\">⌘J</span></button>")
+    out.push("</div></div>")
+}
+
+@noinline
+priv fn ps_render_footer(mut out: str, meta: RouteMeta) {
+    let dk: str = deck_label(meta.deck)
+    out.push("<footer class=\"st-footer\"><div class=\"st-chords\">")
+    if dk == "Review" {
+        out.push("<span>review · <kbd class=\"st-kbd\">j k</kbd> hunk · <kbd class=\"st-kbd\">r</kbd> reviewed · <kbd class=\"st-kbd\">d</kbd> defer · <kbd class=\"st-kbd\">⌘J</kbd> cockpit</span>")
+    } else if dk == "Fleet" {
+        out.push("<span>fleet · <kbd class=\"st-kbd\">j k</kbd> lane · <kbd class=\"st-kbd\">a</kbd> approve · <kbd class=\"st-kbd\">d</kbd> deny · <kbd class=\"st-kbd\">⌥⌘P</kbd> unpin</span>")
+    } else if dk == "Projects" {
+        out.push("<span>projects · <kbd class=\"st-kbd\">j k</kbd> repo · <kbd class=\"st-kbd\">⌘N</kbd> new worktree · <kbd class=\"st-kbd\">⌘J</kbd> cockpit</span>")
+    } else if dk == "Systems" {
+        out.push("<span>systems · <kbd class=\"st-kbd\">⇧⌘R</kbd> run eval suite · <kbd class=\"st-kbd\">⌘K</kbd> commands</span>")
+    } else {
+        out.push("<span>thread · <kbd class=\"st-kbd\">j k</kbd> row · <kbd class=\"st-kbd\">a</kbd> approve once · <kbd class=\"st-kbd\">d</kbd> deny · <kbd class=\"st-kbd\">⌘J</kbd> cockpit · <kbd class=\"st-kbd\">⌘K</kbd> commands</span>")
+    }
+    out.push("</div><div class=\"st-foot-r\"><span>develop @ 54ef82d · WP-04</span><span class=\"st-g-mut\">·</span><span class=\"st-hot\" id=\"st-hot-ind\">● hot-reload</span></div></footer>")
+}
+
+@noinline
+priv fn ps_render_body_inner(state: StudioState, backend: MockStudioProvider) -> str {
+    let snap: StudioSnapshot = backend.snapshot()
+    let meta: RouteMeta = route_meta(state.active_route)
+    let dk: str = deck_label(meta.deck)
+    let mode_s: str = cockpit_mode_str(state.cockpit_mode)
+    let out: str = "<div class=\"st-app\">"
+    ps_render_titlebar(mut out, state, meta)
+    ps_render_subbar(mut out, state, meta)
+
+    out.push("<div class=\"st-shell-wrap")
+    if mode_s == "docked" && state.cockpit_dock_edge == "bottom" { out.push(" is-ck-bottom") }
+    else if mode_s == "docked" && state.cockpit_dock_edge == "left" { out.push(" is-ck-left is-ck-side") }
+    else if mode_s == "docked" { out.push(" is-ck-side") }
+    out.push("\"><div class=\"st-body\">")
+    if dk == "Review" { dk_render_review_deck(mut out, state, snap) }
+    else if dk == "Fleet" { dk_render_fleet_deck(mut out, state, snap) }
+    else if dk == "Projects" { dk_render_projects_deck(mut out, state, snap) }
+    else if dk == "Systems" { dk_render_systems_deck(mut out, state, snap) }
+    else { dk_render_thread_deck(mut out, state, snap) }
+    out.push("</div>")
+    ck_render_docked(mut out, state, snap)
+    ck_render_overlay(mut out, state, snap)
+    ps_render_palette(mut out, state)
+    out.push("</div>")
+
+    ck_render_min_dock(mut out, state)
+    ps_render_footer(mut out, meta)
+    out.push("</div>")
+    out
+}
+
+@noinline
+priv fn ps_bridge_js(boot_id: str) -> str {
+    let j: str = "<script>(function(){"
+    j.push("var BOOT='"); j.push(boot_id); j.push("';")
+    j.push("function saveS(a,v){try{var s=JSON.parse(sessionStorage.getItem('st_ui')||'{}');if(a.indexOf('deck.')===0)s.deck=a;else if(a==='cockpit.mode')s.ck=v;else if(a==='cockpit.dock_edge'){s.ck='docked';s.edge=v;}else if(a==='theme.select')s.theme=v;sessionStorage.setItem('st_ui',JSON.stringify(s));}catch(e){}}")
+    j.push("function send(a,v,nosave){if(!nosave)saveS(a,v);return fetch('/api/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,value:v||''})}).then(function(r){return r.text()}).then(function(h){var root=document.getElementById('st-root');if(root){root.innerHTML=h;}var sel=document.getElementById('st-theme-sel');if(sel){document.documentElement.setAttribute('data-theme',sel.value);}}).catch(function(){});}")
+    j.push("function restore(){try{var s=JSON.parse(sessionStorage.getItem('st_ui')||'{}');var p=Promise.resolve();if(s.theme)p=p.then(function(){return send('theme.select',s.theme,true)});if(s.deck)p=p.then(function(){return send(s.deck,'',true)});if(s.edge&&s.ck==='docked')p=p.then(function(){return send('cockpit.dock_edge',s.edge,true)});else if(s.ck)p=p.then(function(){return send('cockpit.mode',s.ck,true)});}catch(e){}}")
+    j.push("document.addEventListener('click',function(e){var el=e.target.closest('[data-action]');if(!el||el.tagName==='SELECT')return;if(el.classList.contains('st-pal-bg')&&e.target!==el)return;send(el.getAttribute('data-action'),el.getAttribute('data-value')||'');});")
+    j.push("function applyThemeCss(tid){return fetch('/api/css?theme='+encodeURIComponent(tid),{cache:'no-store'}).then(function(r){return r.text()}).then(function(css){var os=document.getElementById('st-style');if(os)os.textContent=css;document.documentElement.setAttribute('data-theme',tid);}).catch(function(){});}")
+    j.push("document.addEventListener('change',function(e){if(e.target&&e.target.id==='st-theme-sel'){var tid=e.target.value;send('theme.select',tid).then(function(){return applyThemeCss(tid);});}});")
+    j.push("document.addEventListener('submit',function(e){if(e.target&&(e.target.id==='st-prompt-form'||e.target.id==='st-inline-form')){e.preventDefault();var inp=e.target.querySelector('input');if(inp&&inp.value.trim()){var v=inp.value;inp.value='';send('cockpit.prompt',v);}}});")
+    j.push("document.addEventListener('keydown',function(e){var m=e.metaKey||e.ctrlKey;if(m&&e.key.toLowerCase()==='j'){e.preventDefault();send('cockpit.toggle','');}else if(m&&e.key.toLowerCase()==='k'){e.preventDefault();send('palette.toggle','');}else if(e.key==='Escape'){send('palette.close','');}else if(m&&e.altKey&&e.key==='1'){e.preventDefault();send('deck.thread','');}else if(m&&e.altKey&&e.key==='2'){e.preventDefault();send('deck.review','');}else if(m&&e.altKey&&e.key==='3'){e.preventDefault();send('deck.fleet','');}else if(m&&e.altKey&&e.key==='4'){e.preventDefault();send('deck.projects','');}else if(m&&e.altKey&&e.key==='5'){e.preventDefault();send('deck.systems','');}else if(m&&e.altKey&&e.code==='Space'){e.preventDefault();send('cockpit.mode','fullscreen');}else if(m&&e.altKey&&e.key.toLowerCase()==='c'){e.preventDefault();send('cockpit.mode','mid-centered');}else if(m&&e.altKey&&e.key.toLowerCase()==='p'){e.preventDefault();send('cockpit.pin_toggle','');}else if(m&&e.altKey&&e.key==='ArrowRight'){e.preventDefault();send('cockpit.dock_edge','right');}else if(m&&e.altKey&&e.key==='ArrowDown'){e.preventDefault();send('cockpit.dock_edge','bottom');}else if(m&&e.altKey&&e.key==='ArrowLeft'){e.preventDefault();send('cockpit.dock_edge','left');}});")
+    j.push("setInterval(function(){fetch('/api/version',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){if(d.boot_id&&d.boot_id!==BOOT){BOOT=d.boot_id;fetch('/',{cache:'no-store'}).then(function(r){return r.text()}).then(function(html){var doc=new DOMParser().parseFromString(html,'text/html');var ns=doc.getElementById('st-style');var os=document.getElementById('st-style');if(ns&&os)os.textContent=ns.textContent;var nr=doc.getElementById('st-root');var or=document.getElementById('st-root');if(nr&&or)or.innerHTML=nr.innerHTML;restore();}).catch(function(){});}}).catch(function(){var el=document.getElementById('st-hot-ind');if(el)el.textContent='◌ rebuilding…';});},900);")
+    j.push("})();</script>")
+    j
+}
+
+@noinline
+priv fn ps_css_for_theme(theme_id: str) -> str {
+    let tokens: ThemeTokens = resolve_theme_by_id(theme_id)
+    let tf: TokenSheetFlyweight = TokenSheetFlyweight.new()
+    let theme_css: str = tf.emit_tokens_once(tokens, "compact", CompactDensity.new().density_tokens(), SafeAreaTokens.web())
+    theme_css.push(studio_precision_css())
+    theme_css
+}
+
+@noinline
+priv fn ps_query_theme(raw: str, fallback: str) -> str {
+    let pos: u64 = raw.find("GET /api/css?theme=")
+    if pos >= raw.len() { return fallback }
+    let i: u64 = pos + 19u64
+    let out: str = ""
+    while i < raw.len() {
+        let b: u8 = raw.byte(i)
+        if b == 32u8 || b == 38u8 || b == 13u8 || b == 10u8 { break }
+        out.push_byte(b)
+        i = i + 1u64
+    }
+    if out.len() > 0u64 { out } else { fallback }
+}
+
+@noinline
+priv fn ps_render_html_with_boot(state: StudioState, backend: MockStudioProvider, boot_id: str) -> str {
+    let tokens: ThemeTokens = resolve_theme_by_id(state.theme_id)
+    let out: str = "<!DOCTYPE html><html lang=\"en\" data-theme=\""
+    ps_push_esc(mut out, tokens.id)
+    out.push("\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"/>")
+    out.push("<title>Ferro AI Studio — Live Preview</title><style id=\"st-style\">")
+    out.push(ps_css_for_theme(state.theme_id))
+    out.push("</style></head><body><div id=\"st-root\">")
+    out.push(ps_render_body_inner(state, backend))
+    out.push("</div>")
+    out.push(ps_bridge_js(boot_id))
+    out.push("</body></html>")
+    out
+}
+
+@noinline
+pub fn render_interactive_studio_html(state: StudioState, backend: MockStudioProvider) -> str {
+    ps_render_html_with_boot(state, backend, "static")
+}
+
+@noinline
+priv fn ps_bytes_to_str(buf: std.bytes.Bytes) -> str {
+    let v = buf.view_of()
+    let out: str = ""
+    let i: u64 = 0u64
+    let n: u64 = v.len()
+    while i < n { out.push_byte(v.byte(i)); i = i + 1u64 }
+    out
+}
+
+@noinline
+priv fn ps_send_all(fd: i32, payload: str) {
+    let buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(payload.len())
+    buf.push_str(payload)
+    let sent: u64 = 0u64
+    let tries: u64 = 0u64
+    while sent < buf.len() && tries < 2048u64 {
+        match (try std.sys.Net.send_from(fd, buf, sent)) {
+            .Ok(n) => {
+                if n == 0u64 { break }
+                sent = sent + n
+            },
+            .Err(_) => { break },
+        }
+        tries = tries + 1u64
+    }
+}
+
+@noinline
+priv fn ps_http_reply(code: u16, reason: str, ctype: str, body: str) -> str {
+    let out: str = "HTTP/1.1 "
+    out.push_u64(code.to_u64()); out.push(" "); out.push(reason)
+    out.push("\r\nContent-Type: "); out.push(ctype)
+    out.push("\r\nContent-Length: "); out.push_u64(body.len())
+    out.push("\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n")
+    out.push(body)
+    out
+}
+
+@noinline
+priv fn ps_http_body(raw: str) -> str {
+    let sep: u64 = raw.find("\r\n\r\n")
+    if sep >= raw.len() { return "" }
+    let out: str = ""
+    let i: u64 = sep + 4u64
+    while i < raw.len() { out.push_byte(raw.byte(i)); i = i + 1u64 }
+    out
+}
+
+@noinline
+priv fn ps_json_str(json: str, key: str) -> str {
+    let pat: str = "\""
+    pat.push(key); pat.push("\":")
+    let pos: u64 = json.find(pat)
+    if pos >= json.len() { return "" }
+    let i: u64 = pos + pat.len()
+    let n: u64 = json.len()
+    while i < n && (json.byte(i) == 32u8 || json.byte(i) == 9u8) { i = i + 1u64 }
+    if i >= n || json.byte(i) != 34u8 { return "" }
+    i = i + 1u64
+    let out: str = ""
+    while i < n {
+        let b: u8 = json.byte(i)
+        if b == 92u8 && i + 1u64 < n { out.push_byte(json.byte(i + 1u64)); i = i + 2u64; continue }
+        if b == 34u8 { return out }
+        out.push_byte(b); i = i + 1u64
+    }
+    out
+}
+
+@noinline
+priv fn ps_routes_json() -> str {
+    let all: Vec<RouteId> = all_route_ids()
+    let out: str = "{\"schema_version\":1,\"count\":"
+    out.push_u64(all.len()); out.push(",\"routes\":[")
+    let i: u64 = 0u64
+    while i < all.len() {
+        if i > 0u64 { out.push(",") }
+        let m: RouteMeta = route_meta(all[i])
+        out.push("{\"path\":\""); push_ui_json_esc(mut out, m.path)
+        out.push("\",\"title\":\""); push_ui_json_esc(mut out, m.title)
+        out.push("\",\"deck\":\""); push_ui_json_esc(mut out, deck_label(m.deck)); out.push("\"}")
+        i = i + 1u64
+    }
+    out.push("]}")
+    out
+}
+
+// Single-instance PID reload helpers (zero orphan servers during hot-reload)
+@noinline
+priv fn ps_parse_u64(s: str) -> u64 {
+    let t: str = s.trim()
+    let acc: u64 = 0u64
+    let i: u64 = 0u64
+    while i < t.len() {
+        let b: u8 = t.byte(i)
+        if b >= 48u8 && b <= 57u8 { acc = acc * 10u64 + (b - 48u8).to_u64(); i = i + 1u64 } else { break }
+    }
+    acc
+}
+
+@noinline
+priv fn ps_self_pid() -> u64 {
+    let cmd: str = "printf '%s' "
+    cmd.push_byte(36u8); cmd.push("PPID")
+    ps_parse_u64(std.sys.Process.capture_sh(cmd))
+}
+
+@noinline
+priv fn ps_stop_existing(pid_file: str, self_pid: u64) {
+    if pid_file.len() == 0u64 || !std.sys.Fs.exists(pid_file) { return () }
+    let old_pid: u64 = ps_parse_u64(std.sys.Fs.read_str(pid_file))
+    if old_pid > 1u64 && old_pid != self_pid {
+        let pid_s: str = ""
+        pid_s.push_u64(old_pid)
+        let ps_cmd: str = "ps -o command= -p "
+        ps_cmd.push(pid_s); ps_cmd.push(" 2>/dev/null || true")
+        let proc_cmd: str = std.sys.Process.capture_sh(ps_cmd).trim()
+        if proc_cmd.len() > 0u64 && proc_cmd.contains("ferro-ai-studio") {
+            let term_cmd: str = "kill -TERM "
+            term_cmd.push(pid_s); term_cmd.push(" 2>/dev/null || true")
+            let _ = std.sys.Process.exec_sh(term_cmd)
+            let tries: u32 = 0u32
+            let probe: str = "kill -0 "
+            probe.push(pid_s); probe.push(" 2>/dev/null")
+            while tries < 20u32 {
+                if std.sys.Process.exec_sh(probe) != 0i32 { break }
+                std.tasks.sleep(50_000_000u64)
+                tries = tries + 1u32
+            }
+        }
+    }
+    let _ = std.sys.Fs.remove(pid_file)
+}
+
+@noinline
+pub fn run_studio_http_server(port: u16, initial_theme: str, pid_file: str, initial_route: str, initial_cockpit: str) -> u8 {
+    let state: StudioState = StudioState.default()
+    state.active_route = if initial_route.len() > 0u64 { canonical_route(route_from_path(initial_route)) } else { RouteId.ActiveThread }
+    if initial_cockpit == "fullscreen" { state.cockpit_mode = CockpitOverlayMode.FullScreen }
+    else if initial_cockpit == "mid-centered" { state.cockpit_mode = CockpitOverlayMode.MidCentered }
+    else if initial_cockpit == "docked" { state.cockpit_mode = CockpitOverlayMode.Docked }
+    else if initial_cockpit == "unpinned" { state.cockpit_mode = CockpitOverlayMode.Unpinned }
+    else { state.cockpit_mode = CockpitOverlayMode.Minimized }
+    if initial_theme.len() > 0u64 { state.theme_id = initial_theme }
+
+    let backend: MockStudioProvider = MockStudioProvider.seeded()
+    let self_pid: u64 = ps_self_pid()
+    let boot_id: str = ""
+    boot_id.push_u64(self_pid)
+    ps_stop_existing(pid_file, self_pid)
+
+    let fd: i32 = std.sys.Net.listen(std.sys.SocketAddr.localhost(port), std.sys.ListenOptions { backlog: 64u64 }) catch {
+        _ => { std.sys.Stdio.write_err("ferro-ai-studio: failed to bind localhost port\n"); return 1u8 }
+    }
+    if pid_file.len() > 0u64 && self_pid > 0u64 {
+        let line: str = ""
+        line.push_u64(self_pid); line.push("\n")
+        let _ = std.sys.Fs.write_str(pid_file, line)
+    }
+    let _ = std.sys.Net.set_nonblocking(fd, true)
+    let poller: std.sys.Poller = std.sys.Poll.open() catch {
+        _ => { std.sys.Stdio.write_err("ferro-ai-studio: failed to open poller\n"); return 1u8 }
+    }
+    let _ = try std.sys.Poll.register_fd(mut poller, fd, std.sys.Token { raw: 1u64 }, std.sys.Interest.of(.Readable))
+    let events: Vec<std.sys.Event> = Vec.new()
+
+    let banner: str = "Ferro AI Studio live at http://127.0.0.1:"
+    banner.push_u64(port.to_u64()); banner.push(" (pid="); banner.push(boot_id)
+    banner.push(", theme="); banner.push(state.theme_id); banner.push(", hot-reload=on)\n")
+    std.sys.Stdio.write_out(banner)
+
+    loop {
+        let _ = try std.sys.Poll.wait(mut poller, mut events, .Some(50_000_000u64))
+        let cfd: i32 = match (try std.sys.Net.accept_nonblocking(fd)) {
+            .Ok(c) => c,
+            .Err(_) => { continue },
+        }
+        let _ = std.sys.Net.set_nonblocking(cfd, false)
+        let rx: std.bytes.Bytes = std.bytes.Bytes.new()
+        let _ = try std.sys.Net.recv_upto(cfd, mut rx, 32768u64)
+        let raw: str = ps_bytes_to_str(rx)
+        let body: str = ps_http_body(raw)
+
+        if raw.starts_with("GET / ") || raw.starts_with("GET /index.html ") {
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "text/html; charset=utf-8", ps_render_html_with_boot(state, backend, boot_id)))
+        } else if raw.starts_with("GET /api/css") {
+            let tid: str = ps_query_theme(raw, state.theme_id)
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "text/css; charset=utf-8", ps_css_for_theme(tid)))
+        } else if raw.starts_with("GET /api/version") {
+            let vj: str = "{\"boot_id\":\""
+            vj.push(boot_id); vj.push("\",\"version\":\""); vj.push(studio_version())
+            vj.push("\",\"theme\":\""); push_ui_json_esc(mut vj, state.theme_id); vj.push("\"}")
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "application/json", vj))
+        } else if raw.starts_with("GET /api/state") {
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "application/json", studio_status_json(state, backend)))
+        } else if raw.starts_with("GET /api/routes") {
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "application/json", ps_routes_json()))
+        } else if raw.starts_with("POST /api/action") {
+            let act: str = ps_json_str(body, "action")
+            let val: str = ps_json_str(body, "value")
+            dispatch_studio_action(mut state, mut backend, act, val)
+            ps_send_all(cfd, ps_http_reply(200u16, "OK", "text/html; charset=utf-8", ps_render_body_inner(state, backend)))
+        } else {
+            ps_send_all(cfd, ps_http_reply(404u16, "Not Found", "application/json", "{\"error\":\"not found\"}"))
+        }
+        std.sys.Net.close_quiet(cfd)
+    }
+    0u8
+}
+
+// Pure-Ferro source watcher & atomic rebuild hot-reload supervisor
+@noinline
+priv fn ps_src_stamp() -> str {
+    std.sys.Process.capture_sh("find src -name '*.ferro' -type f -exec stat -f '%m %N' {} + | sort | shasum | cut -d' ' -f1").trim()
+}
+
+@noinline
+pub fn run_studio_watch(port: u16, initial_theme: str, pid_file: str) -> u8 {
+    let port_s: str = ""
+    port_s.push_u64(port.to_u64())
+    let start_cmd: str = "./target/ferro-ai-studio serve --port "
+    start_cmd.push(port_s); start_cmd.push(" --theme "); start_cmd.push(initial_theme)
+    start_cmd.push(" --pid-file "); start_cmd.push(pid_file)
+    start_cmd.push(" >/tmp/ferro_ai_studio_srv.log 2>&1 &")
+    let _ = std.sys.Process.exec_sh(start_cmd)
+    std.sys.Stdio.write_out("Ferro AI Studio watch active (hot-reload on src/**/*.ferro)\n")
+
+    let last_stamp: str = ps_src_stamp()
+    loop {
+        std.tasks.sleep(900_000_000u64)
+        let cur: str = ps_src_stamp()
+        if cur.len() > 0u64 && cur != last_stamp {
+            last_stamp = cur
+            std.sys.Stdio.write_out("watch: change detected, rebuilding...\n")
+            let ferro_bin: str = if std.sys.Fs.exists("/Users/ryan/.local/bin/ferro") { "/Users/ryan/.local/bin/ferro" } else { "ferro" }
+            let build_cmd: str = "FERRO_BIN="
+            build_cmd.push(ferro_bin); build_cmd.push(" "); build_cmd.push(ferro_bin)
+            build_cmd.push(" build . -o target/ferro-ai-studio.next && mv target/ferro-ai-studio.next target/ferro-ai-studio")
+            if std.sys.Process.exec_sh(build_cmd) == 0i32 {
+                let _ = std.sys.Process.exec_sh(start_cmd)
+                std.sys.Stdio.write_out("watch: swapped live server (browser auto-reloading)\n")
+            } else {
+                std.sys.Stdio.write_err("watch: rebuild failed, keeping previous server running\n")
+            }
+        }
+    }
+    0u8
+}

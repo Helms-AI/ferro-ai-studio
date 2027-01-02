@@ -39,6 +39,13 @@ priv fn ebm_render_html(mut x: EvalBenchmarkMatrix, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn ebm_audit_control(c: EvalBenchmarkMatrix) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.title.len() == 0u64 { v.push_violation("A003", c.base.id, "EvalBenchmarkMatrix requires title") }
+    v.violations
+}
+
 impl EvalBenchmarkMatrix {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: EvalBenchmarkMatrix = self; ebm_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -53,17 +60,13 @@ impl EvalBenchmarkMatrix {
         ir_kv(mut out, "id", x.base.id); ir_kv(mut out, "theme", t.id); ir_kv(mut out, "title", x.title)
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.title.len() == 0u64 { v.push_violation("A003", self.base.id, "EvalBenchmarkMatrix requires title") }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { ebm_audit_control(self) }
 }
 
 impl CustomControl for EvalBenchmarkMatrix {
     fn control_kind(self) -> str { "eval_benchmark_matrix" }
     fn slot_name(self) -> str { "dashboard.chart" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { ebm_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: EvalBenchmarkMatrix = self
         UiNode.Custom { kind: "eval_benchmark_matrix", id: x.base.id, slot: "dashboard.chart", props_json: x.render_ir_json(t), fallback_html: ebm_render_html(mut x, t), fallback_text: x.render_tui(t) }

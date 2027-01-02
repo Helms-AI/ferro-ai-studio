@@ -1,0 +1,573 @@
+// Ferro AI Studio — V3 High-Density Workstation Decks (Thread, Review, Fleet, Projects, Systems).
+// Mirrors mockups-v3/screen-01..05,11 using strictly @ferro/theme@2 CSS tokens (zero #hex literals).
+namespace studio.ui;
+
+@noinline
+priv fn dk_esc(mut out: str, s: str) { push_html_esc(mut out, s) }
+
+@noinline
+priv fn dk_u32(mut out: str, v: u32) { out.push_u64(v.to_u64()) }
+
+@noinline
+priv fn dk_ptab(mut out: str, label: str, cnt: str, active: bool, action: str, val: str) {
+    out.push("<button type=\"button\" class=\"st-ptab")
+    if active { out.push(" is-active") }
+    out.push("\" data-action=\""); out.push(action)
+    out.push("\" data-value=\""); dk_esc(mut out, val); out.push("\">")
+    dk_esc(mut out, label)
+    if cnt.len() > 0u64 {
+        out.push(" <span class=\"st-ptab-cnt\">"); dk_esc(mut out, cnt); out.push("</span>")
+    }
+    out.push("</button>")
+}
+
+@noinline
+priv fn dk_gate_bar(mut out: str, snap: StudioSnapshot, is_cockpit: bool) {
+    if snap.pending_gates.len() == 0u64 { return () }
+    let g: PendingGateItem = snap.pending_gates[0u64]
+    out.push("<div class=\"st-gate-bar\"><div class=\"st-gate-txt\"><b>")
+    out.push(if is_cockpit { "◆ gate " } else { "gate " })
+    out.push_u64(snap.pending_gates.len())
+    out.push("/2</b> · "); dk_esc(mut out, g.target_path)
+    out.push(" · <span class=\"st-g-mut\">"); dk_esc(mut out, if is_cockpit { "terminal:operate" } else { g.summary })
+    out.push("</span></div><div class=\"st-gate-acts\">")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-quiet\" data-action=\"gate.deny\">")
+    out.push(if is_cockpit { "n Deny" } else { "Deny" }); out.push("</button>")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-primary\" data-action=\"gate.approve_once\">")
+    out.push(if is_cockpit { "y Approve once" } else { "Approve once" }); out.push("</button>")
+    out.push("</div></div>")
+}
+
+@noinline
+priv fn dk_ctx_ribbon(mut out: str, pct: u32, cost_s: str, compact_note: bool) {
+    out.push("<div class=\"st-ctx-wrap\"><div class=\"st-ctx-row\"><div class=\"st-meter\">")
+    out.push("<div class=\"st-meter-fill\" style=\"width:"); dk_u32(mut out, pct); out.push("%\"></div>")
+    out.push("<div class=\"st-meter-tick\" style=\"left:80%\"></div></div>")
+    out.push("<span class=\"st-ctx-lbl\">128.4k / 200k · "); dk_u32(mut out, pct); out.push("%")
+    if compact_note { out.push(" · compact at 80%") }
+    out.push("</span>")
+    if cost_s.len() > 0u64 {
+        out.push("<span class=\"st-ctx-lbl\" style=\"margin-left:auto\">"); dk_esc(mut out, cost_s); out.push("</span>")
+    }
+    out.push("</div></div>")
+}
+
+// =========================================================================
+// 1. THREAD DECK (V3 Screen 01 & 11)
+// =========================================================================
+@noinline
+priv fn dk_thread_ledger_rows(mut out: str, snap: StudioSnapshot) {
+    let i: u64 = 0u64
+    while i < snap.ledger.len() {
+        let r: LedgerEntry = snap.ledger[i]
+        let is_gate: bool = r.kind_label == "gate"
+        let is_fail: bool = r.result_text.starts_with("exit 1")
+        out.push("<div class=\"st-lrow")
+        if is_gate { out.push(" is-gate") }
+        else if is_fail { out.push(" is-fail") }
+        out.push("\"><span class=\"st-lts\">"); dk_esc(mut out, r.timestamp)
+        out.push("</span><span class=\"st-lk")
+        if r.kind_label == "you" { out.push(" st-lk-you") }
+        else if r.kind_label == "think" { out.push(" st-lk-think") }
+        else if is_gate { out.push(" st-lk-gate") }
+        else if r.kind_label == "ckpt" { out.push(" st-lk-ckpt") }
+        else if r.kind_label == "agent" { out.push(" st-lk-agent") }
+        else if is_fail { out.push(" st-lk-fail") }
+        out.push("\">")
+        if r.kind_label == "think" { out.push("● ") }
+        dk_esc(mut out, r.kind_label)
+        out.push("</span><span class=\"st-ldet\">"); dk_esc(mut out, r.summary)
+        out.push("</span><span class=\"st-lres\">")
+        if r.added > 0u32 || r.removed > 0u32 {
+            out.push("<span class=\"st-add\">+"); dk_u32(mut out, r.added)
+            out.push("</span> <span class=\"st-del\">−"); dk_u32(mut out, r.removed); out.push("</span>")
+        } else if is_fail {
+            out.push("<span class=\"st-g-err\">"); dk_esc(mut out, r.result_text); out.push("</span>")
+        } else if r.result_text.starts_with("exit 0") {
+            out.push("<span class=\"st-g-ok\">"); dk_esc(mut out, r.result_text); out.push("</span>")
+        } else if is_gate {
+            out.push("<span class=\"st-g-warn\">"); dk_esc(mut out, r.result_text); out.push("</span>")
+        } else {
+            dk_esc(mut out, r.result_text)
+        }
+        out.push("</span></div>")
+        i = i + 1u64
+    }
+}
+
+@noinline
+priv fn dk_byte_cell(mut out: str, hex: str, is_ext: bool) {
+    out.push("<span class=\"st-bcell")
+    if is_ext { out.push(" is-ext") }
+    out.push("\">"); out.push(hex); out.push("</span>")
+}
+
+@noinline
+pub fn dk_render_thread_deck(mut out: str, state: StudioState, snap: StudioSnapshot) {
+    // Left Rail: Threads | Files | Context
+    out.push("<aside class=\"st-rail-l\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Threads", "", state.active_left_tab != "files" && state.active_left_tab != "context", "left_tab.select", "threads")
+    dk_ptab(mut out, "Files", "", state.active_left_tab == "files", "left_tab.select", "files")
+    dk_ptab(mut out, "Context", "", state.active_left_tab == "context", "left_tab.select", "context")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<div class=\"st-sec-hdr\"><span>WORKING</span><span>3</span></div>")
+    out.push("<button type=\"button\" class=\"st-litem is-active\" data-action=\"deck.thread\"><span class=\"st-diam\">◆</span><span>WP-04 ws frame length cap</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.thread\"><span class=\"st-dot-sm st-dot-warn\"></span><span>WP-03 event store replay</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.thread\"><span class=\"st-dot-sm st-dot-info\"></span><span>WP-05 keychain provider</span></button>")
+    out.push("<div class=\"st-sec-hdr\"><span>ACTIVE</span><span>6</span></div>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.fleet\"><span>WP-06 pty adapter</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.fleet\"><span>WP-07 worktree adapter</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.fleet\"><span>WP-08 issue adapter</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.fleet\"><span>WP-09 relay adapter</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.review\"><span>verifier-1 review #142</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\" data-action=\"deck.review\"><span>verifier-2 review #141</span></button>")
+    out.push("<div class=\"st-sec-hdr\"><span>SETTLED</span><span>3</span></div>")
+    out.push("<div class=\"st-litem\"><span>Lock Concept A2 icon</span><span class=\"st-litem-sub\">893c53e</span></div>")
+    out.push("<div class=\"st-litem\"><span>Sync northstar rule</span><span class=\"st-litem-sub\">c46d805</span></div>")
+    out.push("<div class=\"st-litem\"><span>Bootstrap repo</span><span class=\"st-litem-sub\">e89f324</span></div>")
+    out.push("</div><div class=\"st-lfoot\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:2px 0 4px\"><span>ENVIRONMENTS</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>forge-mbp</strong><span>local · 6</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>forge-01</strong><span>ssh · 2</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>sbx-7f3a</strong><span>sandbox · 1</span></div>")
+    out.push("</div></aside>")
+
+    // Center: Full-height Turn Ledger + Gate Bar + Context Ribbon + Composer
+    out.push("<main class=\"st-center\">")
+    out.push("<div class=\"st-ltbl-hdr\"><span>TIME</span><span>KIND</span><span>DETAIL</span><span style=\"text-align:right\">RESULT</span></div>")
+    out.push("<div class=\"st-scroll\">")
+    dk_thread_ledger_rows(mut out, snap)
+    out.push("</div>")
+    dk_gate_bar(mut out, snap, false)
+    dk_ctx_ribbon(mut out, state.context_used_pct, "", false)
+    out.push("<form id=\"st-inline-form\" class=\"st-comp\"><div class=\"st-comp-box\">")
+    out.push("<input id=\"st-inline-in\" class=\"st-comp-in\" type=\"text\" placeholder=\"Message wp-04-author…\" autocomplete=\"off\" />")
+    out.push("<span class=\"st-comp-hint\">"); dk_esc(mut out, state.active_model); out.push(" · ⌘↵ send</span>")
+    out.push("</div></form></main>")
+
+    // Right 50/50 Split: RFC 6455 Byte Inspector + Terminal Pane
+    out.push("<aside class=\"st-rail-r\"><div class=\"st-split-h\">")
+    out.push("<div class=\"st-half\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Preview", "", true, "right_tab.select", "preview")
+    dk_ptab(mut out, "Diff", "", false, "deck.review", "")
+    dk_ptab(mut out, "Side chat", "", false, "cockpit.mode", "docked")
+    dk_ptab(mut out, "Details", "", false, "right_tab.select", "details")
+    out.push("</div><span class=\"st-tear\">↗</span></div>")
+    out.push("<div class=\"st-ptabs\" style=\"background:var(--ui-bg-canvas)\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Artifact", "", true, "right_tab.select", "artifact")
+    dk_ptab(mut out, "Browser", "", false, "right_tab.select", "browser")
+    dk_ptab(mut out, "Device", "", false, "right_tab.select", "device")
+    out.push("</div><span class=\"st-pmeta\">frame-inspector.html · v3</span></div>")
+    out.push("<div class=\"st-scroll\"><div class=\"st-frame-wrap\">")
+    out.push("<div class=\"st-frame-hdr\">RFC 6455 frame · oversize_len64_must_fail</div>")
+    out.push("<div class=\"st-bytes\">")
+    dk_byte_cell(mut out, "81", false); dk_byte_cell(mut out, "FF", false)
+    out.push("<span class=\"st-bgroup\">")
+    dk_byte_cell(mut out, "00", true); dk_byte_cell(mut out, "00", true); dk_byte_cell(mut out, "00", true); dk_byte_cell(mut out, "00", true)
+    dk_byte_cell(mut out, "01", true); dk_byte_cell(mut out, "00", true); dk_byte_cell(mut out, "00", true); dk_byte_cell(mut out, "01", true)
+    out.push("</span>")
+    dk_byte_cell(mut out, "37", false); dk_byte_cell(mut out, "FA", false); dk_byte_cell(mut out, "21", false); dk_byte_cell(mut out, "3D", false)
+    out.push("</div>")
+    out.push("<div class=\"st-blabels\"><span>fin · text</span><span class=\"st-g-err\">extended length, 64-bit</span><span>mask key</span></div>")
+    out.push("<div class=\"st-kv\">")
+    out.push("<span class=\"st-kv-k\">ext len</span><span class=\"st-kv-v st-g-err\">16,777,217</span>")
+    out.push("<span class=\"st-kv-k\">cap</span><span class=\"st-kv-v\">16,777,216</span>")
+    out.push("<span class=\"st-kv-k\">expected</span><span class=\"st-kv-v\">TooLarge</span>")
+    out.push("<span class=\"st-kv-k\">got</span><span class=\"st-kv-v st-g-warn\">NeedMore</span>")
+    out.push("</div></div></div></div>")
+
+    // Bottom Right Terminal
+    out.push("<div class=\"st-half\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "zsh · wp-04-impl", "", true, "cockpit.toggle", "")
+    dk_ptab(mut out, "ferro test", "", false, "deck.review", "")
+    out.push("</div><span class=\"st-tear\" data-action=\"cockpit.mode\" data-value=\"docked\">↗</span></div>")
+    out.push("<div class=\"st-term\"><span class=\"st-term-cmd\">wp-04-impl &gt; ferro check --json .</span>\n{\"schema_version\":1,\"ok\":true,\"diagnostics\":[]}\n\n")
+    out.push("<span class=\"st-term-cmd\">wp-04-impl &gt; ferro test tests/net_pipes/</span>\nrunning 8 tests\n")
+    out.push("<span class=\"st-term-ok\">  ok   masked_text_frame</span>\n<span class=\"st-term-ok\">  ok   len16_boundary</span>\n<span class=\"st-term-ok\">  ok   len64_at_cap</span>\n")
+    out.push("<span class=\"st-term-err\">  FAIL oversize_len64_must_fail</span>\n       providers/macos/tls_ws_ffi.ferro:221:5\n\n7 passed · <span class=\"st-term-err\">1 failed</span> · 1.42 s</div></div></div></aside>")
+}
+
+// =========================================================================
+// 2. REVIEW DECK (V3 Screen 02)
+// =========================================================================
+@noinline
+priv fn dk_diff_line(mut out: str, ln: str, sig: str, code: str, cls: str) {
+    out.push("<div class=\"st-diff-line"); out.push(cls)
+    out.push("\"><span class=\"st-diff-ln\">"); out.push(ln)
+    out.push("</span><span>"); out.push(sig); out.push("</span><span>")
+    dk_esc(mut out, code); out.push("</span></div>")
+}
+
+@noinline
+pub fn dk_render_review_deck(mut out: str, state: StudioState, _snap: StudioSnapshot) {
+    out.push("<aside class=\"st-rail-l\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Queue", "7", true, "left_tab.select", "queue")
+    dk_ptab(mut out, "Guide", "5", false, "left_tab.select", "guide")
+    dk_ptab(mut out, "Stack", "4", false, "left_tab.select", "stack")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<button type=\"button\" class=\"st-litem is-active-red\"><span class=\"st-dot-sm st-dot-err\"></span><span>#142 feat(wp-04-impl)</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>#141 feat(wp-03-event-store)</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-info\"></span><span>#140 feat(wp-05-keychain)</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>#139 feat(wp-06-pty)</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-mut\"></span><span>#138 feat(wp-07-worktree)</span></button>")
+    out.push("</div><div class=\"st-lfoot\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:2px 0 4px\"><span>REVIEW GUIDE</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>1  Length cap constant</strong><span class=\"st-g-ok\">✓</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>2  read_ext_len guard</strong><span class=\"st-g-err\">●</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>3  read_len64 failure path</strong><span class=\"st-g-warn\">●</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>4  must_fail tests</strong><span>○</span></div>")
+    out.push("<div class=\"st-env-row\"><strong>5  Docs and changelog</strong><span>○</span></div>")
+    out.push("</div></aside>")
+
+    // Center: Hunk Strip + Diff Cards + Checkpoint Scrubber
+    out.push("<main class=\"st-center\"><div class=\"st-hstrip\"><span class=\"st-pmeta\" style=\"color:var(--ui-text-primary)\">")
+    dk_u32(mut out, state.reviewed_hunks); out.push(" / "); dk_u32(mut out, state.total_hunks)
+    out.push(" hunks · head a41c9e2 · <span class=\"st-add\">+182</span> <span class=\"st-del\">−22</span></span>")
+    out.push("<div class=\"st-hcells\">")
+    out.push("<span class=\"st-hcell is-ok\"></span><span class=\"st-hcell is-ok\"></span><span class=\"st-hcell is-ok\"></span><span class=\"st-hcell is-ok\"></span>")
+    out.push("<span class=\"st-hcell is-cur\"></span><span class=\"st-hcell is-def\"></span><span class=\"st-hcell is-ok\"></span><span class=\"st-hcell is-ok\"></span>")
+    out.push("<span class=\"st-hcell\"></span><span class=\"st-hcell\"></span><span class=\"st-hcell\"></span><span class=\"st-hcell\"></span>")
+    out.push("</div><span class=\"st-tear\" style=\"margin-left:auto\">↗</span></div>")
+
+    out.push("<div class=\"st-scroll\">")
+    // Hunk 5 (Current)
+    out.push("<div class=\"st-hcard is-cur\"><div class=\"st-hcard-hdr\"><span>⌄ 5   providers/macos/tls_ws_ffi.ferro</span><span>hunk 5 of 12 · <span class=\"st-add\">+4</span> <span class=\"st-del\">−1</span></span></div>")
+    dk_diff_line(mut out, "218", " ", "    let hi = read_u32_be(buf, at);", "")
+    dk_diff_line(mut out, "219", " ", "    let lo = read_u32_be(buf, at + 4);", "")
+    dk_diff_line(mut out, "220", "−", "    let len = join_u64(hi, lo);", " is-del")
+    dk_diff_line(mut out, "221", "+", "    let len = join_u64(hi, lo);", " is-add")
+    dk_diff_line(mut out, "222", "+", "    if len > WS_MAX_PAYLOAD {", " is-add")
+    dk_diff_line(mut out, "223", "+", "        return WsParse.NeedMore;", " is-add")
+    dk_diff_line(mut out, "224", "+", "    }", " is-add")
+    dk_diff_line(mut out, "225", " ", "    return WsParse.Len(len);", "")
+    out.push("<div class=\"st-diff-err\"><span>× oversize_len64_must_fail fails at providers/macos/tls_ws_ffi.ferro:221:5</span>")
+    out.push("<span style=\"display:inline-flex;gap:6px\"><button type=\"button\" class=\"st-mini-btn\" data-action=\"hunk.defer\">Defer</button>")
+    out.push("<button type=\"button\" class=\"st-mini-btn is-active\" data-action=\"hunk.review\">Mark reviewed</button></span></div></div>")
+
+    // Hunk 6 (Deferred)
+    out.push("<div class=\"st-hcard\"><div class=\"st-hcard-hdr\"><span>⌄ 6   providers/macos/tls_ws_ffi.ferro</span><span>hunk 6 of 12 · <span class=\"st-add\">+3</span> <span class=\"st-del\">−0</span> · <span class=\"st-g-warn\">deferred</span></span></div>")
+    dk_diff_line(mut out, "236", " ", "    let ext = read_ext_len(buf, at);", "")
+    dk_diff_line(mut out, "237", "+", "    if ext.is_too_large() {", " is-add")
+    dk_diff_line(mut out, "238", "+", "        return WsParse.Fail(WsError.TooLarge);", " is-add")
+    dk_diff_line(mut out, "239", "+", "    }", " is-add")
+    dk_diff_line(mut out, "240", " ", "    return ext;", "")
+    out.push("</div>")
+
+    out.push("<div class=\"st-hcard\"><div class=\"st-hcard-hdr\"><span>› 9  ✓ tests/net_pipes/ws_frame_test.ferro</span><span class=\"st-add\">+22</span></div></div>")
+    out.push("<div class=\"st-hcard\"><div class=\"st-hcard-hdr\"><span>› 10 ✓ tests/net_pipes/ws_frame_test.ferro</span><span class=\"st-add\">+18</span></div></div>")
+    out.push("<div class=\"st-hcard\"><div class=\"st-hcard-hdr\"><span>› 12 ○ docs/prd/04-net-pipes.md</span><span class=\"st-add\">+6</span></div></div>")
+    out.push("</div>")
+
+    out.push("<div class=\"st-scrub\"><span>13:41</span><div class=\"st-scrub-line\">")
+    out.push("<span class=\"st-scrub-dot\" style=\"left:18%\"></span><span class=\"st-scrub-dot\" style=\"left:42%\"></span>")
+    out.push("<span class=\"st-scrub-dot\" style=\"left:64%\"></span><span class=\"st-scrub-dot is-hot\" style=\"left:82%\"></span>")
+    out.push("</div><span>14:21</span><span>5 → 7 · <span class=\"st-add\">+69</span> <span class=\"st-del\">−9</span></span></div></main>")
+
+    // Right Checks Inspector
+    out.push("<aside class=\"st-rail-r is-narrow\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Checks", "6/7", true, "right_tab.select", "checks")
+    dk_ptab(mut out, "Tests", "", false, "right_tab.select", "tests")
+    dk_ptab(mut out, "Verifier", "", false, "right_tab.select", "verifier")
+    dk_ptab(mut out, "Timeline", "", false, "right_tab.select", "timeline")
+    out.push("</div></div><div class=\"st-scroll\" style=\"padding:6px 0\">")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px\"><span><span class=\"st-g-ok\">✓</span> ferro check --json .</span><span>0.61 s</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px\"><span><span class=\"st-g-ok\">✓</span> node .rules/sync.mjs --check</span><span>0.38 s</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px\"><span><span class=\"st-g-ok\">✓</span> ferro-architect governance</span><span>1.12 s</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px\"><span><span class=\"st-g-ok\">✓</span> UiAuditVisitor A001–A009</span><span>0.84 s</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px\"><span><span class=\"st-g-ok\">✓</span> perf budgets 9/9</span><span>2.07 s</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px\"><span><span class=\"st-g-ok\">✓</span> ferro test tests/event_store/</span><span>3.90 s</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:5px 12px;color:var(--ui-danger)\"><span>× ferro test tests/net_pipes/</span><span>1.42 s</span></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:10px 12px 2px\"><span>TEST OUTPUT</span></div>")
+    out.push("<div class=\"st-fail-box\"><span class=\"st-term-err\">FAIL oversize_len64_must_fail</span>\nproviders/macos/tls_ws_ffi.ferro:221:5\nexpected WsParse.Fail(WsError.TooLarge)\ngot      WsParse.NeedMore</div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:8px 12px 2px\"><span>VERIFIER</span></div>")
+    out.push("<div style=\"padding:2px 12px;font:11px var(--ui-font-mono);color:var(--ui-text-secondary)\"><span class=\"st-dot-sm st-dot-info\"></span> verifier-1 · claude-fable-5-2 · 00:47\nreading providers/macos/tls_ws_ffi.ferro</div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:12px 12px 4px\"><span>TIMELINE</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:3px 12px\"><span>14:20:15  ckpt 7 · a41c9e2</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:3px 12px\"><span>14:20:31  check_suite · 6/7</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:3px 12px\"><span>14:21:20  verifier-1 started</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:3px 12px;color:var(--ui-warning)\"><span>14:22:07  ◆ gate · wp-04-author</span></div>")
+    out.push("</div><div class=\"st-lfoot\" style=\"display:flex;justify-content:space-between;align-items:center\">")
+    out.push("<span class=\"st-pmeta\">1 check failing · 3 hunks left</span>")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-dis\" disabled>Submit review</button></div></aside>")
+}
+
+// =========================================================================
+// 3. FLEET DECK (V3 Screen 03)
+// =========================================================================
+@noinline
+pub fn dk_render_fleet_deck(mut out: str, _state: StudioState, snap: StudioSnapshot) {
+    out.push("<aside class=\"st-rail-l\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Worktrees", "8", true, "left_tab.select", "worktrees")
+    dk_ptab(mut out, "CoW Cache", "", false, "left_tab.select", "cow")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-mut\"></span><strong>develop</strong><span class=\"st-litem-sub\">54ef82d</span></div>")
+    let wi: u64 = 0u64
+    while wi < snap.worktrees.len() {
+        let wt: WorktreeItem = snap.worktrees[wi]
+        let is_wait: bool = match wt.state { .Wait => true, _ => false }
+        let is_run: bool = match wt.state { .Run => true, _ => false }
+        out.push("<div class=\"st-litem")
+        if wi == 1u64 { out.push(" is-active") }
+        out.push("\" style=\"padding-left:18px\"><span class=\"st-dot-sm ")
+        out.push(if is_wait { "st-dot-warn" } else if is_run { "st-dot-info" } else { "st-dot-mut" })
+        out.push("\"></span><span>"); dk_esc(mut out, wt.branch)
+        out.push("</span><span class=\"st-litem-sub\"><span class=\"st-add\">+"); dk_u32(mut out, wt.added)
+        out.push("</span></span></div>")
+        wi = wi + 1u64
+    }
+    out.push("</div><div class=\"st-lfoot\"><div class=\"st-env-row\"><span>clonefile x 4 · 18 ms · 1.9 GB shared</span></div></div></aside>")
+
+    // Center: 9-Lane Agent Gantt + Tool Calls + Gate Bar
+    out.push("<main class=\"st-center\"><div class=\"st-split-h\">")
+    out.push("<div class=\"st-half\" style=\"flex:1.45\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    out.push("<span style=\"font:600 11.5px var(--ui-font-sans);color:var(--ui-text-primary);padding:0 4px\">Agent lanes</span></div>")
+    out.push("<span class=\"st-tear\">↗</span></div>")
+    out.push("<div class=\"st-gantt-hdr\"><span>LANE</span><div class=\"st-gantt-ticks\"><span>13:40</span><span>13:50</span><span>14:00</span><span>14:10</span><span class=\"st-now-pill\">14:22:07</span></div>")
+    out.push("<div class=\"st-gantt-cols\"><span>CTX</span><span>COST</span><span>DIFF</span><span>ELAPSED</span></div></div>")
+    out.push("<div class=\"st-scroll\">")
+    let li: u64 = 0u64
+    while li < snap.lanes.len() {
+        let ln: AgentLaneItem = snap.lanes[li]
+        let cls: str = if ln.provider == "wait" { "is-wait" } else if ln.provider == "pass" { "is-pass" } else if ln.provider == "queue" { "is-queue" } else { "is-run" }
+        let dcls: str = if ln.provider == "wait" { "st-dot-warn" } else if ln.provider == "pass" { "st-dot-ok" } else if ln.provider == "queue" { "st-dot-mut" } else { "st-dot-info" }
+        out.push("<div class=\"st-glane\"><span class=\"st-glane-name\"><span class=\"st-dot-sm "); out.push(dcls)
+        out.push("\"></span><span class=\"st-g-mut\">"); dk_esc(mut out, ln.provider)
+        out.push("</span> <strong>"); dk_esc(mut out, ln.name); out.push("</strong></span>")
+        out.push("<div class=\"st-gtrack\">")
+        if ln.pct > 0u32 {
+            out.push("<span class=\"st-gbar "); out.push(cls)
+            out.push("\" style=\"left:"); dk_u32(mut out, ln.start_pct)
+            out.push("%;width:"); dk_u32(mut out, ln.pct); out.push("%\"></span>")
+        }
+        out.push("</div><div class=\"st-gantt-cols\"><span>"); dk_u32(mut out, ln.ctx_pct)
+        out.push("%</span><span>"); dk_esc(mut out, ln.cost)
+        out.push("</span><span><span class=\"st-add\">+"); dk_u32(mut out, ln.added)
+        out.push("</span></span><span>"); dk_esc(mut out, ln.elapsed); out.push("</span></div></div>")
+        li = li + 1u64
+    }
+    out.push("</div></div>")
+
+    // Bottom Split: Tool Calls + Gate Bar
+    out.push("<div class=\"st-half\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Tool Calls", "", true, "right_tab.select", "tools")
+    dk_ptab(mut out, "Approvals", "2", false, "right_tab.select", "approvals")
+    dk_ptab(mut out, "Events", "", false, "right_tab.select", "events")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<div class=\"st-lrow\"><span class=\"st-lts\">14:21:31</span><span class=\"st-lk\">wp-05</span><span class=\"st-ldet\">edit  providers/macos/keychain_ffi.ferro</span><span class=\"st-lres\"><span class=\"st-add\">+12</span> <span class=\"st-del\">−2</span></span></div>")
+    out.push("<div class=\"st-lrow\"><span class=\"st-lts\">14:21:38</span><span class=\"st-lk\">wp-06</span><span class=\"st-ldet\">run   ferro check --json .</span><span class=\"st-lres st-g-ok\">exit 0</span></div>")
+    out.push("<div class=\"st-lrow\"><span class=\"st-lts\">14:21:44</span><span class=\"st-lk\">wp-07</span><span class=\"st-ldet\">read  src/adapters/worktree.ferro</span><span class=\"st-lres\">1–140</span></div>")
+    out.push("<div class=\"st-lrow is-gate\"><span class=\"st-lts\">14:22:07</span><span class=\"st-lk st-lk-gate\">wp-04</span><span class=\"st-ldet\">gate  ferro test tests/net_pipes/</span><span class=\"st-lres st-g-warn\">waiting</span></div>")
+    out.push("</div>")
+    dk_gate_bar(mut out, snap, false)
+    out.push("</div></div></main>")
+
+    // Right Quotas & Sandboxes Inspector
+    out.push("<aside class=\"st-rail-r is-narrow\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Quotas", "", true, "right_tab.select", "quotas")
+    dk_ptab(mut out, "Sandboxes", "3", false, "right_tab.select", "sandboxes")
+    dk_ptab(mut out, "Exit Gate", "", false, "right_tab.select", "exit")
+    out.push("</div></div><div class=\"st-scroll\" style=\"padding:10px 12px;display:flex;flex-direction:column;gap:12px\">")
+    out.push("<div><div class=\"st-env-row\"><span>5h window</span><strong>61%</strong></div><div class=\"st-meter\"><div class=\"st-meter-fill is-warn\" style=\"width:61%\"></div></div></div>")
+    out.push("<div><div class=\"st-env-row\"><span>7d all models</span><strong>38%</strong></div><div class=\"st-meter\"><div class=\"st-meter-fill\" style=\"width:38%\"></div></div></div>")
+    out.push("<div><div class=\"st-env-row\"><span>7d fable</span><strong>44%</strong></div><div class=\"st-meter\"><div class=\"st-meter-fill\" style=\"width:44%\"></div></div></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:6px 0 2px\"><span>COST BY MODEL</span></div>")
+    out.push("<div class=\"st-env-row\"><span>claude-fable-5-2</span><strong>\$9.84</strong></div>")
+    out.push("<div class=\"st-env-row\"><span>claude-opus-5-6</span><strong>\$3.47</strong></div>")
+    out.push("<div class=\"st-env-row\"><span>claude-sonnet-5-6</span><strong>\$1.63</strong></div>")
+    out.push("<div class=\"st-env-row\"><span>total</span><strong>\$15.36</strong></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:6px 0 2px\"><span>SANDBOXES</span></div>")
+    out.push("<div class=\"st-env-row\"><span><span class=\"st-dot-sm st-dot-ok\"></span> forge-mbp · local</span><span>6 agents</span></div>")
+    out.push("<div class=\"st-env-row\"><span><span class=\"st-dot-sm st-dot-info\"></span> forge-01 · ssh</span><span>2 agents</span></div>")
+    out.push("<div class=\"st-env-row\"><span><span class=\"st-dot-sm st-dot-mut\"></span> sbx-7f3a · sandbox</span><span>1 agent</span></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:6px 0 2px\"><span>EXIT GATE</span></div>")
+    out.push("<div class=\"st-env-row\"><span>tests green</span><strong>5 of 7</strong></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-warn\">gates open</span><strong class=\"st-g-warn\">2</strong></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">merge ready</span><strong class=\"st-g-ok\">#141</strong></div>")
+    out.push("</div></aside>")
+}
+
+// =========================================================================
+// 4. PROJECTS & NATIVE GITHUB DECK (V3 Screen 04)
+// =========================================================================
+@noinline
+priv fn dk_wave_bar(mut out: str, lbl: str, pct: u32, ratio: str, is_ok: bool) {
+    out.push("<div class=\"st-wave-row\"><span>"); out.push(lbl)
+    out.push("</span><div class=\"st-meter\"><div class=\"st-meter-fill")
+    if is_ok { out.push(" is-ok") }
+    out.push("\" style=\"width:"); dk_u32(mut out, pct); out.push("%\"></div></div>")
+    out.push("<span style=\"text-align:right\">"); out.push(ratio); out.push("</span></div>")
+}
+
+@noinline
+pub fn dk_render_projects_deck(mut out: str, _state: StudioState, _snap: StudioSnapshot) {
+    out.push("<aside class=\"st-rail-l\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Repos", "6", true, "left_tab.select", "repos")
+    dk_ptab(mut out, "Orgs", "2", false, "left_tab.select", "orgs")
+    dk_ptab(mut out, "Local", "", false, "left_tab.select", "local")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<button type=\"button\" class=\"st-litem is-active-red\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-ai-studio</span><span class=\"st-litem-sub\">0.1.0</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro</span><span class=\"st-litem-sub\">v0.5.2</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-ui</span><span class=\"st-litem-sub\">v0.7.1</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-plugger</span><span class=\"st-litem-sub\">v0.5.0</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-rulebook-hub</span><span class=\"st-litem-sub\">30c4103</span></button>")
+    out.push("<button type=\"button\" class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-workflows</span><span class=\"st-litem-sub\">v1.4.0</span></button>")
+    out.push("</div><div class=\"st-lfoot\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:2px 0 4px\"><span>TOPICS &amp; LINKS</span></div>")
+    out.push("<div class=\"st-env-row\"><span>pure-ferro</span></div>")
+    out.push("<div class=\"st-env-row\"><span>ferro-studio</span></div>")
+    out.push("<div class=\"st-env-row\"><span>northstar-managed</span></div>")
+    out.push("</div></aside>")
+
+    out.push("<main class=\"st-center\"><div class=\"st-repo-hdr\"><div>")
+    out.push("<div class=\"st-repo-title\">Helms-AI / ferro-ai-studio</div>")
+    out.push("<div class=\"st-repo-sub\">PUBLIC · ★ 142 · develop @ 54ef82d · PRs 6 · Issues 26 · <span class=\"st-g-err\">CI 6/7</span></div></div>")
+    out.push("<div class=\"st-repo-acts\">")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-quiet\">New Window ↗</button>")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-quiet\">Sync</button>")
+    out.push("<button type=\"button\" class=\"st-btn st-btn-primary\" data-action=\"project.new_worktree\" data-value=\"wp-10-live\">New Worktree ⌘N</button>")
+    out.push("</div></div>")
+    out.push("<div class=\"st-ptabs\" style=\"background:var(--ui-bg-canvas)\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Overview", "", false, "subtab.select", "overview")
+    dk_ptab(mut out, "Branches & Rules", "", true, "subtab.select", "branches")
+    dk_ptab(mut out, "Actions & CI", "", false, "subtab.select", "actions")
+    dk_ptab(mut out, "Issues & Wave", "", false, "subtab.select", "issues")
+    dk_ptab(mut out, "Releases", "", false, "subtab.select", "releases")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:10px 14px 4px\"><span>GITFLOW BRANCHES</span></div>")
+    out.push("<div class=\"st-tbl-hdr\" style=\"grid-template-columns:170px 1fr 78px 120px\"><span>BRANCH</span><span>ROLE</span><span>HEAD</span><span>STATE</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:170px 1fr 78px 120px\"><strong>main</strong><span class=\"st-g-mut\">production · protected</span><span>v0.1.0</span><span class=\"st-g-ok\">● released</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:170px 1fr 78px 120px\"><strong>develop</strong><span class=\"st-g-mut\">integration · default</span><span>54ef82d</span><span class=\"st-g-ok\">● CI pass</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:170px 1fr 78px 120px\"><strong>feat/wp-04-impl</strong><span class=\"st-g-mut\">feature</span><span>a41c9e2</span><span class=\"st-g-err\">● PR #142 · 6/7</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:170px 1fr 78px 120px\"><strong>northstar-roadmap</strong><span class=\"st-g-mut\">roadmap · orphan</span><span>8ec216c</span><span class=\"st-g-mut\">ruleset</span></div>")
+
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:12px 14px 4px\"><span>ACTIVE RULESETS</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:1fr\"><span class=\"st-g-ok\">● <strong>northstar-roadmap-protection</strong> <span class=\"st-g-mut\">· ID 30923297 · active · refs/heads/northstar-roadmap</span></span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:1fr\"><span class=\"st-g-ok\">● <strong>develop-branch-protection</strong> <span class=\"st-g-mut\">· active · require_pr: true · checks: sync.mjs, ferro.yml</span></span></div>")
+
+    out.push("<div class=\"st-proj-grid\"><div class=\"st-proj-col\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:0\"><span>GITHUB ACTIONS</span><span>.github/workflows/ferro.yml</span></div>")
+    out.push("<div class=\"st-env-row\"><span><span class=\"st-g-ok\">✓</span> #412 develop · pass</span><span>1m 48s</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-err\">× #411 feat/wp-04-impl · 6/7</span><span>1m 38s</span></div>")
+    out.push("<div class=\"st-env-row\"><span><span class=\"st-g-info\">◐</span> #410 feat/wp-05 · run</span><span>0m 42s</span></div>")
+    out.push("<div class=\"st-env-row\"><span><span class=\"st-g-ok\">✓</span> #409 main · pass</span><span>2m 04s</span></div>")
+    out.push("</div><div class=\"st-proj-col\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:0\"><span>NORTHSTAR WAVE MILESTONES</span><span>Issues #1–#26</span></div>")
+    dk_wave_bar(mut out, "Wave 0", 100u32, "3/3 done", true)
+    dk_wave_bar(mut out, "Wave 1", 71u32, "5/7 run", false)
+    dk_wave_bar(mut out, "Wave 2", 0u32, "0/7 queue", false)
+    dk_wave_bar(mut out, "Wave 3", 0u32, "0/4 queue", false)
+    dk_wave_bar(mut out, "Wave 4", 0u32, "0/3 queue", false)
+    dk_wave_bar(mut out, "Wave 5", 0u32, "0/2 queue", false)
+    out.push("</div></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:10px 14px 2px\"><span>OPEN PULL REQUESTS</span><span>6 open</span></div>")
+    out.push("<div class=\"st-pr-box\"><div class=\"st-env-row\"><strong>#142 feat(wp-04): tls ws frame parser</strong><span class=\"st-g-err\">6/7 checks · oversize_len64_must_fail</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"margin-top:4px\"><span>#141 feat(wp-03): event store replay</span><span class=\"st-g-ok\">7/7 checks · ready to merge</span></div></div>")
+    out.push("</div></main>")
+
+    out.push("<aside class=\"st-rail-r is-narrow\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Auth & Quota", "", true, "right_tab.select", "auth")
+    dk_ptab(mut out, "Northstar", "", false, "right_tab.select", "northstar")
+    out.push("</div></div><div class=\"st-scroll\" style=\"padding:10px 12px;display:flex;flex-direction:column;gap:10px\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:0\"><span>GITHUB APP</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">● ferro-ai-studio-app · connected</span></div>")
+    out.push("<div class=\"st-env-row\"><span>token refresh · 5m pre-expiry</span></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:6px 0 0\"><span>API QUOTA</span></div>")
+    out.push("<div><div class=\"st-env-row\"><span>REST core</span><strong>4,218 / 5,000</strong></div><div class=\"st-meter\"><div class=\"st-meter-fill is-ok\" style=\"width:84%\"></div></div></div>")
+    out.push("<div><div class=\"st-env-row\"><span>GraphQL</span><strong>4,890 / 5,000</strong></div><div class=\"st-meter\"><div class=\"st-meter-fill is-ok\" style=\"width:98%\"></div></div></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:6px 0 0\"><span>OUTBOUND SSE</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">● live · 41 ms · 5 event types</span></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:6px 0 0\"><span>RECENT GITHUB EVENTS</span></div>")
+    out.push("<div class=\"st-env-row\"><span>14:21:52</span><strong>review.submitted</strong></div>")
+    out.push("<div class=\"st-env-row\"><span>14:20:31</span><strong>check_suite.status.changed</strong></div>")
+    out.push("<div class=\"st-env-row\"><span>14:20:15</span><strong>head.changed</strong></div>")
+    out.push("</div></aside>")
+}
+
+// =========================================================================
+// 5. SYSTEMS & EVALS DECK (V3 Screen 05)
+// =========================================================================
+@noinline
+priv fn dk_eval_row(mut out: str, name: str, pts: str, score: str, cases: str, warn: bool) {
+    out.push("<div class=\"st-eval-row\"><span>"); dk_esc(mut out, name)
+    out.push("</span><svg class=\"st-eval-svg\" viewBox=\"0 0 220 20\" preserveAspectRatio=\"none\">")
+    out.push("<polyline fill=\"none\" stroke=\"var(--ui-text-muted)\" stroke-width=\"1.4\" points=\""); out.push(pts)
+    out.push("\"/><circle cx=\"218\" cy=\"")
+    out.push(if warn { "14" } else { "6" })
+    out.push("\" r=\"3\" fill=\"")
+    out.push(if warn { "var(--ui-warning)" } else { "var(--ui-success)" })
+    out.push("\"/></svg><span style=\"text-align:right;font-weight:600;color:")
+    out.push(if warn { "var(--ui-warning)" } else { "var(--ui-text-primary)" })
+    out.push("\">"); out.push(score); out.push("</span><span class=\"st-g-mut\" style=\"text-align:right\">")
+    out.push(cases); out.push("</span></div>")
+}
+
+@noinline
+priv fn dk_bud_card(mut out: str, lbl: str, val: str, pct: u32) {
+    out.push("<div class=\"st-bud-card\"><span>"); out.push(lbl)
+    out.push("</span><strong>"); out.push(val)
+    out.push("</strong><div class=\"st-meter\"><div class=\"st-meter-fill is-ok\" style=\"width:")
+    dk_u32(mut out, pct); out.push("%\"></div></div></div>")
+}
+
+@noinline
+pub fn dk_render_systems_deck(mut out: str, _state: StudioState, _snap: StudioSnapshot) {
+    out.push("<aside class=\"st-rail-l\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Servers", "6", true, "left_tab.select", "servers")
+    dk_ptab(mut out, "Providers", "11", false, "left_tab.select", "providers")
+    out.push("</div></div><div class=\"st-scroll\">")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-ai-studio-mcp</span><span class=\"st-litem-sub\">6 ms</span></div>")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>github</span><span class=\"st-litem-sub\">41 ms</span></div>")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>atlassian</span><span class=\"st-litem-sub\">88 ms</span></div>")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>1password</span><span class=\"st-litem-sub\">19 ms</span></div>")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-ok\"></span><span>ferro-desktop</span><span class=\"st-litem-sub\">9 ms</span></div>")
+    out.push("<div class=\"st-litem\"><span class=\"st-dot-sm st-dot-warn\"></span><span>linear</span><span class=\"st-litem-sub\">212 ms</span></div>")
+    out.push("</div><div class=\"st-lfoot\">")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:2px 0 4px\"><span>WIRE TRACE</span><span>41 ms</span></div>")
+    out.push("<div class=\"st-env-row\"><span>→ tools/call github.pr.get</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">← 200 · {\"checks\":\"6/7\"}</span></div>")
+    out.push("</div></aside>")
+
+    out.push("<main class=\"st-center\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "Eval Suites", "8", true, "subtab.select", "evals")
+    dk_ptab(mut out, "Run History", "", false, "subtab.select", "history")
+    dk_ptab(mut out, "Perf Budgets", "", false, "subtab.select", "budgets")
+    out.push("</div><button type=\"button\" class=\"st-btn st-btn-primary\" data-action=\"eval.run_all\">Run Full Suite ⇧⌘R</button></div>")
+    out.push("<div class=\"st-eval-hdr\"><span>SUITE</span><span>LAST 12 RUNS</span><span style=\"text-align:right\">SCORE</span><span style=\"text-align:right\">CASES</span></div>")
+    out.push("<div class=\"st-scroll\">")
+    dk_eval_row(mut out, "mcp-tool-use", "2,11 26,9 52,12 78,7 104,9 130,6 156,8 182,5 218,6", "98.3%", "59 / 60", false)
+    dk_eval_row(mut out, "pr-content", "2,15 26,12 52,13 78,9 104,10 130,8 156,7 182,7 218,6", "94.0%", "47 / 50", false)
+    dk_eval_row(mut out, "prompt-suggestions", "2,12 26,10 52,8 78,12 104,11 130,8 156,9 182,8 218,6", "91.7%", "55 / 60", false)
+    dk_eval_row(mut out, "test-signal", "2,10 26,9 52,8 78,10 104,7 130,8 156,7 182,6 218,6", "96.0%", "48 / 50", false)
+    dk_eval_row(mut out, "thread-search", "2,6 26,6 52,6 78,6 104,6 130,6 156,6 182,6 218,6", "100%", "40 / 40", false)
+    dk_eval_row(mut out, "thread-titles", "2,11 26,8 52,9 78,7 104,7 130,6 156,8 182,7 218,6", "97.5%", "39 / 40", false)
+    dk_eval_row(mut out, "voice-cleanup", "2,13 26,10 52,11 78,9 104,8 130,7 156,7 182,7 218,6", "95.0%", "38 / 40", false)
+    dk_eval_row(mut out, "workflow-authoring", "2,14 26,12 52,10 78,11 104,7 130,13 156,9 182,12 218,14", "88.0%", "22 / 25", true)
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:12px 14px 4px\"><span>RECENT EVAL RUNS</span><span>all within latency cap</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:72px 1fr 78px 66px\"><span class=\"st-g-mut\">14:19</span><span>run #84 · ferro-0.5.2 · 8 suites</span><span class=\"st-g-ok\">348 / 365</span><span class=\"st-g-mut\" style=\"text-align:right\">42.1 s</span></div>")
+    out.push("<div class=\"st-tbl-row\" style=\"grid-template-columns:72px 1fr 78px 66px\"><span class=\"st-g-mut\">13:52</span><span>run #83 · ferro-0.5.2 · 8 suites</span><span class=\"st-g-ok\">344 / 365</span><span class=\"st-g-mut\" style=\"text-align:right\">41.6 s</span></div>")
+    out.push("</div><div class=\"st-bud-grid\">")
+    dk_bud_card(mut out, "CORE", "448 / 512 KB", 87u32)
+    dk_bud_card(mut out, "DAEMON", "11.2 / 15 MB", 75u32)
+    dk_bud_card(mut out, "COLD START", "184 / 250 ms", 74u32)
+    dk_bud_card(mut out, "RSS", "71 / 90 MB", 79u32)
+    out.push("</div></main>")
+
+    out.push("<aside class=\"st-rail-r is-narrow\"><div class=\"st-ptabs\"><div class=\"st-ptab-list\">")
+    dk_ptab(mut out, "package.lock", "", true, "right_tab.select", "lock")
+    dk_ptab(mut out, "Static Gates", "", false, "right_tab.select", "gates")
+    dk_ptab(mut out, "UI Audit", "", false, "right_tab.select", "audit")
+    out.push("</div></div><div class=\"st-scroll\" style=\"padding:6px 12px\">")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> @ferro/theme@2</span><span>v0.3.1</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> @ferro/ui-pages@1</span><span>v0.7.1</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> @ferro/ui-sys@1</span><span>v0.7.1</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> @ferro/real-time@1</span><span>v0.7.1</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> @ferro/charts@1</span><span>v0.5.1</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> ferro-compiler</span><span>v0.5.2</span></div>")
+    out.push("<div class=\"st-env-row\" style=\"padding:4px 0\"><span><span class=\"st-g-ok\">✓</span> ferro-architect</span><span>v0.5.0</span></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:10px 0 4px\"><span>STATIC GATES</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">✓ G001–G004 · 0 violations</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">✓ UiAuditVisitor · 0 violations</span></div>")
+    out.push("<div class=\"st-sec-hdr\" style=\"padding:10px 0 4px\"><span>VOICE &amp; RELAY</span></div>")
+    out.push("<div class=\"st-env-row\"><span class=\"st-g-ok\">● relay · 2 devices · 41 ms</span></div>")
+    out.push("</div></aside>")
+}

@@ -1,0 +1,138 @@
+// Ferro AI Studio — Interactive Preview Shell & Zero-Vtable Backend Seam TDD Tests.
+namespace studio.ui.tests;
+
+test "preview_01_mock_backend_seam_seed" {
+    let backend: MockStudioProvider = MockStudioProvider.seeded()
+    assert backend.provider_id() == "mock-studio-default"
+
+    let snap: StudioSnapshot = backend.snapshot()
+    assert snap.ledger.len() >= 4u64
+    assert snap.hunks.len() == 5u64
+    assert snap.worktrees.len() >= 3u64
+    assert snap.lanes.len() >= 4u64
+    assert snap.pending_gates.len() >= 1u64
+    assert snap.eval_samples.len() >= 5u64
+    assert snap.project.repo_slug == "Helms-AI/ferro-ai-studio"
+}
+
+test "preview_02_interactive_mvu_actions" {
+    let state: StudioState = StudioState.default()
+    let backend: MockStudioProvider = MockStudioProvider.seeded()
+    let base_ledger: u64 = backend.snapshot().ledger.len()
+    let base_gates: u32 = state.pending_gates
+    let base_ctx: u32 = state.context_used_pct
+
+    // Deck switching & explicit route navigation
+    dispatch_studio_action(mut state, mut backend, "deck.review", "")
+    assert route_path(state.active_route) == "/pull-requests"
+    dispatch_studio_action(mut state, mut backend, "deck.projects", "")
+    assert route_path(state.active_route) == "/projects/\$projectKey"
+    dispatch_studio_action(mut state, mut backend, "deck.systems", "")
+    assert route_path(state.active_route) == "/usage"
+    dispatch_studio_action(mut state, mut backend, "deck.fleet", "")
+    assert route_path(state.active_route) == "/"
+    dispatch_studio_action(mut state, mut backend, "deck.thread", "")
+    assert route_path(state.active_route) == "/\$environmentId/\$threadId"
+    dispatch_studio_action(mut state, mut backend, "nav.route", "/settings/appearance")
+    assert route_path(state.active_route) == "/settings/appearance"
+
+    // Prompt submission appends ledger entry & bumps context meter
+    dispatch_studio_action(mut state, mut backend, "cockpit.prompt", "Verify Wave 0 contracts")
+    assert backend.snapshot().ledger.len() == base_ledger + 1u64
+    assert state.context_used_pct > base_ctx
+
+    // Gate approval decrements pending gates & logs decision
+    let pre_gate_len: u64 = backend.snapshot().ledger.len()
+    dispatch_studio_action(mut state, mut backend, "gate.approve_once", "")
+    assert state.pending_gates + 1u32 == base_gates
+    assert backend.snapshot().ledger.len() == pre_gate_len + 1u64
+
+    // Review hunk progression
+    let pre_rev: u32 = state.reviewed_hunks
+    dispatch_studio_action(mut state, mut backend, "hunk.review", "")
+    assert state.reviewed_hunks == pre_rev + 1u32
+    dispatch_studio_action(mut state, mut backend, "hunk.defer", "")
+    assert state.last_notice.len() > 0u64
+
+    // Cockpit spatial mode transitions
+    dispatch_studio_action(mut state, mut backend, "cockpit.mode", "fullscreen")
+    assert cockpit_mode_str(state.cockpit_mode) == "fullscreen"
+    dispatch_studio_action(mut state, mut backend, "cockpit.mode", "minimized")
+    assert cockpit_mode_str(state.cockpit_mode) == "minimized"
+    dispatch_studio_action(mut state, mut backend, "cockpit.toggle", "")
+    assert cockpit_mode_str(state.cockpit_mode) == "mid-centered"
+    dispatch_studio_action(mut state, mut backend, "cockpit.mode", "docked")
+    assert cockpit_mode_str(state.cockpit_mode) == "docked"
+    dispatch_studio_action(mut state, mut backend, "cockpit.mode", "unpinned")
+    assert cockpit_mode_str(state.cockpit_mode) == "unpinned"
+
+    // Dock zone lock & adversarial locked-drop rejection
+    assert state.dock_zone == "right"
+    dispatch_studio_action(mut state, mut backend, "dock.toggle_lock", "")
+    assert state.dock_locked
+    dispatch_studio_action(mut state, mut backend, "dock.drop", "left")
+    assert state.dock_zone == "right"
+    assert state.last_notice.len() > 0u64 && state.last_notice.len() <= 40u64
+
+    // Unlock allows drop
+    dispatch_studio_action(mut state, mut backend, "dock.toggle_lock", "")
+    dispatch_studio_action(mut state, mut backend, "dock.drop", "bottom")
+    assert state.dock_zone == "bottom"
+
+    // Theme & scope selection
+    dispatch_studio_action(mut state, mut backend, "theme.select", "ferro-light")
+    assert state.theme_id == "ferro-light"
+    dispatch_studio_action(mut state, mut backend, "scope.select", "project")
+    assert settings_scope_label(state.active_scope) == "Project"
+}
+
+test "preview_03_interactive_html_and_json_contract" {
+    let state: StudioState = StudioState.default()
+    let backend: MockStudioProvider = MockStudioProvider.seeded()
+
+    // Pure token-driven CSS — zero hardcoded hex color literals
+    let css: str = studio_precision_css()
+    assert css.len() > 200u64
+    assert !css.contains("#")
+
+    // Active thread HTML includes titlebar, bridge hooks, RFC 6455 byte inspector, and escapes hostile input
+    dispatch_studio_action(mut state, mut backend, "deck.thread", "")
+    dispatch_studio_action(mut state, mut backend, "cockpit.prompt", "<script>alert(1)</script>")
+    let html: str = render_interactive_studio_html(state, backend)
+    assert html.contains("<!DOCTYPE html>")
+    assert html.contains("ui-studio-titlebar")
+    assert html.contains("data-action=")
+    assert html.contains("hot-reload")
+    assert html.contains("st-bcell")
+    assert !html.contains("<script>alert(1)</script>")
+    assert html.contains("&lt;script&gt;alert(1)&lt;/script&gt;")
+
+    // Review deck renders diff hunks and scrubber
+    dispatch_studio_action(mut state, mut backend, "deck.review", "")
+    let rev_html: str = render_interactive_studio_html(state, backend)
+    assert rev_html.contains("st-hcard")
+    assert rev_html.contains("st-scrub")
+
+    // Fleet deck renders 9-lane Gantt timeline
+    dispatch_studio_action(mut state, mut backend, "deck.fleet", "")
+    let flt_html: str = render_interactive_studio_html(state, backend)
+    assert flt_html.contains("st-glane")
+
+    // Projects deck renders GitHub rulesets & Wave milestones
+    dispatch_studio_action(mut state, mut backend, "deck.projects", "")
+    let prj_html: str = render_interactive_studio_html(state, backend)
+    assert prj_html.contains("northstar-roadmap-protection")
+
+    // Systems/Evals deck embeds inline eval sparkline SVGs & perf budgets
+    dispatch_studio_action(mut state, mut backend, "deck.systems", "")
+    let sys_html: str = render_interactive_studio_html(state, backend)
+    assert sys_html.contains("st-eval-svg")
+    assert sys_html.contains("st-bud-grid")
+
+    // Status JSON contract
+    let st_json: str = studio_status_json(state, backend)
+    assert st_json.contains("\"schema_version\":1")
+    assert st_json.contains("\"product\":\"Ferro AI Studio\"")
+    assert st_json.contains("\"routes\":47")
+    assert st_json.contains("\"ok\":true")
+}

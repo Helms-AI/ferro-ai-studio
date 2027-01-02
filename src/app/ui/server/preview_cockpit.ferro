@@ -1,0 +1,153 @@
+// Ferro AI Studio — V4 Pure-TUI Cockpit Overlay (5 Spatial Modes + Provider Picker).
+// Mirrors mockups-v4/screen-01..06 using strictly @ferro/theme@2 CSS tokens (zero #hex literals).
+namespace studio.ui;
+
+@noinline
+priv fn ck_esc(mut out: str, s: str) { push_html_esc(mut out, s) }
+
+@noinline
+priv fn ck_mode_btn(mut out: str, label: str, active: bool, action: str, val: str, extra_cls: str) {
+    out.push("<button type=\"button\" class=\"st-mini-btn")
+    if active { out.push(" is-active") }
+    if extra_cls.len() > 0u64 { out.push(" "); out.push(extra_cls) }
+    out.push("\" data-action=\""); out.push(action)
+    out.push("\" data-value=\""); out.push(val); out.push("\">")
+    dk_esc(mut out, label); out.push("</button>")
+}
+
+@noinline
+priv fn ck_picker_row(mut out: str, active: bool, id: str, ver: str, detail: str, warn: bool) {
+    out.push("<button type=\"button\" class=\"st-picker-row")
+    if active { out.push(" is-active") }
+    out.push("\" data-action=\"cockpit.select_provider\" data-value=\""); out.push(id)
+    out.push("\"><span class=\"st-dot-sm ")
+    out.push(if warn { "st-dot-warn" } else { "st-dot-ok" })
+    out.push("\"></span><strong>"); out.push(id); out.push("</strong><span class=\"st-g-mut\">")
+    out.push(ver); out.push("</span><span class=\"st-g-mut\">"); dk_esc(mut out, detail); out.push("</span></button>")
+}
+
+@noinline
+priv fn ck_render_inner(mut out: str, state: StudioState, snap: StudioSnapshot, mode_s: str) {
+    let is_full: bool = mode_s == "fullscreen"
+    let is_mid: bool = mode_s == "mid-centered"
+    let is_dock: bool = mode_s == "docked"
+
+    // Header strip with inline @ferro/harness-discovery@1 selectors & spatial controls
+    out.push("<header class=\"st-ck-hdr\"><div class=\"st-ck-sel-strip\">")
+    out.push("<button type=\"button\" class=\"st-ck-pill\" data-action=\"cockpit.picker_toggle\">")
+    out.push("<span class=\"st-dot-sm st-dot-ok\"></span><strong>")
+    ck_esc(mut out, state.active_provider); out.push("</strong> ▾</button>")
+    out.push("<button type=\"button\" class=\"st-ck-pill\" data-action=\"cockpit.picker_toggle\"><strong>")
+    ck_esc(mut out, state.active_model); out.push("</strong> ▾</button>")
+    out.push("<button type=\"button\" class=\"st-ck-pill\" data-action=\"harness.effort\" data-value=\"max\"><strong>")
+    ck_esc(mut out, state.active_effort); out.push("</strong> ▾</button>")
+    if is_full { out.push("<span class=\"st-g-mut\">· @ferro/harness-discovery@1 · wp-04-impl</span>") }
+    out.push("</div><div class=\"st-ck-modes\">")
+    ck_mode_btn(mut out, "Full", is_full, "cockpit.mode", "fullscreen", "")
+    ck_mode_btn(mut out, "Mid", is_mid, "cockpit.mode", "mid-centered", "")
+    ck_mode_btn(mut out, "◀", is_dock && state.cockpit_dock_edge == "left", "cockpit.dock_edge", "left", "")
+    ck_mode_btn(mut out, "▼", is_dock && state.cockpit_dock_edge == "bottom", "cockpit.dock_edge", "bottom", "")
+    ck_mode_btn(mut out, "▶", is_dock && state.cockpit_dock_edge == "right", "cockpit.dock_edge", "right", "")
+    if is_dock {
+        ck_mode_btn(mut out, if state.cockpit_pinned { "Pin ●" } else { "Pin" }, state.cockpit_pinned, "cockpit.pin_toggle", "", "is-pin")
+    }
+    ck_mode_btn(mut out, "Min", false, "cockpit.mode", "minimized", "")
+    out.push("</div></header>")
+
+    // Clickable @ferro/harness-discovery@1 Provider Picker Popover (V4-02)
+    if state.harness_picker_open {
+        out.push("<div class=\"st-picker\" role=\"listbox\" aria-label=\"Provider picker\">")
+        out.push("<div class=\"st-picker-hdr\"><span>Provider ⇧⌘U · @ferro/harness-discovery@1</span><span>esc close</span></div>")
+        ck_picker_row(mut out, state.active_provider == "claudeAgent", "claudeAgent", "2.4.1", "(claude-opus-5-6 · max)", false)
+        ck_picker_row(mut out, state.active_provider == "codex", "codex", "0.52.0", "(gpt-5.3-codex · high)", false)
+        ck_picker_row(mut out, state.active_provider == "antigravity", "antigravity", "1.8.3", "(gemini-3.8-flash · med)", false)
+        ck_picker_row(mut out, state.active_provider == "opencode", "opencode", "0.14.2", "(qwen3.8:27b · high)", false)
+        ck_picker_row(mut out, state.active_provider == "cursor", "cursor", "1.6.0", "(claude-sonnet-5-6 · med)", false)
+        ck_picker_row(mut out, false, "githubCopilot", "—", "sign in", true)
+        out.push("</div>")
+    }
+
+    // Pure-TUI transcript body
+    out.push("<div class=\"st-ck-body\"><div class=\"st-ck-stream\">")
+    out.push("<div class=\"st-ck-turn\"><span class=\"st-ck-who is-you\">you &gt;</span><span>why does oversize_len64_must_fail still fail on PR #142?</span></div>")
+    out.push("<div class=\"st-ck-turn\"><span class=\"st-ck-who is-asst\">assistant &gt;</span><span>The 64-bit length branch at providers/macos/tls_ws_ffi.ferro:221:5 allocates the payload before it checks the frame limit, so an oversize frame parses instead of failing. I moved the limit check ahead of the allocation.</span></div>")
+    out.push("<button type=\"button\" class=\"st-ck-tools\" data-action=\"cockpit.toggle_tools\">")
+    out.push(if state.tools_expanded { "▾ 6 tool calls · 2 edits (+69 −9) · collapse" } else { "▸ 6 tool calls · 2 edits (+69 −9) · 1 failing test · expand [e]" })
+    out.push("</button>")
+    if state.tools_expanded {
+        out.push("<div class=\"st-ck-diff\" style=\"padding:6px 10px;font-size:11px;color:var(--ui-text-secondary)\">read providers/macos/tls_ws_ffi.ferro:150-240 · edit +7 −1 · edit +62 −8 · check exit 0 · test exit 1</div>")
+    }
+    if is_full || is_dock {
+        out.push("<div class=\"st-ck-diff\"><div class=\"st-hcard-hdr\"><span>providers/macos/tls_ws_ffi.ferro</span><span><span class=\"st-add\">+4</span> <span class=\"st-del\">−1</span></span></div>")
+        dk_diff_line(mut out, "220", " ", "let len = read_u64_be(buf, 2)", "")
+        dk_diff_line(mut out, "221", "−", "let payload = alloc(len)", " is-del")
+        dk_diff_line(mut out, "221", "+", "if len > limits.max_frame {", " is-add")
+        dk_diff_line(mut out, "222", "+", "    return WsParse.Fail(WsError.TooLarge)", " is-add")
+        dk_diff_line(mut out, "223", "+", "}", " is-add")
+        dk_diff_line(mut out, "224", "+", "let payload = alloc(len)", " is-add")
+        out.push("</div>")
+    }
+    // Render any user prompts submitted live during this session (beyond initial 16 seeded rows)
+    let li: u64 = 16u64
+    while li < snap.ledger.len() {
+        let r: LedgerEntry = snap.ledger[li]
+        out.push("<div class=\"st-ck-turn\"><span class=\"st-ck-who ")
+        out.push(if r.kind_label == "you" { "is-you" } else { "is-asst" })
+        out.push("\">"); ck_esc(mut out, r.kind_label); out.push(" &gt;</span><span>")
+        ck_esc(mut out, r.summary); out.push("</span></div>")
+        li = li + 1u64
+    }
+    out.push("</div></div>")
+
+    dk_gate_bar(mut out, snap, true)
+    dk_ctx_ribbon(mut out, state.context_used_pct, "\$15.36", true)
+    out.push("<form id=\"st-prompt-form\" class=\"st-ck-prompt\">")
+    out.push("<label class=\"st-ck-caret\" for=\"st-prompt-in\">Message &gt;</label>")
+    out.push("<input id=\"st-prompt-in\" class=\"st-ck-in\" type=\"text\" placeholder=\"Steer agent or type command…\" autocomplete=\"off\" />")
+    out.push("<button type=\"submit\" class=\"st-btn st-btn-quiet\">↵ send</button></form>")
+}
+
+@noinline
+pub fn ck_render_docked(mut out: str, state: StudioState, snap: StudioSnapshot) {
+    let mode_s: str = cockpit_mode_str(state.cockpit_mode)
+    if mode_s != "docked" { return () }
+    out.push("<section class=\"st-ck-docked")
+    if state.cockpit_dock_edge == "left" { out.push(" is-left") }
+    else if state.cockpit_dock_edge == "bottom" { out.push(" is-bottom") }
+    out.push("\" aria-label=\"Docked TUI Cockpit\">")
+    ck_render_inner(mut out, state, snap, mode_s)
+    out.push("</section>")
+}
+
+@noinline
+pub fn ck_render_overlay(mut out: str, state: StudioState, snap: StudioSnapshot) {
+    let mode_s: str = cockpit_mode_str(state.cockpit_mode)
+    if mode_s == "docked" { return () }
+    if mode_s == "minimized" { return () }
+    if mode_s == "unpinned" {
+        out.push("<button type=\"button\" class=\"st-edge-tab is-right\" data-action=\"cockpit.toggle\">")
+        out.push("<span class=\"st-g-mut\">⋮⋮</span><span>&gt;_</span><span class=\"st-vert-txt\">Terminal</span>")
+        if state.pending_gates > 0u32 { out.push("<span class=\"st-g-warn\">◆</span>") }
+        out.push("<span class=\"st-g-mut\">↕</span></button>")
+        return ()
+    }
+    let is_full: bool = mode_s == "fullscreen"
+    out.push("<div class=\"st-ck-scrim")
+    if is_full { out.push(" is-full") }
+    out.push("\"><section class=\"st-ck ")
+    out.push(if is_full { "is-full" } else { "is-mid" })
+    out.push("\" role=\"dialog\" aria-label=\"TUI Cockpit\">")
+    ck_render_inner(mut out, state, snap, mode_s)
+    out.push("</section></div>")
+}
+
+@noinline
+pub fn ck_render_min_dock(mut out: str, state: StudioState) {
+    if cockpit_mode_str(state.cockpit_mode) != "minimized" { return () }
+    out.push("<div class=\"st-min-dock\"><button type=\"button\" class=\"st-edge-tab is-bottom\" data-action=\"cockpit.toggle\">")
+    out.push("<span class=\"st-g-mut\">⋯</span><span>&gt;_ Terminal</span><span class=\"st-g-mut\">")
+    ck_esc(mut out, state.active_model); out.push(" · "); ck_esc(mut out, state.active_effort)
+    out.push("</span>")
+    if state.pending_gates > 0u32 { out.push("<span class=\"st-g-warn\">◆ gate</span>") }
+    out.push("<span class=\"st-kbd\">⌘J</span></button></div>")
+}

@@ -32,6 +32,15 @@ priv fn cpr_render_html(mut x: CockpitPromptRow, t: ThemeTokens) -> str {
     out
 }
 
+@noinline
+priv fn cpr_audit_control(c: CockpitPromptRow) -> Vec<UiAuditViolation> {
+    let v: UiAuditVisitor = UiAuditVisitor.new()
+    if c.placeholder.len() > 40u64 {
+        v.push_violation("A006", c.base.id, "CockpitPromptRow placeholder exceeds 40 chars")
+    }
+    v.violations
+}
+
 impl CockpitPromptRow {
     @noinline fn render_html(self, t: ThemeTokens) -> str { let x: CockpitPromptRow = self; cpr_render_html(mut x, t) }
     @noinline fn render_tui(self, t: ThemeTokens) -> str {
@@ -47,19 +56,13 @@ impl CockpitPromptRow {
         ir_kv(mut out, "placeholder", x.placeholder); ir_kv(mut out, "key_hint", x.key_hint)
         push_control_base_ir(mut out, mut x.base); out.push("}"); out
     }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> {
-        let v: UiAuditVisitor = UiAuditVisitor.new()
-        if self.placeholder.len() > 40u64 {
-            v.push_violation("A006", self.base.id, "CockpitPromptRow placeholder exceeds 40 chars")
-        }
-        v.violations
-    }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { cpr_audit_control(self) }
 }
 
 impl CustomControl for CockpitPromptRow {
     fn control_kind(self) -> str { "cockpit_prompt_row" }
     fn slot_name(self) -> str { "center.main" }
-    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { self.audit_control() }
+    @noinline fn audit_control(self) -> Vec<UiAuditViolation> { cpr_audit_control(self) }
     @noinline fn to_custom_node(self, t: ThemeTokens) -> UiNode {
         let x: CockpitPromptRow = self
         UiNode.Custom { kind: "cockpit_prompt_row", id: x.base.id, slot: "center.main", props_json: x.render_ir_json(t), fallback_html: cpr_render_html(mut x, t), fallback_text: x.render_tui(t) }
