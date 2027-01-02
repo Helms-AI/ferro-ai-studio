@@ -3,6 +3,11 @@
 All notable changes to `Helms-AI/ferro-ai-studio` are documented in this file.
 This project adheres to [Semantic Versioning](https://semver.org/) and GitFlow (`main` releases, `develop` integration).
 
+## [Unreleased]
+
+### Changed
+- Builds, tests and releases use the shared Ferro pipeline. `VERSION` is the only version to edit, and a preview shows its own version.
+
 ## [0.1.0] — 2026-12-31
 
 ### Added
