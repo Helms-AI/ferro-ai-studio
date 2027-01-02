@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "profile": "lib",
+  "name": "Ferro AI Studio",
+  "slug": "ferro-ai-studio",
+  "platforms": { "macos-arm64": "ready" },
+  "programs": [
+    { "name": "ferro-ai-studio", "kind": "ferro", "source": ".", "smoke": ["status", "--json"] }
+  ],
+  "identity_files": [{ "path": "src/app/ui/core/build_identity.ferro", "language": "ferro", "namespace": "studio.ui" }],
+  "version_files": ["package.ferro"],
+  "pure_ferro": ["src", "tests"],
+  "tests": [
+    ["ferro", "check", "."],
+    ["ferro", "test", "."]
+  ]
+}

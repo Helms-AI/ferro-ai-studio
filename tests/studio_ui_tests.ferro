@@ -4,7 +4,7 @@
 namespace studio.ui.tests;
 
 test "studio_01_version_and_routes" {
-    assert studio_version() == "0.1.0"
+    assert studio_version() == build_version()
     assert studio_product_name() == "Ferro AI Studio"
     assert studio_app_id() == "ai.ferro.studio"
 
